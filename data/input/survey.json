@@ -1,0 +1,39 @@
+[
+
+  {
+
+    "id": "q_color",
+
+    "text": "What is your favorite color?",
+
+    "options": {
+
+      "A": "Red - Bold and energetic",
+
+      "B": "Blue - Calm and professional",
+
+      "C": "Green - Natural and balanced"
+
+    }
+
+  },
+
+  {
+
+    "id": "q_work",
+
+    "text": "Do you prefer working alone or in a team?",
+
+    "options": {
+
+      "A": "Alone - I focus better",
+
+      "B": "Team - Collaboration is key",
+
+      "C": "Mix - Depends on the task"
+
+    }
+
+  }
+
+]

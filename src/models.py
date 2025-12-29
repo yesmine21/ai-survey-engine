@@ -1,6 +1,7 @@
 """Data models for the AI Survey Engine."""
 from pydantic import BaseModel, Field, field_validator
 from typing import Dict
+from datetime import datetime
 
 class Question(BaseModel):
     id : str = Field(..., description="Unique question identifier")
@@ -19,4 +20,18 @@ class Persona(BaseModel):
     name : str = Field(..., description = "Display name")
     system_prompt : str = Field(..., description = "Description of the persona")
     temperature_offset : float = Field(default = 0.0, description = "Adjust response randomness(-1.0 to 1.0)")
-    
+
+class LLMResponse(BaseModel):
+    """The response format we expect from the LLM"""
+    choice_id : str = Field(..., description = "Selected option (A,B, C...)")
+    reasoning : str = Field(..., description="why this choice was made")
+
+class SurveyResponse(BaseModel):
+    """A survey responose from a persona"""
+    timestamp : datetime = Field(default_factory=datetime.now, description="Time of response")
+    persona_id : str = Field(..., description="Which persona answered")
+    question_id : str = Field(..., description="Which question was answered")
+    chosen_option: str = Field(..., description="Which option was chosen")
+    reasoning : str = Field(..., description="Reasoning behind the choice")
+    model_used : str = Field(..., description="LLM model used for response")
+    iteration: int = Field(..., description="Run iteration number")
