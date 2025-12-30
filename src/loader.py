@@ -90,4 +90,15 @@ def load_personas(file_path: Path) -> List[Persona]:
     except KeyError as e:
         raise DataLoaderError(f"Missing 'id' field in question data: {e}")
     return personas
-    
+
+def load_survey_data(questions_path: Path, personas_path: Path) -> tuple[List[Question], List[Persona]]:
+    """Load both personas and questions.
+
+    Returns:
+
+        Tuple of (personas, questions)
+
+    """
+    questions = load_questions(questions_path)
+    personas = load_personas(personas_path)
+    return questions, personas
