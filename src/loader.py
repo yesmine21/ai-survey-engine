@@ -37,6 +37,16 @@ def load_questions(file_path: Path)-> List[Question]:
         questions = [Question(**item) for item in data]
     except Exception as e:
         raise DataLoaderError(f"Invalid question data: {e}")
+    try:
+        #Check for duplicate question IDs
+        seen_ids = set()
+        for item in data:
+            if item["id"] in seen_ids:
+                raise DataLoaderError(f"Duplicate ID found: {item['id']}")
+            seen_ids.add(item["id"])
+    except KeyError as e:
+        raise DataLoaderError(f"Missing 'id' field in question data: {e}")
+    
     return questions
 
 def load_personas(file_path: Path) -> List[Persona]:
@@ -70,5 +80,14 @@ def load_personas(file_path: Path) -> List[Persona]:
         personas = [Persona(**item) for item in data]
     except Exception as e:
         raise DataLoaderError(f"Invalid persona data: {e}")
+    try:
+        #Check for duplicate question IDs
+        seen_ids = set()
+        for item in data:
+            if item["id"] in seen_ids:
+                raise DataLoaderError(f"Duplicate ID found: {item['id']}")
+            seen_ids.add(item["id"])
+    except KeyError as e:
+        raise DataLoaderError(f"Missing 'id' field in question data: {e}")
     return personas
     
