@@ -41,3 +41,18 @@ options:
 {options_text}
 Respond in JSON format:
 {{"choice_id": "A", "reasoning": "Your explanation"}}"""
+    # Call the API
+    response = self.client.chat.completions.create(
+        model=self.model,
+        messages=[
+            {"role": "system", "content": system_message},
+            {"role": "user", "content": user_message},
+        ],
+        temperature=self.temperature + persona.temperature_offset,
+        response_format={"type": "json_object"},
+    )
+    # Parse the response
+    content = response.choices[0].message.content
+    data = json.loads(content)
+    return LLMResponse(**data)
+
