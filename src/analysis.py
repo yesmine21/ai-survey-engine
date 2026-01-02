@@ -68,7 +68,67 @@ class Analyzer :
 
         return distribution
 
-        
+    def generate_report(self) -> str:
+        """Generate a Markdown analysis report.
+        The report should include:
+        Total number of responses
+        Number of personas and questions
+        Distribution of answers per question
+        Which questions had the most agreement/disagreement
+        """
+        df = self.to_dataframe()
+        total_responses = len(df)
+        num_personas = df["persona_id"].nunique() if "persona_id" in df.columns else 0
+        num_questions = df["question_id"].nunique() if "question_id" in df.columns else 0
+
+        distribution = self.get_response_distribution()
+
+        # Agreement score per question: highest option percentage
+        agreement_scores = {
+            qid: (max(dist.values()) if dist else 0.0)
+            for qid, dist in distribution.items()
+        }
+
+        if agreement_scores:
+            max_agree = max(agreement_scores.values())
+            min_agree = min(agreement_scores.values())
+            most_agreement = [qid for qid, v in agreement_scores.items() if v == max_agree]
+            most_disagreement = [qid for qid, v in agreement_scores.items() if v == min_agree]
+        else:
+            most_agreement = []
+            most_disagreement = []
+
+        report_lines = [
+            "# Survey Analysis Report",
+            "",
+            f"**Total Responses:** {total_responses}",
+            f"**Number of Personas:** {num_personas}",
+            f"**Number of Questions:** {num_questions}",
+            "",
+            "## Response Distribution per Question",
+            "",
+        ]
+        for question_id, dist in distribution.items():
+            report_lines.append(f"### Question ID: {question_id}")
+            for option, percentage in dist.items():
+                report_lines.append(f"- Option {option}: {percentage:.2f}%")
+            report_lines.append("")
+
+        report_lines.extend([
+            "## Agreement / Disagreement",
+            "",
+            f"Most agreement (highest single-option share): {', '.join(most_agreement) if most_agreement else 'None'}",
+            f"Most disagreement (lowest single-option share): {', '.join(most_disagreement) if most_disagreement else 'None'}",
+        ])
+
+        report = "\n".join(report_lines)
+        return report
+
+
+
+
+
+
 
        
 
