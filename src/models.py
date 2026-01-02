@@ -35,3 +35,10 @@ class SurveyResponse(BaseModel):
     reasoning : str = Field(..., description="Reasoning behind the choice")
     model_used : str = Field(..., description="LLM model used for response")
     iteration: int = Field(..., description="Run iteration number")
+
+# Type aliases for backward compatibility
+from typing import List as _List
+
+PersonaList = _List[Persona]
+QuestionList = _List[Question]
+SurveyResponseList = _List[SurveyResponse]
