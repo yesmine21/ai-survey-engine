@@ -151,7 +151,6 @@ class Analyzer :
             df.to_excel(writer, sheet_name="raw_data", index=False)
             dist_df.to_excel(writer, sheet_name="distributions", index=False)
             summary_df.to_excel(writer, sheet_name="summary", index=False)
-        print(f"Exported Excel report to {filepath}")
 
 
 
