@@ -45,6 +45,13 @@ def main() -> int:
 
     # Your implementation here:
 
+    # Print banner
+    print("\n" + "="*61)
+    print("|" + " "*59 + "|")
+    print("|" + "AI Survey Engine - Synthetic Responses".center(59) + "|")
+    print("|" + " "*59 + "|")
+    print("="*61)
+
     # 1. Load data
     questions, personas = load_survey_data(
         args.survey,
@@ -64,8 +71,11 @@ def main() -> int:
 
     # Calculate total API calls
     total_calls = len(personas) * len(questions) * args.iterations
-    print(f"\n⚠️  This will make {total_calls} API calls")
-    print(f"   ({len(personas)} personas × {len(questions)} questions × {args.iterations} iteration(s))")
+    print("\nConfiguration:")
+    print(f"  Personas: {len(personas)}")
+    print(f"  Questions: {len(questions)}")
+    print(f"  Iterations: {args.iterations}")
+    print(f"  Total API calls: {total_calls}")
     
     # Ask for confirmation
     response = input("\nProceed? [y/N]: ").strip().lower()
@@ -74,12 +84,19 @@ def main() -> int:
         return 1
 
     # 4. Run survey
-    print("\nStarting survey...")
     results = orchestrator.run()
 
     # 5. Analyze and export results
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    output_dir = Path(args.output) / timestamp
     analyzer = Analyzer(results)
-    analyzer.export(args.output)
+    analyzer.export(str(output_dir))
+    
+    # Print summary
+    print(f"\nResults saved to: {output_dir}/")
+    print("  - raw_data.csv")
+    print("  - analysis_summary.md")
+    
     return 0
 if __name__ == "__main__":
     sys.exit(main())
