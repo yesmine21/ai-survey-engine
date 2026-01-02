@@ -124,6 +124,35 @@ class Analyzer :
         report = "\n".join(report_lines)
         return report
 
+    def export_excel(self, filepath: Path):
+        """Export analysis to an Excel file with multiple sheets.
+        Sheets:
+        - raw_data: full responses
+        - distributions: per-question percentage split
+        - summary: total counts
+        """
+        df = self.to_dataframe()
+        distribution = self.get_response_distribution()
+
+        # Build distributions DataFrame
+        dist_df = pd.DataFrame(distribution).T.reset_index().rename(columns={"index": "question_id"})
+
+        # Summary DataFrame
+        summary_df = pd.DataFrame([
+            {
+                "total_responses": len(df),
+                "personas": df["persona_id"].nunique() if "persona_id" in df.columns else 0,
+                "questions": df["question_id"].nunique() if "question_id" in df.columns else 0,
+            }
+        ])
+
+        Path(filepath).parent.mkdir(parents=True, exist_ok=True)
+        with pd.ExcelWriter(filepath) as writer:
+            df.to_excel(writer, sheet_name="raw_data", index=False)
+            dist_df.to_excel(writer, sheet_name="distributions", index=False)
+            summary_df.to_excel(writer, sheet_name="summary", index=False)
+        print(f"Exported Excel report to {filepath}")
+
 
 
 
