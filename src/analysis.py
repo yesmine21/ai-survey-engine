@@ -152,6 +152,24 @@ class Analyzer :
             dist_df.to_excel(writer, sheet_name="distributions", index=False)
             summary_df.to_excel(writer, sheet_name="summary", index=False)
 
+    def export(self, output_dir: str) -> None:
+        """Export results to CSV and markdown report.
+
+        Args:
+            output_dir: Directory where files will be saved.
+        """
+        output_path = Path(output_dir)
+        output_path.mkdir(parents=True, exist_ok=True)
+
+        # Export CSV
+        csv_path = output_path / "raw_data.csv"
+        self.export_csv(csv_path)
+
+        # Export report
+        report = self.generate_report()
+        report_path = output_path / "analysis_summary.md"
+        report_path.write_text(report)
+
 
 
 
