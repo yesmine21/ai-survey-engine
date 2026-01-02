@@ -8,7 +8,7 @@ from openai import OpenAI
 from .models import Persona, Question, LLMResponse
 from .exceptions import LLMClientError
 from datetime import datetime
-from tqdm import tqdm  # Progress bar
+from tqdm import tqdm  # type: ignore  # Progress bar
 from .models import SurveyResponse, PersonaList, QuestionList, SurveyResponseList
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
@@ -120,7 +120,7 @@ class Orchestrator :
         self.questions = questions
         self.iterations = iterations
         self.results : SurveyResponseList = []
-        self.failures = []  # track failed tasks
+        self.failures : list[dict] = []  # track failed tasks
         self._lock = Lock()
     def run (self) -> SurveyResponseList:
         """Run the survey using a simple thread pool (parallel calls)."""

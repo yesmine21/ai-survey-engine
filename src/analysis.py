@@ -1,8 +1,8 @@
 """Analysis and reporting module."""
 from os import path
-import pandas as pd
+import pandas as pd  # type: ignore
 from pathlib import Path
-from typing import Dict
+from typing import Dict, Optional
 from .models import SurveyResponseList, QuestionList
 
 class Analyzer : 
@@ -10,7 +10,7 @@ class Analyzer :
     def __init__(
         self,
         results : SurveyResponseList,
-        questions : QuestionList = None,
+        questions : Optional[QuestionList] = None,
     ):
         """Initialize the analyzer.
         Args:
