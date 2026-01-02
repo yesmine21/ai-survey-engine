@@ -7,6 +7,12 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from .models import Persona, Question, LLMResponse
 from .exceptions import LLMClientError
+from datetime import datetime
+from tqdm import tqdm  # Progress bar
+from .models import SurveyResponse, PersonaList, QuestionList, SurveyResponseList
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+
 
 load_dotenv()
 
@@ -56,21 +62,117 @@ class LLMClient :
                     response_format={"type": "json_object"},
                 )
                 # Parse the response
+                if not response.choices:
+                    raise LLMClientError("Empty response from API")
+
                 content = response.choices[0].message.content
-                data = json.loads(content)
-                
-                # Validate choice_id is in valid options
-                if data.get("choice_id") not in question.options:
+                if content is None:
+                    raise LLMClientError("Null content in response")
+
+                try:
+                    data = json.loads(content)
+                except json.JSONDecodeError as e:
+                    raise LLMClientError(f"Invalid JSON response: {e}") from e
+
+                # Validate required fields
+                choice_id = data.get("choice_id")
+                if choice_id is None:
+                    raise LLMClientError("Missing choice_id in response")
+
+                if choice_id not in question.options:
                     if attempt == 2:
-                        raise LLMClientError("Invalid choice")
-                    print("Invalid choice, retrying...")
+                        raise LLMClientError(f"Invalid choice_id '{choice_id}'")
+                    print(f"Invalid choice_id '{choice_id}', retrying...")
                     time.sleep(1)
                     continue
-                
-                return LLMResponse(**data)
-                
+
+                reasoning = data.get("reasoning", "")
+                return LLMResponse(choice_id=choice_id, reasoning=reasoning)
+
+            except LLMClientError:
+                raise
             except Exception as e:
                 if attempt == 2:
-                    raise LLMClientError("API call failed")
-                print("Error, retrying...")
+                    raise LLMClientError(f"API call failed: {e}") from e
+                print(f"Error: {e}, retrying...")
                 time.sleep(1)
+
+        raise LLMClientError("Exhausted retries without returning")
+    
+class Orchestrator :
+    """Orchestrates the survey execution."""
+    def __init__(self, llm_client: LLMClient,personas: PersonaList, questions: QuestionList, iterations: int = 1,):
+        """Initialize the orchestrator.
+
+        Args:
+
+            llm_client: LLMClient instance
+
+            personas: List of personas
+
+            questions: List of questions
+
+            iterations: Number of times to run each persona
+
+        """
+        self.llm_client = llm_client
+        self.personas = personas
+        self.questions = questions
+        self.iterations = iterations
+        self.results : SurveyResponseList = []
+        self.failures = []  # track failed tasks
+        self._lock = Lock()
+    def run (self) -> SurveyResponseList:
+        """Run the survey using a simple thread pool (parallel calls)."""
+        tasks = [
+            (persona, question, iteration)
+            for persona in self.personas
+            for iteration in range(1, self.iterations + 1)
+            for question in self.questions
+        ]
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(tqdm(pool.map(self._process_task, tasks), total=len(tasks), desc="Survey Progress"))
+
+        # Summary
+        success_count = len(self.results)
+        failure_count = len(self.failures)
+        total_count = success_count + failure_count
+        print(f"Survey finished: {success_count} succeeded, {failure_count} failed, total {total_count}")
+        if failure_count:
+            print("Failed tasks:")
+            for f in self.failures:
+                print(f"  persona={f['persona_id']} question={f['question_id']} iteration={f['iteration']} error={f['error']}")
+        return self.results
+
+    def _process_task(self, task):
+        """Process a single (persona, question, iteration) task (thread-safe appends)."""
+        persona, question, iteration = task
+        try:
+            response = self.llm_client.ask_question(persona, question)
+            survey_response = SurveyResponse(
+                timestamp=datetime.now(),
+                persona_id=persona.id,
+                iteration=iteration,
+                question_id=question.id,
+                chosen_option=response.choice_id,
+                reasoning=response.reasoning,
+                model_used=self.llm_client.model,
+            )
+            with self._lock:
+                self.results.append(survey_response)
+        except Exception as e:
+            with self._lock:
+                self.failures.append({
+                    "persona_id": persona.id,
+                    "question_id": question.id,
+                    "iteration": iteration,
+                    "error": str(e),
+                })
+
+
+
+
+
+        
+
