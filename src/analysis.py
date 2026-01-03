@@ -56,6 +56,10 @@ class Analyzer :
         df = self.to_dataframe()
 
         distribution: Dict[str, Dict[str, float]] = {}
+        
+        # Handle empty results
+        if df.empty or "question_id" not in df.columns:
+            return distribution
 
         for question_id, group in df.groupby("question_id"):
             counts = group["chosen_option"].value_counts()

@@ -6,8 +6,9 @@ from datetime import datetime
 from pathlib import Path
 from dotenv import load_dotenv
 from src.loader import load_survey_data
-from src.engine import LLMClient, Orchestrator
+from src.engine import Orchestrator
 from src.analysis import Analyzer
+from src.llm_providers.factory import LLMProviderFactory
 
 load_dotenv()
 
@@ -41,6 +42,19 @@ def main() -> int:
         help="Number of iterations per persona",
     )
 
+    parser.add_argument(
+        "--provider",
+        choices=["openai", "ollama"],
+        default="openai",
+        help="LLM provider (openai or ollama)",
+    )
+
+    parser.add_argument(
+        "--model",
+        default=None,
+        help="Model name (e.g., gpt-3.5-turbo, gpt-4, llama2:7b)",
+    )
+
     args = parser.parse_args()
 
     # Your implementation here:
@@ -58,12 +72,16 @@ def main() -> int:
         args.personas
     )
 
-    # 2. Create LLMClient
-    llm_client = LLMClient()
+    # 2. Create LLM provider using factory
+    try:
+        provider = LLMProviderFactory.create(args.provider, args.model)
+    except Exception as e:
+        print(f"Error: {e}")
+        return 1
 
     # 3. Create Orchestrator
     orchestrator = Orchestrator(
-        llm_client=llm_client,
+        provider=provider,
         personas=personas,
         questions=questions,
         iterations=args.iterations,
@@ -72,6 +90,8 @@ def main() -> int:
     # Calculate total API calls
     total_calls = len(personas) * len(questions) * args.iterations
     print("\nConfiguration:")
+    print(f"  Provider: {args.provider}")
+    print(f"  Model: {provider.model}")
     print(f"  Personas: {len(personas)}")
     print(f"  Questions: {len(questions)}")
     print(f"  Iterations: {args.iterations}")
