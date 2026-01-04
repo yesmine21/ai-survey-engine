@@ -1,0 +1,9 @@
+export { HomePage } from './HomePage';
+export { PersonasPage } from './PersonasPage';
+export { PersonaDetailPage } from './PersonaDetailPage';
+export { CreatePersonaPage } from './CreatePersonaPage';
+export { ServicesPage } from './ServicesPage';
+export { ServiceDetailPage } from './ServiceDetailPage';
+export { CreateServicePage } from './CreateServicePage';
+export { ChatPage } from './ChatPage';
+export { MessengerPage } from './MessengerPage';
