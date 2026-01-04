@@ -128,6 +128,95 @@ Respond in JSON format:
         
         raise LLMClientError("Exhausted retries without returning")
     
+    def get_service_feedback(self, persona: Persona, question: str, service_context: str, response_length: str = "auto") -> str:
+        """Get natural language feedback from persona about a question.
+        
+        Args:
+            persona: The persona providing feedback
+            question: The question to ask (freeform text)
+            service_context: Description/context about the service being evaluated
+            response_length: Desired response length ("auto", "short", "medium", "long")
+        
+        Returns:
+            Natural language response as string
+        
+        Raises:
+            LLMClientError: If the API call fails
+        """
+        # Determine response length guidance
+        length_guide = ""
+        
+        if response_length == "auto":
+            # Use persona's attention span
+            if hasattr(persona, 'behavior') and persona.behavior.attention_span:
+                if persona.behavior.attention_span == "Short":
+                    length_guide = "Keep your response brief and to the point (1-2 sentences)."
+                elif persona.behavior.attention_span == "Long":
+                    length_guide = "Provide a thorough, detailed response (3-5 sentences)."
+                else:
+                    length_guide = "Provide a balanced response (2-3 sentences)."
+            else:
+                length_guide = "Respond naturally."
+        elif response_length == "short":
+            length_guide = "Keep your response brief and to the point (1-2 sentences)."
+        elif response_length == "medium":
+            length_guide = "Provide a balanced response (2-3 sentences)."
+        elif response_length == "long":
+            length_guide = "Provide a thorough, detailed response (3-5 sentences)."
+        else:
+            length_guide = "Respond naturally."
+        
+        # Build the prompt
+        system_message = f"""{persona.system_prompt}
+
+You are providing honest, balanced feedback about a service. Base your response on the provided description.
+- Give positive feedback when features genuinely appeal to you based on your personality and values
+- Express concerns or criticism when something conflicts with your needs or preferences
+- Be realistic - don't make up specific details you couldn't know
+- If you haven't experienced something directly, express it as an expectation, hope, or concern
+- Your feedback should reflect your personality traits and communication style
+{length_guide}"""
+        
+        prompt = f"""{system_message}
+
+Service Description:
+{service_context}
+
+Question: {question}
+
+Your response:"""
+        
+        # Call Ollama API
+        try:
+            response = requests.post(
+                f"{self.base_url}/api/generate",
+                json={
+                    "model": self.model,
+                    "prompt": prompt,
+                    "stream": False,
+                    "temperature": self.temperature + persona.temperature_offset,
+                },
+                timeout=300,  # 5 minutes for M2 MacBook
+            )
+            
+            if response.status_code != 200:
+                raise LLMClientError(f"Ollama API error: {response.status_code} - {response.text}")
+            
+            result = response.json()
+            response_text = result.get("response", "")
+            
+            if not response_text:
+                raise LLMClientError("Empty response from Ollama")
+            
+            return response_text.strip()
+            
+        except requests.RequestException as e:
+            raise LLMClientError(f"Ollama connection failed: {e}") from e
+        except LLMClientError:
+            raise
+        except Exception as e:
+            raise LLMClientError(f"Ollama API call failed: {e}") from e
+    
     def validate_connection(self) -> bool:
         """Verify Ollama server connection.
         

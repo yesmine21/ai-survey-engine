@@ -115,6 +115,81 @@ Respond in JSON format:
         
         raise LLMClientError("Exhausted retries without returning")
     
+    def get_service_feedback(self, persona: Persona, question: str, service_context: str, response_length: str = "auto") -> str:
+        """Get natural language feedback from persona about a question.
+        
+        Args:
+            persona: The persona providing feedback
+            question: The question to ask (freeform text)
+            service_context: Description/context about the service being evaluated
+            response_length: Desired response length ("auto", "short", "medium", "long")
+        
+        Returns:
+            Natural language response as string
+        
+        Raises:
+            LLMClientError: If the API call fails
+        """
+        # Determine response length guidance
+        length_guide = ""
+        
+        if response_length == "auto":
+            # Use persona's attention span
+            if hasattr(persona, 'behavior') and persona.behavior.attention_span:
+                if persona.behavior.attention_span == "Short":
+                    length_guide = "Keep your response brief and to the point (1-2 sentences)."
+                elif persona.behavior.attention_span == "Long":
+                    length_guide = "Provide a thorough, detailed response (3-5 sentences)."
+                else:
+                    length_guide = "Provide a balanced response (2-3 sentences)."
+            else:
+                length_guide = "Respond naturally."
+        elif response_length == "short":
+            length_guide = "Keep your response brief and to the point (1-2 sentences)."
+        elif response_length == "medium":
+            length_guide = "Provide a balanced response (2-3 sentences)."
+        elif response_length == "long":
+            length_guide = "Provide a thorough, detailed response (3-5 sentences)."
+        else:
+            length_guide = "Respond naturally."
+        
+        # Build system message
+        system_message = f"""{persona.system_prompt}
+
+You are providing honest, balanced feedback about a service. Base your response on the provided description.
+- Give positive feedback when features genuinely appeal to you based on your personality and values
+- Express concerns or criticism when something conflicts with your needs or preferences
+- Be realistic - don't make up specific details you couldn't know
+- If you haven't experienced something directly, express it as an expectation, hope, or concern
+- Your feedback should reflect your personality traits and communication style
+{length_guide}"""
+        
+        # User message includes context and question
+        user_message = f"""Service Description:
+{service_context}
+
+Question: {question}
+
+Your response:"""
+        
+        # Call the API - no JSON needed, just text
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=[
+                    {"role": "system", "content": system_message},
+                    {"role": "user", "content": user_message},
+                ],
+                temperature=self.temperature + persona.temperature_offset,
+                max_tokens=200  # Limit response length
+            )
+            
+            # Extract text response
+            return response.choices[0].message.content.strip()
+            
+        except Exception as e:
+            raise LLMClientError(f"OpenAI API call failed: {str(e)}")
+    
     def validate_connection(self) -> bool:
         """Verify OpenAI API connection.
         

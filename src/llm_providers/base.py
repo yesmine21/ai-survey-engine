@@ -37,6 +37,24 @@ class LLMProvider(ABC):
         pass
     
     @abstractmethod
+    def get_service_feedback(self, persona: Persona, question: str, service_context: str, response_length: str = "auto") -> str:
+        """Get natural language feedback from persona about a service.
+        
+        Args:
+            persona: The persona providing feedback
+            question: The question to ask
+            service_context: Description/context about the service being evaluated
+            response_length: Desired response length ("auto", "short", "medium", "long")
+        
+        Returns:
+            Natural language response as string
+        
+        Raises:
+            LLMClientError: If the API call fails
+        """
+        pass
+    
+    @abstractmethod
     def validate_connection(self) -> bool:
         """Verify the provider is available and connected.
         

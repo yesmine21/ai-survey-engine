@@ -1,0 +1,35 @@
+from dotenv import load_dotenv
+load_dotenv()  # Load .env file
+
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from src.api.routers import personas, chat
+
+app = FastAPI(
+    title="AI Survey Engine API",
+    description="API for managing personas and surveys",
+    version="1.0.0"
+)
+# Include the persona router
+app.include_router(personas.router, prefix="/api", tags=["Personas"])
+# Include the chat router
+app.include_router(chat.router, prefix="/api", tags=["Chat"])
+
+# CORS - allows frontend to connect
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://localhost:5173"],  # React dev servers
+    allow_credentials=True,
+    allow_methods=["*"],  # Allow all HTTP methods (GET, POST, PUT, DELETE)
+    allow_headers=["*"],  # Allow all headers
+)
+
+# Basic endpoint to test if API is running
+@app.get("/")
+def root():
+    return {"message": "AI Survey Engine API", "status": "running"}
+
+@app.get("/health")
+def health():
+    return {"status": "healthy"}
