@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { servicesApi, personasApi, ApiClientError } from '../api';
 import { FormField, TextInput, TextArea } from '../components/forms/FormField';
 import type { ServiceUpdate, Persona } from '../types';
@@ -104,12 +105,15 @@ export function EditServicePage() {
       };
 
       await servicesApi.update(id, updateData);
+      toast.success(`Service "${formData.name}" updated successfully`);
       navigate(`/services/${id}`);
     } catch (err) {
       if (err instanceof ApiClientError) {
         setError(err.detail || 'Failed to update service');
+        toast.error(err.detail || 'Failed to update service');
       } else {
         setError('An unexpected error occurred');
+        toast.error('Failed to update service');
       }
     } finally {
       setSubmitting(false);

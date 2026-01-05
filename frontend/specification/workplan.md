@@ -13,9 +13,9 @@
 | Phase 2: Core Frontend | **Complete** | 3/3 tasks done |
 | Phase 3: Backend + Services | **Complete** | 4/4 tasks done |
 | Phase 4: Dashboard & Status | **Complete** | 3/3 tasks done |
-| Phase 5: Critical Fixes | Not Started | 0/3 tasks |
-| Phase 6: Core Improvements | Not Started | 0/4 tasks |
-| Phase 7: UX Enhancements | Not Started | 0/3 tasks |
+| Phase 5: Critical Fixes | **Complete** | 3/3 tasks done |
+| Phase 6: Core Improvements | **Complete** | 4/4 tasks done |
+| Phase 7: UX Enhancements | **Complete** | 3/3 tasks done |
 
 ---
 
@@ -88,93 +88,126 @@
 
 ---
 
-## Phase 5: Critical Fixes (Priority: High)
+## Phase 5: Critical Fixes
 
-These are blocking issues that limit the tool's usefulness.
+### Completed Tasks
 
-| # | Task | Description | Estimate |
-|---|------|-------------|----------|
-| 1 | Conversation Persistence | Save chat messages to localStorage so they survive page refresh | 2-3 hours |
-| 2 | Persona Edit Page | Allow editing existing personas (reuse CreatePersonaPage form) | 3-4 hours |
-| 3 | Service Edit Page | Allow editing existing services (reuse CreateServicePage form) | 3-4 hours |
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 1 | Conversation Persistence | DONE | `useConversationStorage` hook saves to localStorage, 50 conversation limit |
+| 2 | Persona Edit Page | DONE | Route `/personas/:id/edit`, 5-step form pre-populated with data |
+| 3 | Service Edit Page | DONE | Route `/services/:id/edit`, form pre-populated with data |
 
-### Task Details
+### Files Created
 
-**5.1 Conversation Persistence**
-- Create `useConversationStorage` hook using localStorage
-- Store conversations with: id, personaId, serviceContext, messages[], timestamps
-- Limit to ~50 conversations to manage storage
-- Load existing conversation when returning to ChatPage with same persona+context
+- `src/hooks/useConversationStorage.ts` - Persistence hook with conversation management
+- `src/hooks/index.ts` - Hooks barrel export
+- `src/pages/EditPersonaPage.tsx` - Full edit form reusing CreatePersonaPage patterns
+- `src/pages/EditServicePage.tsx` - Full edit form reusing CreateServicePage patterns
 
-**5.2 Persona Edit Page**
-- Add route `/personas/:id/edit`
-- Pre-populate form with existing persona data
-- Reuse form components from CreatePersonaPage
-- Add "Edit" button to PersonaDetailPage
-- Use PUT /api/personas/{id} endpoint
+### Files Updated
 
-**5.3 Service Edit Page**
-- Add route `/services/:id/edit`
-- Pre-populate form with existing service data
-- Reuse form components from CreateServicePage
-- Add "Edit" button to ServiceDetailPage
-- Use PUT /api/services/{id} endpoint
+- `src/pages/ChatPage.tsx` - Integrated persistence hook, added Clear button
+- `src/pages/PersonaDetailPage.tsx` - Now fully functional with all persona details
+- `src/pages/ServiceDetailPage.tsx` - Added Edit link in header
 
 ---
 
 ## Phase 6: Core Improvements (Priority: Medium)
 
-| # | Task | Description | Estimate |
-|---|------|-------------|----------|
-| 1 | Feedback Export | Export feedback as CSV and optionally PDF | 2-4 hours |
-| 2 | Confirmation Dialogs | Replace native confirm() with custom modal for delete actions | 1-2 hours |
-| 3 | Toast Notifications | Add react-hot-toast for success/error feedback | 1 hour |
-| 4 | Error Handling | Centralized error handler with user-friendly messages | 2 hours |
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 1 | Feedback Export | DONE | CSV export with download button on ServiceDetailPage |
+| 2 | Confirmation Dialogs | DONE | Reusable ConfirmDialog component with variants |
+| 3 | Toast Notifications | DONE | react-hot-toast with success/error toasts |
+| 4 | Error Handling | DONE | ErrorBoundary + errorHandler utility |
 
-### Task Details
+### Completed: 6.1 Feedback Export
 
-**6.1 Feedback Export**
-- Add "Export CSV" button to ServiceDetailPage
-- CSV columns: Persona Name, Persona ID, Response, Error (if any)
-- Optional: PDF export using jsPDF
+- Added `exportFeedbackToCSV` utility function to ServiceDetailPage
+- Export button appears in Feedback Results header
+- CSV includes: Service name, Prompt, Export date, Persona Name, Persona ID, Response, Error
+- Proper CSV escaping for commas, quotes, and newlines
 
-**6.2 Confirmation Dialogs**
-- Create reusable ConfirmDialog component
-- Use for: Delete persona, Delete service, Clear conversation
-- Show clear consequences ("This will permanently delete...")
+### Completed: 6.2 Confirmation Dialogs
 
-**6.3 Toast Notifications**
-- Install react-hot-toast
-- Show success toast after: Create persona, Create service, Collect feedback
-- Show error toast on API failures
+- Created `ConfirmDialog` component in `src/components/ui/`
+- Supports 3 variants: danger (red), warning (yellow), info (blue)
+- Features: Escape key to close, click backdrop to close, focus management
+- Replaced native `confirm()` in:
+  - PersonaDetailPage (delete persona)
+  - ServiceDetailPage (delete service)
+  - ChatPage (clear conversation)
+
+### Completed: 6.3 Toast Notifications
+
+- Installed `react-hot-toast` package
+- Added `Toaster` provider to App.tsx with custom styling
+- Success toasts on: Create/Edit/Delete persona, Create/Edit/Delete service, Collect feedback
+- Error toasts on all API failures
+
+### Completed: 6.4 Error Handling
+
+- Created `src/utils/errorHandler.ts` with:
+  - `getErrorMessage()` - User-friendly messages from errors
+  - `categorizeError()` - Categorize by type (network, validation, server, etc.)
+  - `handleError()` - Unified error handling with toast support
+  - HTTP status code message mapping (400, 401, 403, 404, 500, etc.)
+- Created `ErrorBoundary` component in `src/components/ui/`
+  - Catches unhandled React errors
+  - Shows friendly error UI with "Try again" and "Refresh page" buttons
+  - Shows error details in development mode
+- Wrapped Routes in App.tsx with ErrorBoundary
 
 ---
 
 ## Phase 7: UX Enhancements (Priority: Low)
 
-| # | Task | Description | Estimate |
-|---|------|-------------|----------|
-| 1 | Form Draft Saving | Auto-save persona/service forms to localStorage | 2 hours |
-| 2 | Feedback Progress | Show progress bar during feedback collection | 2 hours |
-| 3 | Messenger Page | List all conversations, allow switching between them | 3-4 hours |
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 1 | Form Draft Saving | DONE | useFormDraft hook + DraftRestorePrompt component |
+| 2 | Feedback Progress | DONE | Progress bar + live results during collection |
+| 3 | Messenger Page | DONE | Full conversation list with Continue/Delete actions |
 
-### Task Details
+### Completed: 7.1 Form Draft Saving
 
-**7.1 Form Draft Saving**
-- Save form state to localStorage on every change (debounced)
-- On page load, prompt to restore draft if exists
-- Clear draft after successful submission
+- Created `useFormDraft<T>` hook in `src/hooks/useFormDraft.ts`
+  - Debounced auto-save to localStorage (1 second)
+  - Checks for existing draft on mount
+  - Returns: saveDraft, loadDraft, clearDraft, dismissRestorePrompt
+- Created `DraftRestorePrompt` component in `src/components/ui/`
+  - Shows when unsaved draft is found
+  - "Restore draft" and "Start fresh" buttons
+  - Shows relative time since save ("5 minutes ago")
+- Updated `CreatePersonaPage` with draft functionality
+- Updated `CreateServicePage` with draft functionality
+- Drafts cleared on successful form submission
 
-**7.2 Feedback Progress**
-- Show "Collecting from X of Y personas" during broadcast
-- Display completed personas as they finish
-- Show which persona is currently being queried
+### Completed: 7.2 Feedback Progress
 
-**7.3 Messenger Page**
-- List all stored conversations from localStorage
-- Show: Persona name, service context preview, last message date
-- Click to open conversation in ChatPage
-- Delete conversation option
+- Added `broadcastWithProgress` method to feedbackApi
+  - Calls each persona individually via chat API
+  - Provides progress callbacks: `onProgress` and `onPersonaComplete`
+- Updated `ServiceDetailPage` with progress UI:
+  - Progress bar showing X of Y personas completed
+  - Percentage display
+  - Current persona being queried indicator
+  - Live results panel showing responses as they arrive
+  - Success (green) and error (red) indicators for each response
+  - Scrollable container for many responses
+
+### Completed: 7.3 Messenger Page
+
+- Fully implemented `MessengerPage` with:
+  - List of all stored conversations sorted by last updated
+  - Persona avatar with initial letter
+  - Persona name and service name display
+  - Last message preview (truncated to 100 chars)
+  - Relative date formatting (Today time, Yesterday, weekday, or date)
+  - Message count per conversation
+  - "Continue Chat" link that preserves service context
+  - Delete button with confirmation dialog
+  - Empty state with call-to-action to browse personas
 
 ---
 
@@ -213,15 +246,20 @@ ai-survey-engine/
 │   │   ├── pages/
 │   │   │   ├── HomePage.tsx         # Functional
 │   │   │   ├── PersonasPage.tsx     # Functional
-│   │   │   ├── PersonaDetailPage.tsx
+│   │   │   ├── PersonaDetailPage.tsx # Functional
 │   │   │   ├── CreatePersonaPage.tsx # Functional
+│   │   │   ├── EditPersonaPage.tsx  # Functional (NEW)
 │   │   │   ├── ServicesPage.tsx     # Functional
 │   │   │   ├── ServiceDetailPage.tsx # Functional
 │   │   │   ├── CreateServicePage.tsx # Functional
-│   │   │   ├── ChatPage.tsx         # Functional
-│   │   │   └── MessengerPage.tsx    # Placeholder
+│   │   │   ├── EditServicePage.tsx  # Functional (NEW)
+│   │   │   ├── ChatPage.tsx         # Functional (with persistence)
+│   │   │   └── MessengerPage.tsx    # Functional (NEW)
 │   │   ├── types/
 │   │   ├── hooks/
+│   │   │   ├── useConversationStorage.ts
+│   │   │   ├── useFormDraft.ts           # NEW
+│   │   │   └── index.ts
 │   │   ├── context/
 │   │   └── utils/
 │   ├── specification/
@@ -241,12 +279,14 @@ ai-survey-engine/
 | `/` | HomePage | **Functional** - Dashboard with stats |
 | `/personas` | PersonasPage | **Functional** - Grid with cards |
 | `/personas/new` | CreatePersonaPage | **Functional** - 5-step form |
-| `/personas/:id` | PersonaDetailPage | Placeholder (needs edit) |
+| `/personas/:id` | PersonaDetailPage | **Functional** - Full details + Edit/Delete |
+| `/personas/:id/edit` | EditPersonaPage | **Functional** - 5-step edit form |
 | `/services` | ServicesPage | **Functional** - Grid with cards |
 | `/services/new` | CreateServicePage | **Functional** - Form with persona selection |
-| `/services/:id` | ServiceDetailPage | **Functional** - Feedback collection |
-| `/chat/:personaId` | ChatPage | **Functional** - Chat (no persistence) |
-| `/messenger` | MessengerPage | Placeholder |
+| `/services/:id` | ServiceDetailPage | **Functional** - Feedback collection + Edit/Delete |
+| `/services/:id/edit` | EditServicePage | **Functional** - Edit form |
+| `/chat/:personaId` | ChatPage | **Functional** - Chat with persistence |
+| `/messenger` | MessengerPage | **Functional** - Conversation list with actions |
 
 ---
 
@@ -271,9 +311,31 @@ uvicorn src.api.main:app --reload --port 8000
 
 ## Next Steps
 
-1. **Start Phase 5** - Focus on conversation persistence first, then edit pages
-2. Add toast notifications early (quick win, improves UX immediately)
-3. Keep Phase 7 for later - nice to have but not blocking
+**All planned phases complete!**
+
+Possible future enhancements:
+1. User authentication and multi-user support
+2. Database migration (from JSON files to PostgreSQL/SQLite)
+3. Search and filtering for personas/services/conversations
+4. Batch operations (delete multiple, export all)
+5. Analytics dashboard with feedback insights
+6. Persona comparison view
+7. Dark mode theme support
+
+---
+
+### Files Created/Updated in Phase 7
+
+- `src/hooks/useFormDraft.ts` - Form draft persistence hook
+- `src/hooks/index.ts` - Added useFormDraft export
+- `src/components/ui/DraftRestorePrompt.tsx` - Draft restore prompt UI
+- `src/components/ui/index.ts` - Added DraftRestorePrompt export
+- `src/pages/CreatePersonaPage.tsx` - Added draft saving
+- `src/pages/CreateServicePage.tsx` - Added draft saving
+- `src/api/client.ts` - Added broadcastWithProgress with callbacks
+- `src/api/index.ts` - Added FeedbackProgressCallback export
+- `src/pages/ServiceDetailPage.tsx` - Added progress bar and live results UI
+- `src/pages/MessengerPage.tsx` - Full implementation with conversation list
 
 ---
 

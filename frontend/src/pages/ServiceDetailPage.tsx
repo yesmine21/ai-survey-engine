@@ -1,13 +1,66 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { servicesApi, feedbackApi, personasApi, ApiClientError } from '../api';
+import { ConfirmDialog } from '../components/ui';
 import type { Service, FeedbackResponse, Persona } from '../types';
+
+interface FeedbackProgress {
+  completed: number;
+  total: number;
+  currentPersona: string;
+  liveResponses: FeedbackResponse['responses'];
+}
 
 const statusColors = {
   draft: 'bg-gray-100 text-gray-700',
   active: 'bg-green-100 text-green-700',
   completed: 'bg-blue-100 text-blue-700',
 };
+
+// CSV export utility
+function exportFeedbackToCSV(
+  serviceName: string,
+  prompt: string,
+  responses: { persona_id: string; persona_name: string; response: string; error: string | null }[]
+) {
+  // Escape CSV values (handle commas, quotes, newlines)
+  const escapeCSV = (value: string) => {
+    if (value.includes(',') || value.includes('"') || value.includes('\n')) {
+      return `"${value.replace(/"/g, '""')}"`;
+    }
+    return value;
+  };
+
+  // Build CSV content
+  const headers = ['Persona Name', 'Persona ID', 'Response', 'Error'];
+  const rows = responses.map((r) => [
+    escapeCSV(r.persona_name),
+    escapeCSV(r.persona_id),
+    escapeCSV(r.response || ''),
+    escapeCSV(r.error || ''),
+  ]);
+
+  const csvContent = [
+    `# Service: ${serviceName}`,
+    `# Prompt: ${prompt.replace(/\n/g, ' ')}`,
+    `# Exported: ${new Date().toLocaleString()}`,
+    '',
+    headers.join(','),
+    ...rows.map((row) => row.join(',')),
+  ].join('\n');
+
+  // Create and download file
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${serviceName.toLowerCase().replace(/\s+/g, '_')}_feedback.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
 
 export function ServiceDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -19,7 +72,9 @@ export function ServiceDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [collectingFeedback, setCollectingFeedback] = useState(false);
+  const [feedbackProgress, setFeedbackProgress] = useState<FeedbackProgress | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   useEffect(() => {
     async function fetchData() {
@@ -69,42 +124,110 @@ export function ServiceDetailPage() {
     fetchData();
   }, [id]);
 
+  // Progress callbacks for live feedback updates
+  const handleProgress = useCallback((completed: number, total: number, currentPersona: string) => {
+    setFeedbackProgress((prev) => ({
+      completed,
+      total,
+      currentPersona,
+      liveResponses: prev?.liveResponses || [],
+    }));
+  }, []);
+
+  const handlePersonaComplete = useCallback(
+    (personaId: string, personaName: string, response: string | null, error: string | null) => {
+      setFeedbackProgress((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          liveResponses: [
+            ...prev.liveResponses,
+            {
+              persona_id: personaId,
+              persona_name: personaName,
+              response: response || '',
+              error,
+            },
+          ],
+        };
+      });
+    },
+    []
+  );
+
   const handleCollectFeedback = async () => {
     if (!service) return;
 
     try {
       setCollectingFeedback(true);
       setError(null);
+      setFeedbackProgress({
+        completed: 0,
+        total: service.persona_ids.length,
+        currentPersona: '',
+        liveResponses: [],
+      });
 
-      const response = await feedbackApi.broadcast({ service_id: service.id });
+      // Create persona name lookup
+      const personaNames: Record<string, string> = {};
+      service.persona_ids.forEach((id) => {
+        personaNames[id] = personas[id]?.name || id;
+      });
+
+      const response = await feedbackApi.broadcastWithProgress(
+        service.id,
+        service.prompt || '',
+        service.persona_ids,
+        personaNames,
+        {
+          onProgress: handleProgress,
+          onPersonaComplete: handlePersonaComplete,
+        }
+      );
+
       setFeedback(response);
+      setFeedbackProgress(null);
 
       // Refetch the service to get updated last_feedback and status
       const updatedService = await servicesApi.getById(service.id);
       setService(updatedService);
+
+      toast.success(`Collected feedback from ${response.successful} of ${response.total_personas} personas`);
     } catch (err) {
       if (err instanceof ApiClientError) {
         setError(err.detail || 'Failed to collect feedback');
+        toast.error(err.detail || 'Failed to collect feedback');
       } else {
         setError('Failed to collect feedback');
+        toast.error('Failed to collect feedback');
       }
+      setFeedbackProgress(null);
     } finally {
       setCollectingFeedback(false);
     }
   };
 
-  const handleDelete = async () => {
-    if (!service || !confirm('Are you sure you want to delete this service?')) return;
+  const handleDeleteClick = () => {
+    setShowDeleteConfirm(true);
+  };
 
+  const handleDeleteConfirm = async () => {
+    if (!service) return;
+
+    const serviceName = service.name;
     try {
       setDeleting(true);
+      setShowDeleteConfirm(false);
       await servicesApi.delete(service.id);
+      toast.success(`Service "${serviceName}" deleted`);
       navigate('/services');
     } catch (err) {
       if (err instanceof ApiClientError) {
         setError(err.detail || 'Failed to delete service');
+        toast.error(err.detail || 'Failed to delete service');
       } else {
         setError('Failed to delete service');
+        toast.error('Failed to delete service');
       }
       setDeleting(false);
     }
@@ -214,7 +337,7 @@ export function ServiceDetailPage() {
             Edit
           </Link>
           <button
-            onClick={handleDelete}
+            onClick={handleDeleteClick}
             disabled={deleting}
             className="text-red-600 hover:text-red-800 text-sm"
           >
@@ -251,7 +374,6 @@ export function ServiceDetailPage() {
               <Link
                 key={personaId}
                 to={`/chat/${personaId}`}
-                state={{ serviceContext: service.prompt, serviceName: service.name }}
                 className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full text-sm hover:bg-blue-100 transition-colors"
               >
                 <span>{personas[personaId]?.name || personaId}</span>
@@ -325,13 +447,88 @@ export function ServiceDetailPage() {
         )}
       </div>
 
+      {/* Feedback Progress */}
+      {feedbackProgress && (
+        <div className="card">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-gray-900">Collecting Feedback</h2>
+            <span className="text-sm text-gray-500">
+              {feedbackProgress.completed} of {feedbackProgress.total} personas
+            </span>
+          </div>
+
+          {/* Progress Bar */}
+          <div className="mb-4">
+            <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
+              <span>
+                {feedbackProgress.currentPersona
+                  ? `Querying ${feedbackProgress.currentPersona}...`
+                  : feedbackProgress.completed === feedbackProgress.total
+                    ? 'Complete!'
+                    : 'Starting...'}
+              </span>
+              <span>{Math.round((feedbackProgress.completed / feedbackProgress.total) * 100)}%</span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-2.5">
+              <div
+                className="bg-blue-600 h-2.5 rounded-full transition-all duration-300"
+                style={{ width: `${(feedbackProgress.completed / feedbackProgress.total) * 100}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Live Results */}
+          {feedbackProgress.liveResponses.length > 0 && (
+            <div className="space-y-3 max-h-96 overflow-y-auto">
+              {feedbackProgress.liveResponses.map((response) => (
+                <div
+                  key={response.persona_id}
+                  className={`border rounded-lg p-3 ${
+                    response.error ? 'border-red-200 bg-red-50' : 'border-green-200 bg-green-50'
+                  }`}
+                >
+                  <div className="flex items-start gap-2">
+                    <div
+                      className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-semibold flex-shrink-0 ${
+                        response.error ? 'bg-red-500' : 'bg-green-500'
+                      }`}
+                    >
+                      {response.error ? '✕' : '✓'}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-gray-900 text-sm">{response.persona_name}</p>
+                      {response.error ? (
+                        <p className="text-red-600 text-xs mt-1">{response.error}</p>
+                      ) : (
+                        <p className="text-gray-600 text-xs mt-1 line-clamp-2">{response.response}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Feedback Results */}
-      {feedback && (
+      {feedback && !feedbackProgress && (
         <div className="card">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-900">Feedback Results</h2>
-            <div className="text-sm text-gray-500">
-              {feedback.successful} of {feedback.total_personas} responses
+            <div className="flex items-center gap-4">
+              <span className="text-sm text-gray-500">
+                {feedback.successful} of {feedback.total_personas} responses
+              </span>
+              <button
+                onClick={() => exportFeedbackToCSV(service.name, feedback.prompt, feedback.responses)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Export CSV
+              </button>
             </div>
           </div>
 
@@ -354,8 +551,7 @@ export function ServiceDetailPage() {
                       <h3 className="font-medium text-gray-900">{response.persona_name}</h3>
                       <Link
                         to={`/chat/${response.persona_id}`}
-                        state={{ serviceContext: service.prompt, serviceName: service.name }}
-                        className="text-xs text-blue-600 hover:underline"
+                                className="text-xs text-blue-600 hover:underline"
                       >
                         Chat
                       </Link>
@@ -386,6 +582,18 @@ export function ServiceDetailPage() {
         <span>Created: {new Date(service.created_at).toLocaleString()}</span>
         <span>Updated: {new Date(service.updated_at).toLocaleString()}</span>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={showDeleteConfirm}
+        title="Delete Service"
+        message={`Are you sure you want to delete "${service.name}"? This will also delete all associated feedback. This action cannot be undone.`}
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={handleDeleteConfirm}
+        onCancel={() => setShowDeleteConfirm(false)}
+      />
     </div>
   );
 }

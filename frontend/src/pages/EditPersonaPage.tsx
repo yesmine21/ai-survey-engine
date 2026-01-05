@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { personasApi, ApiClientError } from '../api';
 import { StepIndicator, FormField, TextInput, TextArea, Select, TagInput, CheckboxGroup } from '../components/forms';
 import type { Persona } from '../types';
@@ -236,12 +237,15 @@ export function EditPersonaPage() {
       setIsSubmitting(true);
       setSubmitError(null);
       await personasApi.update(id, personaData);
+      toast.success(`Persona "${formData.name}" updated successfully`);
       navigate('/personas');
     } catch (err) {
       if (err instanceof ApiClientError) {
         setSubmitError(err.detail || 'Failed to update persona');
+        toast.error(err.detail || 'Failed to update persona');
       } else {
         setSubmitError('Failed to update persona. Please try again.');
+        toast.error('Failed to update persona');
       }
     } finally {
       setIsSubmitting(false);

@@ -174,7 +174,62 @@ Worker engages in a live chat conversation with a specific persona to explore fe
 **Future Enhancements:**
 - Filter personas by characteristics for targeted conversations
 - Suggest creating new persona if needs aren't met by existing personas
-- Save conversation templates for reusable questions 
+- Save conversation templates for reusable questions
 
+## 7. Messenger Page (WhatsApp-style)
+
+The Messenger page works exactly like WhatsApp or Facebook Messenger - one continuous conversation per persona, no service context required.
+
+### Key Features
+
+- **One conversation per persona** - just like chatting with a real person
+- **No service context required** - worker includes any context in their message
+- **Persistent history** - conversations saved and restored automatically
+- **Search bar** - find any persona to start or continue chatting
+
+### Conversation List View
+
+- Displays all conversations sorted by most recently updated
+- Each conversation shows:
+  - Persona avatar (initial letter with gradient)
+  - Persona name
+  - Last message preview (truncated)
+  - Relative timestamp (e.g., "2:30 PM", "Yesterday")
+  - Message count
+  - Delete button
+
+### Search Bar (New Chat)
+
+- Search input at top of page
+- Type to filter personas by name
+- Shows all personas with existing conversations first
+- Personas with conversations show message count and last active time
+- Personas without conversations show "+" icon
+- Click to open chat (existing or new)
+
+### Messenger Page Workflow
+
+1. Worker opens Messenger page
+2. Worker can:
+   - **Click existing conversation** → Opens chat with full history
+   - **Search for persona** → Type name, select from dropdown
+   - **Delete conversation** → Click trash icon, confirm
+3. In chat:
+   - Worker types message including any context they want
+   - Example: "For the new parking app, what features would you want?"
+   - Conversation continues naturally like messaging a real person
+
+### Technical Notes
+
+- Conversations stored in browser localStorage
+- Maximum 50 conversations (oldest removed when limit exceeded)
+- One conversation per persona (keyed by personaId only)
+- Last 10 messages sent as context to AI for continuity
+
+**Future Enhancements:**
+- Search within conversation messages
+- Export conversation history
+- Pin important conversations
+- Bulk delete functionality
 
 

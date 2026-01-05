@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { personasApi, ApiClientError } from '../api';
+import { ConfirmDialog } from '../components/ui';
 import type { Persona } from '../types';
 
 export function PersonaDetailPage() {
@@ -10,6 +12,7 @@ export function PersonaDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   useEffect(() => {
     async function fetchPersona() {
@@ -34,18 +37,27 @@ export function PersonaDetailPage() {
     fetchPersona();
   }, [id]);
 
-  const handleDelete = async () => {
-    if (!persona || !confirm('Are you sure you want to delete this persona?')) return;
+  const handleDeleteClick = () => {
+    setShowDeleteConfirm(true);
+  };
 
+  const handleDeleteConfirm = async () => {
+    if (!persona) return;
+
+    const personaName = persona.name;
     try {
       setDeleting(true);
+      setShowDeleteConfirm(false);
       await personasApi.delete(persona.id);
+      toast.success(`Persona "${personaName}" deleted`);
       navigate('/personas');
     } catch (err) {
       if (err instanceof ApiClientError) {
         setError(err.detail || 'Failed to delete persona');
+        toast.error(err.detail || 'Failed to delete persona');
       } else {
         setError('Failed to delete persona');
+        toast.error('Failed to delete persona');
       }
       setDeleting(false);
     }
@@ -105,7 +117,7 @@ export function PersonaDetailPage() {
           </div>
         </div>
         <button
-          onClick={handleDelete}
+          onClick={handleDeleteClick}
           disabled={deleting}
           className="text-red-600 hover:text-red-800 text-sm"
         >
@@ -311,6 +323,18 @@ export function PersonaDetailPage() {
           Edit Persona
         </Link>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={showDeleteConfirm}
+        title="Delete Persona"
+        message={`Are you sure you want to delete "${persona.name}"? This action cannot be undone.`}
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={handleDeleteConfirm}
+        onCancel={() => setShowDeleteConfirm(false)}
+      />
     </div>
   );
 }

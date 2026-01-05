@@ -1,14 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { personasApi, chatApi, ApiClientError } from '../api';
-import { ChatMessage, ChatInput, ServiceContextBanner, ServiceContextModal } from '../components/chat';
+import { ChatMessage, ChatInput } from '../components/chat';
+import { ConfirmDialog } from '../components/ui';
 import { useConversationStorage } from '../hooks';
 import type { Persona, ChatMessage as ChatMessageType } from '../types';
-
-interface LocationState {
-  serviceContext?: string;
-  serviceName?: string;
-}
 
 // Generate unique ID for messages
 function generateId(): string {
@@ -31,38 +27,24 @@ function getDisplayName(name: string): string {
 
 export function ChatPage() {
   const { personaId } = useParams<{ personaId: string }>();
-  const navigate = useNavigate();
-  const location = useLocation();
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  // Get service context from navigation state (if coming from ServiceDetailPage)
-  const locationState = location.state as LocationState | null;
-  const initialContext = locationState?.serviceContext || '';
-  const initialServiceName = locationState?.serviceName || '';
 
   // State
   const [persona, setPersona] = useState<Persona | null>(null);
-  const [serviceContext, setServiceContext] = useState(initialContext);
-  const [serviceName] = useState(initialServiceName);
-  const [isContextModalOpen, setIsContextModalOpen] = useState(false);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const displayName = persona ? getDisplayName(persona.name) : 'Persona';
 
-  // Use conversation storage hook for persistence
+  // Use conversation storage hook for persistence (one conversation per persona)
   const {
     messages,
     addMessage,
     clearConversation,
     isLoaded: conversationLoaded,
-  } = useConversationStorage(
-    personaId || '',
-    displayName,
-    serviceContext,
-    serviceName
-  );
+  } = useConversationStorage(personaId || '', displayName);
 
   // Fetch persona on mount
   useEffect(() => {
@@ -74,11 +56,6 @@ export function ChatPage() {
         setError(null);
         const data = await personasApi.getById(personaId);
         setPersona(data);
-
-        // Show context modal only if no context was passed from navigation
-        if (!initialContext) {
-          setIsContextModalOpen(true);
-        }
       } catch (err) {
         if (err instanceof ApiClientError) {
           setError(err.detail || 'Failed to load persona');
@@ -91,7 +68,7 @@ export function ChatPage() {
     }
 
     fetchPersona();
-  }, [personaId, initialContext]);
+  }, [personaId]);
 
   // Scroll to bottom when new messages arrive
   useEffect(() => {
@@ -100,10 +77,7 @@ export function ChatPage() {
 
   // Send message handler
   const handleSendMessage = async (content: string) => {
-    if (!personaId || !serviceContext.trim()) {
-      setIsContextModalOpen(true);
-      return;
-    }
+    if (!personaId) return;
 
     // Add user message
     const userMessage: ChatMessageType = {
@@ -114,19 +88,20 @@ export function ChatPage() {
     };
     addMessage(userMessage);
 
-    // Build conversation history from existing messages
-    const conversationHistory = messages.map((msg) => ({
+    // Build conversation history from existing messages (last 10 for context)
+    const recentMessages = messages.slice(-10);
+    const conversationHistory = recentMessages.map((msg) => ({
       role: msg.sender === 'user' ? 'user' as const : 'assistant' as const,
       content: msg.content,
     }));
 
-    // Send to API with conversation history
+    // Send to API
     try {
       setSending(true);
       const response = await chatApi.sendMessage({
         persona_id: personaId,
         question: content,
-        service_context: serviceContext,
+        service_context: '', // No required context - user includes context in their message
         conversation_history: conversationHistory.length > 0 ? conversationHistory : undefined,
       });
 
@@ -154,17 +129,14 @@ export function ChatPage() {
     }
   };
 
-  // Save context handler
-  const handleSaveContext = (context: string) => {
-    setServiceContext(context);
-    setIsContextModalOpen(false);
+  // Clear conversation handler
+  const handleClearClick = () => {
+    setShowClearConfirm(true);
   };
 
-  // Clear conversation handler
-  const handleClearConversation = () => {
-    if (window.confirm('Clear this conversation? This cannot be undone.')) {
-      clearConversation();
-    }
+  const handleClearConfirm = () => {
+    clearConversation();
+    setShowClearConfirm(false);
   };
 
   // Loading state
@@ -192,8 +164,8 @@ export function ChatPage() {
           </svg>
         </div>
         <p className="text-gray-600">{error}</p>
-        <Link to="/personas" className="btn btn-primary">
-          Back to Personas
+        <Link to="/messenger" className="btn btn-primary">
+          Back to Messenger
         </Link>
       </div>
     );
@@ -205,7 +177,7 @@ export function ChatPage() {
     <div className="h-full flex flex-col">
       {/* Header */}
       <div className="flex items-center gap-4 mb-4">
-        <Link to="/personas" className="text-gray-500 hover:text-gray-700">
+        <Link to="/messenger" className="text-gray-500 hover:text-gray-700">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
@@ -213,7 +185,7 @@ export function ChatPage() {
 
         {persona && (
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center text-white font-medium">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-medium">
               {initials}
             </div>
             <div>
@@ -229,19 +201,26 @@ export function ChatPage() {
         {persona && (
           <div className="ml-auto flex items-center gap-2">
             {persona.technology.tech_savviness && (
-              <span className="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-700">
+              <span className="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-700 hidden sm:inline">
                 {persona.technology.tech_savviness}
               </span>
             )}
             {persona.personality.communication_style && (
-              <span className="px-2 py-1 text-xs rounded-full bg-purple-100 text-purple-700">
+              <span className="px-2 py-1 text-xs rounded-full bg-purple-100 text-purple-700 hidden sm:inline">
                 {persona.personality.communication_style}
               </span>
             )}
+            <Link
+              to={`/personas/${personaId}`}
+              className="px-3 py-1 text-xs text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+              title="View profile"
+            >
+              Profile
+            </Link>
             {messages.length > 0 && (
               <button
-                onClick={handleClearConversation}
-                className="ml-2 px-3 py-1 text-xs text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                onClick={handleClearClick}
+                className="px-3 py-1 text-xs text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                 title="Clear conversation"
               >
                 Clear
@@ -250,16 +229,6 @@ export function ChatPage() {
           </div>
         )}
       </div>
-
-      {/* Service Context Banner */}
-      {serviceContext && (
-        <div className="mb-4">
-          <ServiceContextBanner
-            context={serviceContext}
-            onEdit={() => setIsContextModalOpen(true)}
-          />
-        </div>
-      )}
 
       {/* Chat Container */}
       <div className="flex-1 bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col min-h-0">
@@ -270,8 +239,10 @@ export function ChatPage() {
               <svg className="w-12 h-12 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
               </svg>
-              <p className="text-sm">Start the conversation by asking a question</p>
-              <p className="text-xs mt-1">about your service</p>
+              <p className="text-sm font-medium">Start a conversation with {displayName}</p>
+              <p className="text-xs mt-1 text-center max-w-xs">
+                Ask questions, get feedback on services, or discuss any topic
+              </p>
             </div>
           ) : (
             <>
@@ -285,7 +256,7 @@ export function ChatPage() {
               ))}
               {sending && (
                 <div className="flex gap-3">
-                  <div className="w-9 h-9 rounded-full bg-purple-500 flex items-center justify-center text-white text-sm font-medium">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-sm font-medium">
                     {initials}
                   </div>
                   <div className="flex flex-col items-start">
@@ -309,30 +280,22 @@ export function ChatPage() {
         <div className="border-t border-gray-200 p-4">
           <ChatInput
             onSend={handleSendMessage}
-            disabled={sending || !serviceContext}
-            placeholder={
-              !serviceContext
-                ? 'Set service context first...'
-                : `Ask ${displayName} about your service...`
-            }
+            disabled={sending}
+            placeholder={`Message ${displayName}...`}
           />
         </div>
       </div>
 
-      {/* Service Context Modal */}
-      <ServiceContextModal
-        isOpen={isContextModalOpen}
-        context={serviceContext}
-        onSave={handleSaveContext}
-        onClose={() => {
-          if (serviceContext) {
-            // Context already set, just close modal
-            setIsContextModalOpen(false);
-          } else {
-            // No context set, go back to personas
-            navigate('/personas');
-          }
-        }}
+      {/* Clear Conversation Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={showClearConfirm}
+        title="Clear Conversation"
+        message="Are you sure you want to clear this conversation? All messages will be permanently deleted."
+        confirmLabel="Clear"
+        cancelLabel="Cancel"
+        variant="warning"
+        onConfirm={handleClearConfirm}
+        onCancel={() => setShowClearConfirm(false)}
       />
     </div>
   );

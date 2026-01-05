@@ -1,8 +1,19 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { servicesApi, personasApi, ApiClientError } from '../api';
 import { FormField, TextInput, TextArea } from '../components/forms/FormField';
+import { DraftRestorePrompt } from '../components/ui';
+import { useFormDraft } from '../hooks';
 import type { ServiceCreate, Persona } from '../types';
+
+const initialServiceData: ServiceCreate = {
+  id: '',
+  name: '',
+  description: '',
+  prompt: '',
+  persona_ids: [],
+};
 
 export function CreateServicePage() {
   const navigate = useNavigate();
@@ -11,15 +22,34 @@ export function CreateServicePage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [formData, setFormData] = useState<ServiceCreate>({
-    id: '',
-    name: '',
-    description: '',
-    prompt: '',
-    persona_ids: [],
-  });
-
+  const [formData, setFormData] = useState<ServiceCreate>(initialServiceData);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Draft saving
+  const {
+    showRestorePrompt,
+    draftSavedAt,
+    saveDraft,
+    loadDraft,
+    clearDraft,
+    dismissRestorePrompt,
+  } = useFormDraft<ServiceCreate>('create_service');
+
+  // Save draft whenever form data changes
+  useEffect(() => {
+    if (formData.name || formData.description) {
+      saveDraft(formData);
+    }
+  }, [formData, saveDraft]);
+
+  // Handle restore draft
+  const handleRestoreDraft = () => {
+    const draft = loadDraft();
+    if (draft) {
+      setFormData(draft as ServiceCreate);
+      toast.success('Draft restored');
+    }
+  };
 
   // Fetch available personas
   useEffect(() => {
@@ -90,12 +120,16 @@ export function CreateServicePage() {
       setSubmitting(true);
       setError(null);
       await servicesApi.create(formData);
+      clearDraft(); // Clear saved draft on success
+      toast.success(`Service "${formData.name}" created successfully`);
       navigate('/services');
     } catch (err) {
       if (err instanceof ApiClientError) {
         setError(err.detail || 'Failed to create service');
+        toast.error(err.detail || 'Failed to create service');
       } else {
         setError('An unexpected error occurred');
+        toast.error('Failed to create service');
       }
     } finally {
       setSubmitting(false);
@@ -116,6 +150,18 @@ export function CreateServicePage() {
           <p className="text-gray-600 mt-1">Define a new Munich city service for feedback</p>
         </div>
       </div>
+
+      {/* Draft Restore Prompt */}
+      {showRestorePrompt && (
+        <DraftRestorePrompt
+          savedAt={draftSavedAt}
+          onRestore={handleRestoreDraft}
+          onDiscard={() => {
+            clearDraft();
+            dismissRestorePrompt();
+          }}
+        />
+      )}
 
       {/* Error Banner */}
       {error && (

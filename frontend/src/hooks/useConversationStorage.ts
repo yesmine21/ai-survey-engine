@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { ChatMessage } from '../types';
 
+/**
+ * Stored conversation - ONE per persona (like WhatsApp)
+ */
 export interface StoredConversation {
-  id: string;
   personaId: string;
   personaName: string;
-  serviceContext: string;
-  serviceName?: string;
   messages: ChatMessage[];
   createdAt: string;
   updatedAt: string;
@@ -15,10 +15,9 @@ export interface StoredConversation {
 const STORAGE_KEY = 'chat-conversations';
 const MAX_CONVERSATIONS = 50;
 
-function generateConversationId(): string {
-  return `conv_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-}
-
+/**
+ * Get all conversations from localStorage
+ */
 function getStoredConversations(): StoredConversation[] {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -28,37 +27,34 @@ function getStoredConversations(): StoredConversation[] {
   }
 }
 
+/**
+ * Save conversations to localStorage
+ */
 function saveConversations(conversations: StoredConversation[]): void {
+  // Keep only the most recent conversations
   const trimmed = conversations.slice(0, MAX_CONVERSATIONS);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
 }
 
-export function useConversationStorage(
-  personaId: string,
-  personaName: string,
-  serviceContext: string,
-  serviceName?: string
-) {
-  const [conversationId, setConversationId] = useState<string | null>(null);
+/**
+ * Hook for managing a conversation with a specific persona
+ * One conversation per persona - like WhatsApp/Messenger
+ */
+export function useConversationStorage(personaId: string, personaName: string) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Find or create conversation on mount
+  // Load conversation on mount
   useEffect(() => {
-    if (!personaId || !serviceContext) {
+    if (!personaId) {
       setIsLoaded(true);
       return;
     }
 
     const stored = getStoredConversations();
-
-    // Find existing conversation with same persona and context
-    const existing = stored.find(
-      (c) => c.personaId === personaId && c.serviceContext === serviceContext
-    );
+    const existing = stored.find((c) => c.personaId === personaId);
 
     if (existing) {
-      setConversationId(existing.id);
       // Restore messages with Date objects
       setMessages(
         existing.messages.map((m) => ({
@@ -67,28 +63,23 @@ export function useConversationStorage(
         }))
       );
     } else {
-      // Create new conversation ID (will be saved when first message is added)
-      setConversationId(generateConversationId());
       setMessages([]);
     }
 
     setIsLoaded(true);
-  }, [personaId, serviceContext]);
+  }, [personaId]);
 
   // Save conversation to storage
   const saveToStorage = useCallback(
     (newMessages: ChatMessage[]) => {
-      if (!conversationId || !personaId || !serviceContext) return;
+      if (!personaId) return;
 
       const stored = getStoredConversations();
-      const existingIndex = stored.findIndex((c) => c.id === conversationId);
+      const existingIndex = stored.findIndex((c) => c.personaId === personaId);
 
       const conversation: StoredConversation = {
-        id: conversationId,
         personaId,
         personaName,
-        serviceContext,
-        serviceName,
         messages: newMessages.map((m) => ({
           ...m,
           timestamp: m.timestamp instanceof Date ? m.timestamp : new Date(m.timestamp),
@@ -101,14 +92,17 @@ export function useConversationStorage(
       };
 
       if (existingIndex >= 0) {
-        stored[existingIndex] = conversation;
+        // Update existing - move to front (most recent)
+        stored.splice(existingIndex, 1);
+        stored.unshift(conversation);
       } else {
+        // Add new at front
         stored.unshift(conversation);
       }
 
       saveConversations(stored);
     },
-    [conversationId, personaId, personaName, serviceContext, serviceName]
+    [personaId, personaName]
   );
 
   // Add a message and persist
@@ -125,19 +119,16 @@ export function useConversationStorage(
 
   // Clear current conversation
   const clearConversation = useCallback(() => {
-    if (!conversationId) return;
+    if (!personaId) return;
 
     const stored = getStoredConversations();
-    const filtered = stored.filter((c) => c.id !== conversationId);
+    const filtered = stored.filter((c) => c.personaId !== personaId);
     saveConversations(filtered);
 
-    // Reset to new conversation
-    setConversationId(generateConversationId());
     setMessages([]);
-  }, [conversationId]);
+  }, [personaId]);
 
   return {
-    conversationId,
     messages,
     addMessage,
     clearConversation,
@@ -145,22 +136,28 @@ export function useConversationStorage(
   };
 }
 
-// Get all conversations for Messenger page
+/**
+ * Get all conversations for Messenger page (sorted by most recent)
+ */
 export function getAllConversations(): StoredConversation[] {
   return getStoredConversations().sort(
     (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
   );
 }
 
-// Delete a specific conversation
-export function deleteConversation(conversationId: string): void {
+/**
+ * Delete a specific conversation
+ */
+export function deleteConversation(personaId: string): void {
   const stored = getStoredConversations();
-  const filtered = stored.filter((c) => c.id !== conversationId);
+  const filtered = stored.filter((c) => c.personaId !== personaId);
   saveConversations(filtered);
 }
 
-// Get conversation by ID
-export function getConversationById(conversationId: string): StoredConversation | null {
+/**
+ * Get conversation by persona ID
+ */
+export function getConversationByPersonaId(personaId: string): StoredConversation | null {
   const stored = getStoredConversations();
-  return stored.find((c) => c.id === conversationId) || null;
+  return stored.find((c) => c.personaId === personaId) || null;
 }

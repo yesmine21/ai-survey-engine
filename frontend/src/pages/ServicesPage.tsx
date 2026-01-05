@@ -1,8 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { servicesApi, ApiClientError } from '../api';
-import { ServiceCard } from '../components/services';
 import type { Service } from '../types';
+
+const statusColors = {
+  draft: 'bg-gray-100 text-gray-700',
+  active: 'bg-green-100 text-green-700',
+  completed: 'bg-blue-100 text-blue-700',
+};
 
 export function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
@@ -130,12 +135,75 @@ export function ServicesPage() {
         </div>
       )}
 
-      {/* Services Grid */}
+      {/* Services List */}
       {!loading && !error && services.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {services.map((service) => (
-            <ServiceCard key={service.id} service={service} />
-          ))}
+        <div className="card p-0 overflow-hidden">
+          <table className="w-full">
+            <thead className="bg-gray-50 border-b border-gray-200">
+              <tr>
+                <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">
+                  Service
+                </th>
+                <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3 hidden md:table-cell">
+                  Description
+                </th>
+                <th className="text-center text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">
+                  Status
+                </th>
+                <th className="text-center text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3 hidden sm:table-cell">
+                  Personas
+                </th>
+                <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3 hidden lg:table-cell">
+                  Updated
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {services.map((service) => (
+                <tr
+                  key={service.id}
+                  className="hover:bg-gray-50 transition-colors"
+                >
+                  <td className="px-6 py-4">
+                    <Link
+                      to={`/services/${service.id}`}
+                      className="block"
+                    >
+                      <div className="font-medium text-gray-900 hover:text-blue-600">
+                        {service.name}
+                      </div>
+                      <div className="text-xs text-gray-500">{service.id}</div>
+                    </Link>
+                  </td>
+                  <td className="px-6 py-4 hidden md:table-cell">
+                    <p className="text-sm text-gray-600 line-clamp-2 max-w-md">
+                      {service.description}
+                    </p>
+                  </td>
+                  <td className="px-6 py-4 text-center">
+                    <span
+                      className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${statusColors[service.status]}`}
+                    >
+                      {service.status}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-center hidden sm:table-cell">
+                    <span className="text-sm text-gray-600">
+                      {service.persona_ids.length}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-right hidden lg:table-cell">
+                    <span className="text-sm text-gray-500">
+                      {new Date(service.updated_at).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 

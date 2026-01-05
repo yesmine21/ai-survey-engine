@@ -191,6 +191,11 @@ export const servicesApi = {
 // Feedback API
 // ============================================
 
+export interface FeedbackProgressCallback {
+  onProgress: (completed: number, total: number, currentPersona: string) => void;
+  onPersonaComplete: (personaId: string, personaName: string, response: string | null, error: string | null) => void;
+}
+
 export const feedbackApi = {
   /**
    * Broadcast a question to multiple personas
@@ -200,6 +205,70 @@ export const feedbackApi = {
       method: 'POST',
       body: JSON.stringify(request),
     });
+  },
+
+  /**
+   * Broadcast with progress tracking - calls each persona individually
+   */
+  async broadcastWithProgress(
+    serviceId: string,
+    prompt: string,
+    personaIds: string[],
+    personaNames: Record<string, string>,
+    callbacks: FeedbackProgressCallback
+  ): Promise<FeedbackResponse> {
+    const responses: FeedbackResponse['responses'] = [];
+    let successful = 0;
+    let failed = 0;
+
+    for (let i = 0; i < personaIds.length; i++) {
+      const personaId = personaIds[i];
+      const personaName = personaNames[personaId] || personaId;
+
+      // Report progress - starting this persona
+      callbacks.onProgress(i, personaIds.length, personaName);
+
+      try {
+        const chatResponse = await chatApi.sendMessage({
+          persona_id: personaId,
+          question: prompt,
+          service_context: '',
+        });
+
+        responses.push({
+          persona_id: personaId,
+          persona_name: personaName,
+          response: chatResponse.response,
+          error: null,
+        });
+        successful++;
+
+        callbacks.onPersonaComplete(personaId, personaName, chatResponse.response, null);
+      } catch (err) {
+        const errorMessage = err instanceof ApiClientError ? err.detail || err.message : 'Unknown error';
+        responses.push({
+          persona_id: personaId,
+          persona_name: personaName,
+          response: '',
+          error: errorMessage,
+        });
+        failed++;
+
+        callbacks.onPersonaComplete(personaId, personaName, null, errorMessage);
+      }
+    }
+
+    // Final progress update
+    callbacks.onProgress(personaIds.length, personaIds.length, '');
+
+    return {
+      service_id: serviceId,
+      prompt,
+      responses,
+      total_personas: personaIds.length,
+      successful,
+      failed,
+    };
   },
 };
 

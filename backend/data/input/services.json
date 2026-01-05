@@ -15,22 +15,22 @@
                 {
                     "persona_id": "busy_parent",
                     "persona_name": "Sarah - Busy Working Parent",
-                    "response": "I would appreciate features like quick and easy booking process, real-time availability updates, and the ability to make reservations from my smartphone. Anything that simplifies the process and saves me time would definitely make me more inclined to use an online park booking system.",
+                    "response": "As a working parent, I would be interested in an online park booking system that is user-friendly, offers quick and easy reservation options, provides real-time availability updates, and allows for hassle-free cancellations or modifications. Efficiency and simplicity are key for me in managing family outings.",
                     "error": null
                 },
                 {
                     "persona_id": "tech_skeptic_senior",
                     "persona_name": "Robert - Experienced Professional",
-                    "response": "For me to consider using an online park booking system, it would need to have a user-friendly interface, clear instructions, and a secure payment system. Additionally, having the option to receive booking confirmations via email or text message would be beneficial.",
+                    "response": "For me to consider using an online park booking system, it would need to have a user-friendly interface with clear step-by-step instructions. Additionally, robust security measures to protect my personal information would be crucial.",
                     "error": null
                 }
             ],
             "total_personas": 2,
             "successful": 2,
             "failed": 0,
-            "collected_at": "2026-01-05T15:33:17.014078"
+            "collected_at": "2026-01-05T16:51:56.636016"
         },
         "created_at": "2026-01-05T14:20:44.774757",
-        "updated_at": "2026-01-05T15:33:17.015245"
+        "updated_at": "2026-01-05T18:13:29.482620"
     }
 ]

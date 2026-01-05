@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { personasApi, ApiClientError } from '../api';
 import { StepIndicator, FormField, TextInput, TextArea, Select, TagInput, CheckboxGroup } from '../components/forms';
+import { DraftRestorePrompt } from '../components/ui';
+import { useFormDraft } from '../hooks';
 import type { PersonaCreate } from '../types';
 
 const STEPS = [
@@ -126,6 +129,33 @@ export function CreatePersonaPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  // Draft saving
+  const {
+    showRestorePrompt,
+    draftSavedAt,
+    saveDraft,
+    loadDraft,
+    clearDraft,
+    dismissRestorePrompt,
+  } = useFormDraft<FormData>('create_persona');
+
+  // Save draft whenever form data changes (after initial load)
+  useEffect(() => {
+    // Only save if form has been modified (has some data)
+    if (formData.name || formData.system_prompt || formData.occupation) {
+      saveDraft(formData);
+    }
+  }, [formData, saveDraft]);
+
+  // Handle restore draft
+  const handleRestoreDraft = () => {
+    const draft = loadDraft();
+    if (draft) {
+      setFormData(draft as FormData);
+      toast.success('Draft restored');
+    }
+  };
+
   const updateField = <K extends keyof FormData>(field: K, value: FormData[K]) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
@@ -220,12 +250,16 @@ export function CreatePersonaPage() {
       setIsSubmitting(true);
       setSubmitError(null);
       await personasApi.create(personaData);
+      clearDraft(); // Clear saved draft on success
+      toast.success(`Persona "${formData.name}" created successfully`);
       navigate('/personas');
     } catch (err) {
       if (err instanceof ApiClientError) {
         setSubmitError(err.detail || 'Failed to create persona');
+        toast.error(err.detail || 'Failed to create persona');
       } else {
         setSubmitError('Failed to create persona. Please try again.');
+        toast.error('Failed to create persona');
       }
     } finally {
       setIsSubmitting(false);
@@ -246,6 +280,15 @@ export function CreatePersonaPage() {
           <p className="text-gray-600 mt-1">Define a new AI persona for feedback collection</p>
         </div>
       </div>
+
+      {/* Draft Restore Prompt */}
+      {showRestorePrompt && (
+        <DraftRestorePrompt
+          savedAt={draftSavedAt}
+          onRestore={handleRestoreDraft}
+          onDiscard={dismissRestorePrompt}
+        />
+      )}
 
       {/* Step Indicator */}
       <StepIndicator steps={STEPS} currentStep={currentStep} />
