@@ -4,6 +4,11 @@ import type {
   PersonaUpdate,
   ChatRequest,
   ChatResponse,
+  Service,
+  ServiceCreate,
+  ServiceUpdate,
+  FeedbackRequest,
+  FeedbackResponse,
   ApiError,
 } from '../types';
 
@@ -127,6 +132,71 @@ export const chatApi = {
    */
   async sendMessage(request: ChatRequest): Promise<ChatResponse> {
     return fetchApi<ChatResponse>('/chat', {
+      method: 'POST',
+      body: JSON.stringify(request),
+    });
+  },
+};
+
+// ============================================
+// Services API
+// ============================================
+
+export const servicesApi = {
+  /**
+   * Get all services
+   */
+  async getAll(): Promise<Service[]> {
+    return fetchApi<Service[]>('/services');
+  },
+
+  /**
+   * Get a single service by ID
+   */
+  async getById(id: string): Promise<Service> {
+    return fetchApi<Service>(`/services/${id}`);
+  },
+
+  /**
+   * Create a new service
+   */
+  async create(data: ServiceCreate): Promise<Service> {
+    return fetchApi<Service>('/services', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Update an existing service
+   */
+  async update(id: string, data: ServiceUpdate): Promise<Service> {
+    return fetchApi<Service>(`/services/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Delete a service
+   */
+  async delete(id: string): Promise<void> {
+    return fetchApi<void>(`/services/${id}`, {
+      method: 'DELETE',
+    });
+  },
+};
+
+// ============================================
+// Feedback API
+// ============================================
+
+export const feedbackApi = {
+  /**
+   * Broadcast a question to multiple personas
+   */
+  async broadcast(request: FeedbackRequest): Promise<FeedbackResponse> {
+    return fetchApi<FeedbackResponse>('/feedback', {
       method: 'POST',
       body: JSON.stringify(request),
     });

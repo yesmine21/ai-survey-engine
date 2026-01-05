@@ -1,0 +1,36 @@
+[
+    {
+        "id": "park_booking",
+        "name": "Park Booking System",
+        "description": "Online system to reserve park facilities",
+        "prompt": "What features would make you want to use an online park booking system?",
+        "persona_ids": [
+            "busy_parent",
+            "tech_skeptic_senior"
+        ],
+        "status": "active",
+        "last_feedback": {
+            "prompt": "What features would make you want to use an online park booking system?",
+            "responses": [
+                {
+                    "persona_id": "busy_parent",
+                    "persona_name": "Sarah - Busy Working Parent",
+                    "response": "I would appreciate features like quick and easy booking process, real-time availability updates, and the ability to make reservations from my smartphone. Anything that simplifies the process and saves me time would definitely make me more inclined to use an online park booking system.",
+                    "error": null
+                },
+                {
+                    "persona_id": "tech_skeptic_senior",
+                    "persona_name": "Robert - Experienced Professional",
+                    "response": "For me to consider using an online park booking system, it would need to have a user-friendly interface, clear instructions, and a secure payment system. Additionally, having the option to receive booking confirmations via email or text message would be beneficial.",
+                    "error": null
+                }
+            ],
+            "total_personas": 2,
+            "successful": 2,
+            "failed": 0,
+            "collected_at": "2026-01-05T15:33:17.014078"
+        },
+        "created_at": "2026-01-05T14:20:44.774757",
+        "updated_at": "2026-01-05T15:33:17.015245"
+    }
+]

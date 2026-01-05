@@ -1,7 +1,7 @@
 """Abstract base class for LLM providers."""
 
 from abc import ABC, abstractmethod
-from typing import List, Dict
+from typing import List, Dict, Optional
 from src.models import Persona, Question, LLMResponse
 
 
@@ -37,18 +37,26 @@ class LLMProvider(ABC):
         pass
     
     @abstractmethod
-    def get_service_feedback(self, persona: Persona, question: str, service_context: str, response_length: str = "auto") -> str:
+    def get_service_feedback(
+        self,
+        persona: Persona,
+        question: str,
+        service_context: str,
+        response_length: str = "auto",
+        conversation_history: Optional[List[Dict[str, str]]] = None
+    ) -> str:
         """Get natural language feedback from persona about a service.
-        
+
         Args:
             persona: The persona providing feedback
             question: The question to ask
             service_context: Description/context about the service being evaluated
             response_length: Desired response length ("auto", "short", "medium", "long")
-        
+            conversation_history: List of previous messages [{"role": "user"|"assistant", "content": "..."}]
+
         Returns:
             Natural language response as string
-        
+
         Raises:
             LLMClientError: If the API call fails
         """

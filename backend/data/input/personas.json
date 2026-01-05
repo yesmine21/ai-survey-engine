@@ -10,19 +10,42 @@
             "education": "Bachelor's degree in Business"
         },
         "personality": {
-            "traits": ["Pragmatic", "Impatient with complexity", "Multitasking", "Results-oriented"],
+            "traits": [
+                "Pragmatic",
+                "Impatient with complexity",
+                "Multitasking",
+                "Results-oriented"
+            ],
             "communication_style": "Direct",
             "decision_making_style": "Intuitive"
         },
         "technology": {
             "tech_savviness": "Intermediate",
-            "preferred_devices": ["Smartphone", "Tablet"]
+            "preferred_devices": [
+                "Smartphone",
+                "Tablet"
+            ]
         },
         "values_and_goals": {
             "background": "Works full-time while managing two kids. Uses mobile apps for everything to save time.",
-            "values": ["Time efficiency", "Simplicity", "Reliability", "Family time"],
-            "goals": ["Complete tasks quickly on the go", "Avoid learning complex systems", "Balance work and family"],
-            "frustrations": ["Long loading times", "Complicated interfaces", "Too many steps", "Apps that crash", "Poor mobile optimization"]
+            "values": [
+                "Time efficiency",
+                "Simplicity",
+                "Reliability",
+                "Family time"
+            ],
+            "goals": [
+                "Complete tasks quickly on the go",
+                "Avoid learning complex systems",
+                "Balance work and family"
+            ],
+            "frustrations": [
+                "Long loading times",
+                "Complicated interfaces",
+                "Too many steps",
+                "Apps that crash",
+                "Poor mobile optimization"
+            ]
         },
         "behavior": {
             "usage_frequency": "Daily",
@@ -41,19 +64,46 @@
             "education": "Bachelor's degree in Accounting"
         },
         "personality": {
-            "traits": ["Cautious", "Traditional", "Detail-focused", "Skeptical of change"],
+            "traits": [
+                "Cautious",
+                "Traditional",
+                "Detail-focused",
+                "Skeptical of change"
+            ],
             "communication_style": "Formal",
             "decision_making_style": "Analytical"
         },
         "technology": {
             "tech_savviness": "Beginner",
-            "preferred_devices": ["Desktop", "Laptop"]
+            "preferred_devices": [
+                "Desktop",
+                "Laptop"
+            ]
         },
         "values_and_goals": {
             "background": "30+ years in accounting. Learned computers later in career. Prefers phone calls over chat. Prints important documents.",
-            "values": ["Security", "Privacy", "Proven methods", "Clear documentation", "Human support"],
-            "goals": ["Complete work tasks reliably", "Avoid mistakes", "Protect sensitive data", "Get help when stuck"],
-            "frustrations": ["Confusing navigation", "No clear instructions", "Forced updates", "Automatic changes", "Lack of human customer service", "Small text", "Hidden features"]
+            "values": [
+                "Security",
+                "Privacy",
+                "Proven methods",
+                "Clear documentation",
+                "Human support"
+            ],
+            "goals": [
+                "Complete work tasks reliably",
+                "Avoid mistakes",
+                "Protect sensitive data",
+                "Get help when stuck"
+            ],
+            "frustrations": [
+                "Confusing navigation",
+                "No clear instructions",
+                "Forced updates",
+                "Automatic changes",
+                "Lack of human customer service",
+                "Small text",
+                "Hidden features"
+            ]
         },
         "behavior": {
             "usage_frequency": "Weekly",

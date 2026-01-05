@@ -1,35 +1,315 @@
-import { useParams, Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { personasApi, ApiClientError } from '../api';
+import type { Persona } from '../types';
 
 export function PersonaDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [persona, setPersona] = useState<Persona | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Link to="/personas" className="text-gray-500 hover:text-gray-700">
+  useEffect(() => {
+    async function fetchPersona() {
+      if (!id) return;
+
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await personasApi.getById(id);
+        setPersona(data);
+      } catch (err) {
+        if (err instanceof ApiClientError) {
+          setError(err.detail || 'Failed to load persona');
+        } else {
+          setError('Failed to load persona');
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchPersona();
+  }, [id]);
+
+  const handleDelete = async () => {
+    if (!persona || !confirm('Are you sure you want to delete this persona?')) return;
+
+    try {
+      setDeleting(true);
+      await personasApi.delete(persona.id);
+      navigate('/personas');
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        setError(err.detail || 'Failed to delete persona');
+      } else {
+        setError('Failed to delete persona');
+      }
+      setDeleting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="flex items-center gap-3 text-gray-500">
+          <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+          </svg>
+          <span>Loading persona...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (error && !persona) {
+    return (
+      <div className="space-y-6">
+        <Link to="/personas" className="text-gray-500 hover:text-gray-700 inline-flex items-center gap-2">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
+          Back to Personas
         </Link>
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Persona Details</h1>
-          <p className="text-gray-600 mt-1">ID: {id}</p>
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <p className="text-red-800">{error}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!persona) return null;
+
+  const displayName = persona.name.includes(' - ') ? persona.name.split(' - ')[0] : persona.name;
+  const initials = displayName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-start justify-between">
+        <div className="flex items-center gap-4">
+          <Link to="/personas" className="text-gray-500 hover:text-gray-700">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+          </Link>
+          <div className="w-14 h-14 rounded-full bg-purple-500 flex items-center justify-center text-white text-xl font-medium">
+            {initials}
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">{persona.name}</h1>
+            <p className="text-gray-500">{persona.demographics.occupation || 'AI Persona'}</p>
+          </div>
+        </div>
+        <button
+          onClick={handleDelete}
+          disabled={deleting}
+          className="text-red-600 hover:text-red-800 text-sm"
+        >
+          {deleting ? 'Deleting...' : 'Delete'}
+        </button>
+      </div>
+
+      {/* Error Banner */}
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <p className="text-red-800">{error}</p>
+        </div>
+      )}
+
+      {/* Quick Info Badges */}
+      <div className="flex flex-wrap gap-2">
+        {persona.demographics.age_range && (
+          <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
+            {persona.demographics.age_range} years
+          </span>
+        )}
+        {persona.technology.tech_savviness && (
+          <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">
+            {persona.technology.tech_savviness}
+          </span>
+        )}
+        {persona.personality.communication_style && (
+          <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm">
+            {persona.personality.communication_style}
+          </span>
+        )}
+        {persona.behavior.risk_tolerance && (
+          <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm">
+            {persona.behavior.risk_tolerance}
+          </span>
+        )}
+      </div>
+
+      {/* System Prompt */}
+      <div className="card">
+        <h2 className="font-semibold text-gray-900 mb-2">System Prompt</h2>
+        <p className="text-gray-600 whitespace-pre-wrap">{persona.system_prompt}</p>
+      </div>
+
+      {/* Demographics & Personality */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="card">
+          <h2 className="font-semibold text-gray-900 mb-3">Demographics</h2>
+          <dl className="space-y-2">
+            {persona.demographics.age_range && (
+              <div>
+                <dt className="text-sm text-gray-500">Age Range</dt>
+                <dd className="text-gray-900">{persona.demographics.age_range}</dd>
+              </div>
+            )}
+            {persona.demographics.occupation && (
+              <div>
+                <dt className="text-sm text-gray-500">Occupation</dt>
+                <dd className="text-gray-900">{persona.demographics.occupation}</dd>
+              </div>
+            )}
+            {persona.demographics.education && (
+              <div>
+                <dt className="text-sm text-gray-500">Education</dt>
+                <dd className="text-gray-900">{persona.demographics.education}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
+
+        <div className="card">
+          <h2 className="font-semibold text-gray-900 mb-3">Personality</h2>
+          {persona.personality.traits.length > 0 && (
+            <div className="mb-3">
+              <p className="text-sm text-gray-500 mb-1">Traits</p>
+              <div className="flex flex-wrap gap-1">
+                {persona.personality.traits.map((trait) => (
+                  <span key={trait} className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded text-xs">
+                    {trait}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          <dl className="space-y-2">
+            {persona.personality.communication_style && (
+              <div>
+                <dt className="text-sm text-gray-500">Communication</dt>
+                <dd className="text-gray-900">{persona.personality.communication_style}</dd>
+              </div>
+            )}
+            {persona.personality.decision_making_style && (
+              <div>
+                <dt className="text-sm text-gray-500">Decision Making</dt>
+                <dd className="text-gray-900">{persona.personality.decision_making_style}</dd>
+              </div>
+            )}
+          </dl>
         </div>
       </div>
 
-      <div className="card">
-        <p className="text-gray-500 text-center py-8">
-          Persona details will be displayed here.
-        </p>
+      {/* Technology & Behavior */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="card">
+          <h2 className="font-semibold text-gray-900 mb-3">Technology</h2>
+          <dl className="space-y-2">
+            {persona.technology.tech_savviness && (
+              <div>
+                <dt className="text-sm text-gray-500">Tech Savviness</dt>
+                <dd className="text-gray-900">{persona.technology.tech_savviness}</dd>
+              </div>
+            )}
+            {persona.technology.preferred_devices.length > 0 && (
+              <div>
+                <dt className="text-sm text-gray-500">Preferred Devices</dt>
+                <dd className="text-gray-900">{persona.technology.preferred_devices.join(', ')}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
+
+        <div className="card">
+          <h2 className="font-semibold text-gray-900 mb-3">Behavior</h2>
+          <dl className="space-y-2">
+            {persona.behavior.usage_frequency && (
+              <div>
+                <dt className="text-sm text-gray-500">Usage Frequency</dt>
+                <dd className="text-gray-900">{persona.behavior.usage_frequency}</dd>
+              </div>
+            )}
+            {persona.behavior.attention_span && (
+              <div>
+                <dt className="text-sm text-gray-500">Attention Span</dt>
+                <dd className="text-gray-900">{persona.behavior.attention_span}</dd>
+              </div>
+            )}
+            {persona.behavior.risk_tolerance && (
+              <div>
+                <dt className="text-sm text-gray-500">Risk Tolerance</dt>
+                <dd className="text-gray-900">{persona.behavior.risk_tolerance}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
       </div>
 
+      {/* Values & Goals */}
+      {(persona.values_and_goals.background ||
+        persona.values_and_goals.values.length > 0 ||
+        persona.values_and_goals.goals.length > 0 ||
+        persona.values_and_goals.frustrations.length > 0) && (
+        <div className="card">
+          <h2 className="font-semibold text-gray-900 mb-3">Values & Goals</h2>
+
+          {persona.values_and_goals.background && (
+            <div className="mb-4">
+              <p className="text-sm text-gray-500 mb-1">Background</p>
+              <p className="text-gray-700">{persona.values_and_goals.background}</p>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {persona.values_and_goals.values.length > 0 && (
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Values</p>
+                <ul className="text-sm text-gray-700 list-disc list-inside">
+                  {persona.values_and_goals.values.map((v, i) => (
+                    <li key={i}>{v}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {persona.values_and_goals.goals.length > 0 && (
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Goals</p>
+                <ul className="text-sm text-gray-700 list-disc list-inside">
+                  {persona.values_and_goals.goals.map((g, i) => (
+                    <li key={i}>{g}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {persona.values_and_goals.frustrations.length > 0 && (
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Frustrations</p>
+                <ul className="text-sm text-gray-700 list-disc list-inside">
+                  {persona.values_and_goals.frustrations.map((f, i) => (
+                    <li key={i}>{f}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Action Buttons */}
       <div className="flex gap-4">
-        <Link to={`/chat/${id}`} className="btn btn-primary">
+        <Link to={`/chat/${persona.id}`} className="btn btn-primary">
           Start Chat
         </Link>
-        <button className="btn btn-secondary">
+        <Link to={`/personas/${persona.id}/edit`} className="btn btn-secondary">
           Edit Persona
-        </button>
+        </Link>
       </div>
     </div>
   );

@@ -59,6 +59,72 @@ class Persona(BaseModel):
     values_and_goals: ValuesAndGoals = Field(default_factory=ValuesAndGoals)
     behavior: BehavioralProfile = Field(default_factory=BehavioralProfile)
 
+class StoredPersonaFeedback(BaseModel):
+    """Stored feedback from a single persona."""
+    persona_id: str
+    persona_name: str
+    response: str
+    error: str | None = None
+
+
+class StoredFeedback(BaseModel):
+    """Stored feedback results for a service."""
+    prompt: str
+    responses: list[StoredPersonaFeedback]
+    total_personas: int
+    successful: int
+    failed: int
+    collected_at: datetime = Field(default_factory=datetime.now)
+
+
+class Service(BaseModel):
+    """A city service that needs feedback from personas"""
+    id: str = Field(..., description="Unique identifier (e.g., 'pothole_app')")
+    name: str = Field(..., description="Display name (e.g., 'Pothole Reporting App')")
+    description: str = Field(..., description="What the service does")
+    prompt: str = Field(default="", description="The question/context to send to personas")
+    persona_ids: list[str] = Field(default_factory=list, description="Which personas to get feedback from")
+    status: str = Field(default="draft", description="Service status: draft, active, completed")
+    last_feedback: StoredFeedback | None = Field(default=None, description="Most recent feedback results")
+    created_at: datetime = Field(default_factory=datetime.now, description="Creation timestamp")
+    updated_at: datetime = Field(default_factory=datetime.now, description="Last update timestamp")
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: str) -> str:
+        allowed = ["draft", "active", "completed"]
+        if v not in allowed:
+            raise ValueError(f"Status must be one of: {', '.join(allowed)}")
+        return v
+
+
+class ServiceCreate(BaseModel):
+    """Request model for creating a service"""
+    id: str = Field(..., description="Unique identifier")
+    name: str = Field(..., description="Display name")
+    description: str = Field(..., description="What the service does")
+    prompt: str = Field(default="", description="The question to ask personas")
+    persona_ids: list[str] = Field(default_factory=list, description="Personas to include")
+
+
+class ServiceUpdate(BaseModel):
+    """Request model for updating a service (all fields optional)"""
+    name: str | None = None
+    description: str | None = None
+    prompt: str | None = None
+    persona_ids: list[str] | None = None
+    status: str | None = None
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: str | None) -> str | None:
+        if v is not None:
+            allowed = ["draft", "active", "completed"]
+            if v not in allowed:
+                raise ValueError(f"Status must be one of: {', '.join(allowed)}")
+        return v
+
+
 class LLMResponse(BaseModel):
     """The response format we expect from the LLM"""
     choice_id : str = Field(..., description = "Selected option (A,B, C...)")
@@ -74,9 +140,43 @@ class SurveyResponse(BaseModel):
     model_used : str = Field(..., description="LLM model used for response")
     iteration: int = Field(..., description="Run iteration number")
 
+class FeedbackRequest(BaseModel):
+    """Request to broadcast a question to multiple personas."""
+    service_id: str | None = Field(default=None, description="Service ID to get prompt and personas from")
+    prompt: str | None = Field(default=None, description="Direct prompt (if not using service_id)")
+    persona_ids: list[str] | None = Field(default=None, description="Persona IDs (if not using service_id)")
+    provider: str = Field(default="openai", description="LLM provider to use")
+    model: str = Field(default="gpt-3.5-turbo", description="Model to use")
+
+    @field_validator("prompt")
+    @classmethod
+    def validate_request(cls, v, info):
+        # This runs after service_id is set
+        return v
+
+
+class PersonaFeedback(BaseModel):
+    """Feedback from a single persona."""
+    persona_id: str = Field(..., description="Persona who provided feedback")
+    persona_name: str = Field(..., description="Display name of the persona")
+    response: str = Field(..., description="The feedback response")
+    error: str | None = Field(default=None, description="Error message if feedback failed")
+
+
+class FeedbackResponse(BaseModel):
+    """Aggregated feedback from all personas."""
+    service_id: str | None = Field(default=None, description="Service ID if used")
+    prompt: str = Field(..., description="The prompt that was sent")
+    responses: list[PersonaFeedback] = Field(..., description="Feedback from each persona")
+    total_personas: int = Field(..., description="Number of personas queried")
+    successful: int = Field(..., description="Number of successful responses")
+    failed: int = Field(..., description="Number of failed responses")
+
+
 # Type aliases for backward compatibility
 from typing import List as _List
 
 PersonaList = _List[Persona]
 QuestionList = _List[Question]
 SurveyResponseList = _List[SurveyResponse]
+ServiceList = _List[Service]

@@ -1,0 +1,162 @@
+"""API router for broadcasting feedback requests to multiple personas."""
+
+from datetime import datetime
+from fastapi import APIRouter, HTTPException
+from src.models import (
+    FeedbackRequest, FeedbackResponse, PersonaFeedback,
+    StoredFeedback, StoredPersonaFeedback, ServiceUpdate
+)
+from src.persona_manager import PersonaManager
+from src.service_manager import ServiceManager
+from src.llm_providers.factory import LLMProviderFactory
+
+router = APIRouter()
+persona_manager = PersonaManager()
+service_manager = ServiceManager()
+
+
+@router.post("/feedback", response_model=FeedbackResponse)
+def broadcast_feedback(request: FeedbackRequest):
+    """
+    Broadcast a question to multiple personas and collect their feedback.
+
+    Either provide:
+    - service_id: Uses the service's prompt and persona_ids
+    - prompt + persona_ids: Direct specification
+    """
+    try:
+        # Determine prompt and persona_ids from request
+        if request.service_id:
+            # Get prompt and personas from service
+            service = service_manager.get_by_id(request.service_id)
+            prompt = service.prompt
+            persona_ids = service.persona_ids
+            service_id = request.service_id
+
+            if not prompt:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Service '{request.service_id}' has no prompt configured"
+                )
+            if not persona_ids:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Service '{request.service_id}' has no personas assigned"
+                )
+        else:
+            # Use direct prompt and persona_ids
+            if not request.prompt:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Either service_id or prompt must be provided"
+                )
+            if not request.persona_ids:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Either service_id or persona_ids must be provided"
+                )
+            prompt = request.prompt
+            persona_ids = request.persona_ids
+            service_id = None
+
+        # Create LLM provider
+        llm_provider = LLMProviderFactory.create(request.provider, model=request.model)
+
+        # Collect feedback from each persona
+        responses: list[PersonaFeedback] = []
+        successful = 0
+        failed = 0
+
+        for persona_id in persona_ids:
+            try:
+                # Get persona
+                persona = persona_manager.get_by_id(persona_id)
+
+                # Get feedback from LLM
+                response_text = llm_provider.get_service_feedback(
+                    persona=persona,
+                    question=prompt,
+                    service_context=prompt,  # Use prompt as context for broadcast mode
+                    response_length="medium"
+                )
+
+                responses.append(PersonaFeedback(
+                    persona_id=persona_id,
+                    persona_name=persona.name,
+                    response=response_text,
+                    error=None
+                ))
+                successful += 1
+
+            except Exception as e:
+                # Record error but continue with other personas
+                responses.append(PersonaFeedback(
+                    persona_id=persona_id,
+                    persona_name=persona_id,  # Use ID as name if persona lookup failed
+                    response="",
+                    error=str(e)
+                ))
+                failed += 1
+
+        # Create response
+        feedback_response = FeedbackResponse(
+            service_id=service_id,
+            prompt=prompt,
+            responses=responses,
+            total_personas=len(persona_ids),
+            successful=successful,
+            failed=failed
+        )
+
+        # Save feedback to service if using service_id
+        if service_id:
+            stored_feedback = StoredFeedback(
+                prompt=prompt,
+                responses=[
+                    StoredPersonaFeedback(
+                        persona_id=r.persona_id,
+                        persona_name=r.persona_name,
+                        response=r.response,
+                        error=r.error
+                    ) for r in responses
+                ],
+                total_personas=len(persona_ids),
+                successful=successful,
+                failed=failed,
+                collected_at=datetime.now()
+            )
+            # Update service with feedback and status
+            service_manager.update(service_id, ServiceUpdate(
+                status="active" if service.status == "draft" else service.status
+            ))
+            # Save feedback directly to service
+            service_manager.save_feedback(service_id, stored_feedback)
+
+        return feedback_response
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        if "not found" in str(e):
+            raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/feedback/{service_id}", response_model=FeedbackResponse | None)
+def get_service_feedback(service_id: str):
+    """
+    Get the most recent feedback for a service.
+    Note: This is a placeholder - in production, you'd store and retrieve feedback history.
+    """
+    try:
+        # Verify service exists
+        service_manager.get_by_id(service_id)
+
+        # For now, return None - feedback history storage not implemented
+        # In production, you'd query a database for stored feedback
+        return None
+
+    except Exception as e:
+        if "not found" in str(e):
+            raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e))

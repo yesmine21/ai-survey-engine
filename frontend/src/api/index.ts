@@ -1,1 +1,1 @@
-export { personasApi, chatApi, ApiClientError } from './client';
+export { personasApi, chatApi, servicesApi, feedbackApi, ApiClientError } from './client';

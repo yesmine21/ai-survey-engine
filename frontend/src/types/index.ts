@@ -63,10 +63,16 @@ export type PersonaUpdate = Partial<PersonaCreate>;
 // Chat Types
 // ============================================
 
+export interface ConversationMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
 export interface ChatRequest {
   persona_id: string;
   question: string;
   service_context: string;
+  conversation_history?: ConversationMessage[];
   response_length?: 'auto' | 'short' | 'medium' | 'long';
   provider?: 'openai' | 'ollama';
   model?: string;
@@ -84,6 +90,75 @@ export interface ChatMessage {
   sender: 'user' | 'persona';
   content: string;
   timestamp: Date;
+}
+
+// ============================================
+// Feedback Types
+// ============================================
+
+export interface FeedbackRequest {
+  service_id?: string;
+  prompt?: string;
+  persona_ids?: string[];
+  provider?: string;
+  model?: string;
+}
+
+export interface PersonaFeedback {
+  persona_id: string;
+  persona_name: string;
+  response: string;
+  error: string | null;
+}
+
+export interface FeedbackResponse {
+  service_id: string | null;
+  prompt: string;
+  responses: PersonaFeedback[];
+  total_personas: number;
+  successful: number;
+  failed: number;
+}
+
+export interface StoredFeedback {
+  prompt: string;
+  responses: PersonaFeedback[];
+  total_personas: number;
+  successful: number;
+  failed: number;
+  collected_at: string;
+}
+
+// ============================================
+// Service Types
+// ============================================
+
+export interface Service {
+  id: string;
+  name: string;
+  description: string;
+  prompt: string;
+  persona_ids: string[];
+  status: 'draft' | 'active' | 'completed';
+  last_feedback: StoredFeedback | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ServiceCreate {
+  id: string;
+  name: string;
+  description: string;
+  prompt?: string;
+  persona_ids?: string[];
+}
+
+export interface ServiceUpdate {
+  name?: string;
+  description?: string;
+  prompt?: string;
+  persona_ids?: string[];
+  status?: 'draft' | 'active' | 'completed';
 }
 
 // ============================================

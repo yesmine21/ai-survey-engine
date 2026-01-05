@@ -115,24 +115,32 @@ Respond in JSON format:
         
         raise LLMClientError("Exhausted retries without returning")
     
-    def get_service_feedback(self, persona: Persona, question: str, service_context: str, response_length: str = "auto") -> str:
+    def get_service_feedback(
+        self,
+        persona: Persona,
+        question: str,
+        service_context: str,
+        response_length: str = "auto",
+        conversation_history: list = None
+    ) -> str:
         """Get natural language feedback from persona about a question.
-        
+
         Args:
             persona: The persona providing feedback
             question: The question to ask (freeform text)
             service_context: Description/context about the service being evaluated
             response_length: Desired response length ("auto", "short", "medium", "long")
-        
+            conversation_history: List of previous messages [{"role": "user"|"assistant", "content": "..."}]
+
         Returns:
             Natural language response as string
-        
+
         Raises:
             LLMClientError: If the API call fails
         """
         # Determine response length guidance
         length_guide = ""
-        
+
         if response_length == "auto":
             # Use persona's attention span
             if hasattr(persona, 'behavior') and persona.behavior.attention_span:
@@ -152,41 +160,65 @@ Respond in JSON format:
             length_guide = "Provide a thorough, detailed response (3-5 sentences)."
         else:
             length_guide = "Respond naturally."
-        
+
+        # Check if this is a continuation of a conversation
+        is_conversation = conversation_history and len(conversation_history) > 0
+
         # Build system message
         system_message = f"""{persona.system_prompt}
 
-You are providing honest, balanced feedback about a service. Base your response on the provided description.
-- Give positive feedback when features genuinely appeal to you based on your personality and values
-- Express concerns or criticism when something conflicts with your needs or preferences
-- Be realistic - don't make up specific details you couldn't know
-- If you haven't experienced something directly, express it as an expectation, hope, or concern
-- Your feedback should reflect your personality traits and communication style
-{length_guide}"""
-        
-        # User message includes context and question
-        user_message = f"""Service Description:
+You are having a conversation about a service. You should respond as a real person would.
+
+Service being discussed:
 {service_context}
 
-Question: {question}
+CONVERSATION GUIDELINES:
+- Remember and refer back to what was discussed earlier in the conversation
+- If someone asks a follow-up question, answer it in context of the ongoing discussion
+- Be consistent with your previous statements and opinions
+- React naturally to new information or clarifications provided
+- If you asked a question earlier and it's now been answered, acknowledge that and provide your feedback
 
-Your response:"""
-        
-        # Call the API - no JSON needed, just text
+WHEN TO ASK FOR CLARIFICATION (only if truly needed):
+- The service description is just a name with no explanation
+- You genuinely cannot understand what the service does
+- In these cases, ask 1-2 specific questions
+
+WHEN TO GIVE FEEDBACK:
+- Give your honest reaction based on your personality, values, and lifestyle
+- Share what appeals to you and what concerns you
+- Be realistic - only comment on what was actually described
+
+Your personality traits: {', '.join(persona.personality.traits[:3]) if persona.personality.traits else 'authentic personality'}
+Communication style: {persona.personality.communication_style or 'natural'}
+{length_guide}"""
+
+        # Build messages array
+        messages = [{"role": "system", "content": system_message}]
+
+        # Add conversation history if provided
+        if conversation_history:
+            for msg in conversation_history:
+                messages.append({
+                    "role": msg["role"],
+                    "content": msg["content"]
+                })
+
+        # Add the current question
+        messages.append({"role": "user", "content": question})
+
+        # Call the API
         try:
             response = self.client.chat.completions.create(
                 model=self.model,
-                messages=[
-                    {"role": "system", "content": system_message},
-                    {"role": "user", "content": user_message},
-                ],
+                messages=messages,
                 temperature=self.temperature + persona.temperature_offset,
-                max_tokens=200  # Limit response length
+                max_tokens=300  # Slightly more for conversational responses
             )
-            
+
             # Extract text response
             return response.choices[0].message.content.strip()
-            
+
         except Exception as e:
             raise LLMClientError(f"OpenAI API call failed: {str(e)}")
     

@@ -5,9 +5,11 @@ import {
   PersonasPage,
   PersonaDetailPage,
   CreatePersonaPage,
+  EditPersonaPage,
   ServicesPage,
   ServiceDetailPage,
   CreateServicePage,
+  EditServicePage,
   ChatPage,
   MessengerPage,
 } from './pages';
@@ -24,11 +26,13 @@ function App() {
           <Route path="/personas" element={<PersonasPage />} />
           <Route path="/personas/new" element={<CreatePersonaPage />} />
           <Route path="/personas/:id" element={<PersonaDetailPage />} />
+          <Route path="/personas/:id/edit" element={<EditPersonaPage />} />
 
           {/* Services */}
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/services/new" element={<CreateServicePage />} />
           <Route path="/services/:id" element={<ServiceDetailPage />} />
+          <Route path="/services/:id/edit" element={<EditServicePage />} />
 
           {/* Chat & Messenger */}
           <Route path="/chat/:personaId" element={<ChatPage />} />
