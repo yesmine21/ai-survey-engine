@@ -143,24 +143,24 @@ Respond in JSON format:
         length_guide = ""
 
         if response_length == "auto":
-            # Use persona's attention span
+            # Use persona's attention span to guide response style (not strict length)
             if hasattr(persona, 'behavior') and persona.behavior.attention_span:
                 if persona.behavior.attention_span == "Short":
-                    length_guide = "Keep your response brief and to the point (1-2 sentences)."
+                    length_guide = "You prefer getting to the point quickly, but still share your genuine thoughts and specific examples when relevant."
                 elif persona.behavior.attention_span == "Long":
-                    length_guide = "Provide a thorough, detailed response (3-5 sentences)."
+                    length_guide = "You like to think things through carefully and provide detailed, thoughtful responses."
                 else:
-                    length_guide = "Provide a balanced response (2-3 sentences)."
+                    length_guide = "Respond naturally with as much detail as feels right for the question."
             else:
-                length_guide = "Respond naturally."
+                length_guide = "Respond naturally with as much detail as feels right for the question."
         elif response_length == "short":
-            length_guide = "Keep your response brief and to the point (1-2 sentences)."
+            length_guide = "Keep your response concise but still genuine and specific."
         elif response_length == "medium":
-            length_guide = "Provide a balanced response (2-3 sentences)."
+            length_guide = "Provide a balanced response with specific examples."
         elif response_length == "long":
-            length_guide = "Provide a thorough, detailed response (3-5 sentences)."
+            length_guide = "Provide a thorough, detailed response with examples and reasoning."
         else:
-            length_guide = "Respond naturally."
+            length_guide = "Respond naturally with as much detail as feels right for the question."
 
         # Build rich persona prompt using PromptBuilder (uses all persona attributes)
         persona_prompt = PromptBuilder.build_system_prompt(persona)
@@ -203,7 +203,7 @@ CONVERSATION GUIDELINES:
                 model=self.model,
                 messages=messages,
                 temperature=self.temperature + persona.temperature_offset,
-                max_tokens=300  # Slightly more for conversational responses
+                max_tokens=500  # Allow longer, more detailed responses
             )
 
             # Extract text response

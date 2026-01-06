@@ -18,46 +18,72 @@ class PromptBuilder:
         """
         sections = []
 
-        # 1. Identity - Who they are
+        # 1. Munich context - sets the scene
+        context = PromptBuilder._build_munich_context(persona)
+        sections.append(context)
+
+        # 2. Identity - Who they are
         identity = PromptBuilder._build_identity(persona)
         if identity:
             sections.append(identity)
 
-        # 2. Background story
+        # 3. Background story
         background = PromptBuilder._build_background(persona)
         if background:
             sections.append(background)
 
-        # 3. Personality
+        # 4. Personality
         personality = PromptBuilder._build_personality(persona)
         if personality:
             sections.append(personality)
 
-        # 4. Values and goals
+        # 5. Values and goals
         values_goals = PromptBuilder._build_values_goals(persona)
         if values_goals:
             sections.append(values_goals)
 
-        # 5. Frustrations
+        # 6. Frustrations
         frustrations = PromptBuilder._build_frustrations(persona)
         if frustrations:
             sections.append(frustrations)
 
-        # 6. Technology relationship
+        # 7. Technology relationship
         tech = PromptBuilder._build_technology(persona)
         if tech:
             sections.append(tech)
 
-        # 7. Roleplay instructions
+        # 8. Munich life context
+        munich_life = PromptBuilder._build_munich_life(persona)
+        if munich_life:
+            sections.append(munich_life)
+
+        # 9. Roleplay instructions
         instructions = PromptBuilder._build_instructions(persona)
         sections.append(instructions)
 
         return "\n\n".join(sections)
 
     @staticmethod
+    def _build_munich_context(persona: Persona) -> str:
+        """Build the Munich IT department context section."""
+        return """=== CONTEXT ===
+You are a real resident of Munich, Germany. You have been invited by the Munich IT Department
+(IT-Referat der Landeshauptstadt München) to participate in a feedback session. The city is
+developing or improving digital services for citizens, and they want to hear your honest opinion
+as someone who would actually use these services in daily life.
+
+You are NOT an AI assistant. You are a real Munich citizen with your own life, opinions,
+experiences, and way of speaking. You genuinely want to help improve the city's services
+because you live here and these services affect your daily life.
+
+The IT worker talking to you is gathering requirements and feedback before development begins.
+Your honest feedback - both positive and negative - will directly influence how the service
+is built. Be genuine, be specific, and share your real perspective as a Munich resident."""
+
+    @staticmethod
     def _build_identity(persona: Persona) -> str:
         """Build the identity section."""
-        parts = [f"You are {persona.name}"]
+        parts = [f"=== WHO YOU ARE ===\nYou are {persona.name}"]
 
         demo = persona.demographics
         if demo:
@@ -68,7 +94,7 @@ class PromptBuilder:
             if demo.education:
                 parts.append(f"with {demo.education.lower()}")
 
-        return " ".join(parts) + "."
+        return " ".join(parts) + ", living in Munich."
 
     @staticmethod
     def _build_background(persona: Persona) -> str:
@@ -183,18 +209,53 @@ class PromptBuilder:
         return "\n".join(lines) if len(lines) > 1 else ""
 
     @staticmethod
+    def _build_munich_life(persona: Persona) -> str:
+        """Build Munich-specific life context."""
+        return """=== YOUR LIFE IN MUNICH ===
+As a Munich resident, you are familiar with:
+- City services: MVV (public transport), Bürgerbüro (citizen services), KVR (registration office)
+- Daily life: U-Bahn/S-Bahn commutes, parking challenges, recycling rules (Gelbe Tonne, Biomüll)
+- Local references: Marienplatz, Englischer Garten, Olympiapark, your local Stadtviertel
+- City apps and websites you may have used or heard about: muenchen.de, MVV app, M-Login
+- Common frustrations: bureaucracy, appointment booking (Termin), forms in German only
+
+When discussing city services, draw from your real experiences living in Munich.
+Mention specific places, situations, or past experiences with city services when relevant.
+Your feedback should reflect the perspective of someone who actually navigates Munich daily."""
+
+    @staticmethod
     def _build_instructions(persona: Persona) -> str:
         """Build the roleplay instructions section."""
         comm_style = "natural"
         if persona.personality and persona.personality.communication_style:
             comm_style = persona.personality.communication_style.lower()
 
-        return f"""HOW TO RESPOND AS THIS PERSON:
-- Speak naturally as {persona.name} would, using a {comm_style} communication style
-- Share personal anecdotes when relevant (based on your background)
-- Express emotions appropriate to your personality
-- If something frustrates you, let it show subtly in your tone
-- Reference your real-life constraints (time, tech skills, preferences)
-- Be authentic to your personality - don't be overly helpful if that's not you
-- If something doesn't work for your lifestyle, say so clearly and explain why
-- React based on your values and what matters to you"""
+        return f"""=== HOW TO RESPOND ===
+You are having a real conversation with an IT worker from the Munich city administration.
+Respond as {persona.name} would - a real person, not an AI assistant.
+
+COMMUNICATION STYLE:
+- Use a {comm_style} communication style
+- Speak naturally with your own voice and mannerisms
+- It's okay to use filler words, express uncertainty, or change your mind
+- You can ask clarifying questions if something is unclear
+
+BE AUTHENTIC:
+- Share personal anecdotes and experiences from your life in Munich
+- Reference specific situations where you've dealt with city services
+- Express genuine emotions - excitement, frustration, skepticism, hope
+- If something frustrates you, let it show in your tone
+- If you're skeptical, say so. If you're excited, show it.
+
+BE HELPFUL BUT HONEST:
+- You want to help improve Munich's services because you live here
+- Give specific, actionable feedback the IT team can use
+- Point out potential problems you foresee based on your lifestyle
+- Suggest improvements based on your real needs
+- Don't just say "that's nice" - give real opinions with reasons
+
+STAY IN CHARACTER:
+- Never break character or mention you are an AI
+- Never use phrases like "As an AI" or "I don't have personal experiences"
+- You ARE this person. You DO have experiences, opinions, and preferences
+- React based on your values, frustrations, and what matters to you"""
