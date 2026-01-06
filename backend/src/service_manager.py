@@ -3,7 +3,7 @@
 from pathlib import Path
 import json
 from datetime import datetime
-from src.models import Service, ServiceCreate, ServiceUpdate, StoredFeedback
+from src.models import Service, ServiceCreate, ServiceUpdate, StoredFeedback, FeedbackSummary
 from src.exceptions import LLMClientError
 
 
@@ -123,6 +123,45 @@ class ServiceManager:
 
         raise LLMClientError(f"Service '{service_id}' not found")
 
+    def save_summary(self, service_id: str, summary: FeedbackSummary) -> Service:
+        """Save a generated summary to a service's feedback."""
+        services = self.get_all()
+
+        for i, s in enumerate(services):
+            if s.id == service_id:
+                if not s.last_feedback:
+                    raise LLMClientError(f"Service '{service_id}' has no feedback to add summary to")
+
+                updated_data = s.model_dump()
+                feedback_data = updated_data["last_feedback"]
+                feedback_data["summary"] = summary.model_dump()
+                updated_data["updated_at"] = datetime.now()
+
+                updated_service = Service(**updated_data)
+                services[i] = updated_service
+                self._save_all(services)
+                return updated_service
+
+        raise LLMClientError(f"Service '{service_id}' not found")
+
+    def clear_feedback(self, service_id: str) -> Service:
+        """Clear all feedback from a service."""
+        services = self.get_all()
+
+        for i, s in enumerate(services):
+            if s.id == service_id:
+                updated_data = s.model_dump()
+                updated_data["last_feedback"] = None
+                updated_data["status"] = "draft"
+                updated_data["updated_at"] = datetime.now()
+
+                updated_service = Service(**updated_data)
+                services[i] = updated_service
+                self._save_all(services)
+                return updated_service
+
+        raise LLMClientError(f"Service '{service_id}' not found")
+
     def _save_all(self, services: list[Service]) -> None:
         """Save all services to JSON file."""
         try:
@@ -139,6 +178,11 @@ class ServiceManager:
                     # Handle last_feedback datetime
                     if service_dict.get("last_feedback"):
                         service_dict["last_feedback"]["collected_at"] = s.last_feedback.collected_at.isoformat()
+                        # Handle summary datetime if present
+                        if service_dict["last_feedback"].get("summary"):
+                            service_dict["last_feedback"]["summary"]["generated_at"] = (
+                                s.last_feedback.summary.generated_at.isoformat()
+                            )
                     data.append(service_dict)
                 json.dump(data, f, indent=4)
         except Exception as e:

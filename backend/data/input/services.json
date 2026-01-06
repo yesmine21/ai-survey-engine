@@ -16,16 +16,16 @@
     {
         "id": "buergerbuero_termin",
         "name": "Citizen Services Appointment Booking",
-        "description": "A new mobile app and website for booking appointments at Munich's Bürgerbüro (citizen services office). Citizens can select services like passport renewal, registration (Anmeldung), ID card applications, and choose available time slots. The system sends reminders and allows rescheduling.",
-        "prompt": "We're redesigning the Bürgerbüro appointment booking system. What would make it easier for you to book and manage your appointments? What frustrates you about the current process?",
+        "description": "A new mobile app and website for booking appointments at Munich's B\u00fcrgerb\u00fcro (citizen services office). Citizens can select services like passport renewal, registration (Anmeldung), ID card applications, and choose available time slots. The system sends reminders and allows rescheduling.",
+        "prompt": "We're redesigning the B\u00fcrgerb\u00fcro appointment booking system. What would make it easier for you to book and manage your appointments? What frustrates you about the current process?",
         "persona_ids": [
             "busy_parent",
             "tech_skeptic_senior"
         ],
         "status": "draft",
         "last_feedback": null,
-        "created_at": "2026-01-06T10:00:00.000000",
-        "updated_at": "2026-01-06T10:00:00.000000"
+        "created_at": "2026-01-06T10:00:00",
+        "updated_at": "2026-01-06T14:27:25.971180"
     },
     {
         "id": "munich_parking_app",
@@ -36,10 +36,47 @@
             "busy_parent",
             "tech_skeptic_senior"
         ],
-        "status": "draft",
-        "last_feedback": null,
-        "created_at": "2026-01-06T10:00:00.000000",
-        "updated_at": "2026-01-06T10:00:00.000000"
+        "status": "active",
+        "last_feedback": {
+            "prompt": "What features are most important?",
+            "responses": [
+                {
+                    "persona_id": "busy_parent",
+                    "persona_name": "Sarah",
+                    "response": "Quick parking and mobile payment!",
+                    "error": null
+                },
+                {
+                    "persona_id": "tech_skeptic_senior",
+                    "persona_name": "Robert",
+                    "response": "Security and clear instructions.",
+                    "error": null
+                }
+            ],
+            "total_personas": 2,
+            "successful": 2,
+            "failed": 0,
+            "collected_at": "2026-01-06T14:30:10.676427",
+            "summary": {
+                "pain_points": [],
+                "positive_feedback": [
+                    "Quick parking",
+                    "Mobile payment",
+                    "Security",
+                    "Clear instructions"
+                ],
+                "improvement_suggestions": [],
+                "key_themes": [
+                    "Convenience (quick parking, mobile payment)",
+                    "Security",
+                    "Clarity of instructions"
+                ],
+                "generated_at": "2026-01-06T14:30:29.771580",
+                "model_used": "gpt-3.5-turbo"
+            }
+        },
+        "created_at": "2026-01-06T10:00:00",
+        "updated_at": "2026-01-06T14:30:29.771801"
     },
     {
         "id": "mvv_companion",
@@ -52,8 +89,8 @@
         ],
         "status": "draft",
         "last_feedback": null,
-        "created_at": "2026-01-06T10:00:00.000000",
-        "updated_at": "2026-01-06T10:00:00.000000"
+        "created_at": "2026-01-06T10:00:00",
+        "updated_at": "2026-01-06T10:00:00"
     },
     {
         "id": "awm_recycling",
@@ -66,8 +103,8 @@
         ],
         "status": "draft",
         "last_feedback": null,
-        "created_at": "2026-01-06T10:00:00.000000",
-        "updated_at": "2026-01-06T10:00:00.000000"
+        "created_at": "2026-01-06T10:00:00",
+        "updated_at": "2026-01-06T10:00:00"
     },
     {
         "id": "kita_finder",
@@ -80,8 +117,8 @@
         ],
         "status": "draft",
         "last_feedback": null,
-        "created_at": "2026-01-06T10:00:00.000000",
-        "updated_at": "2026-01-06T10:00:00.000000"
+        "created_at": "2026-01-06T10:00:00",
+        "updated_at": "2026-01-06T10:00:00"
     },
     {
         "id": "meldebescheinigung_digital",
@@ -94,8 +131,8 @@
         ],
         "status": "draft",
         "last_feedback": null,
-        "created_at": "2026-01-06T10:00:00.000000",
-        "updated_at": "2026-01-06T10:00:00.000000"
+        "created_at": "2026-01-06T10:00:00",
+        "updated_at": "2026-01-06T10:00:00"
     },
     {
         "id": "muenchen_events",
@@ -108,8 +145,8 @@
         ],
         "status": "draft",
         "last_feedback": null,
-        "created_at": "2026-01-06T10:00:00.000000",
-        "updated_at": "2026-01-06T10:00:00.000000"
+        "created_at": "2026-01-06T10:00:00",
+        "updated_at": "2026-01-06T10:00:00"
     },
     {
         "id": "baustellen_info",
@@ -122,8 +159,8 @@
         ],
         "status": "draft",
         "last_feedback": null,
-        "created_at": "2026-01-06T10:00:00.000000",
-        "updated_at": "2026-01-06T10:00:00.000000"
+        "created_at": "2026-01-06T10:00:00",
+        "updated_at": "2026-01-06T10:00:00"
     },
     {
         "id": "m_login_portal",
@@ -136,7 +173,7 @@
         ],
         "status": "draft",
         "last_feedback": null,
-        "created_at": "2026-01-06T10:00:00.000000",
-        "updated_at": "2026-01-06T10:00:00.000000"
+        "created_at": "2026-01-06T10:00:00",
+        "updated_at": "2026-01-06T10:00:00"
     }
 ]

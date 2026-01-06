@@ -4,11 +4,13 @@ from datetime import datetime
 from fastapi import APIRouter, HTTPException
 from src.models import (
     FeedbackRequest, FeedbackResponse, PersonaFeedback,
-    StoredFeedback, StoredPersonaFeedback, ServiceUpdate
+    StoredFeedback, StoredPersonaFeedback, ServiceUpdate,
+    GenerateSummaryRequest, GenerateSummaryResponse
 )
 from src.persona_manager import PersonaManager
 from src.service_manager import ServiceManager
 from src.llm_providers.factory import LLMProviderFactory
+from src.feedback_summarizer import FeedbackSummarizer
 
 router = APIRouter()
 persona_manager = PersonaManager()
@@ -160,3 +162,139 @@ def get_service_feedback(service_id: str):
         if "not found" in str(e):
             raise HTTPException(status_code=404, detail=str(e))
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.put("/feedback/{service_id}")
+def save_feedback_to_service(service_id: str, feedback_response: FeedbackResponse):
+    """
+    Save collected feedback to a service.
+
+    This endpoint is used when feedback is collected client-side (e.g., with progress tracking)
+    and needs to be persisted to the service.
+    """
+    try:
+        # Get service to verify it exists
+        service = service_manager.get_by_id(service_id)
+
+        # Create stored feedback from the response
+        stored_feedback = StoredFeedback(
+            prompt=feedback_response.prompt,
+            responses=[
+                StoredPersonaFeedback(
+                    persona_id=r.persona_id,
+                    persona_name=r.persona_name,
+                    response=r.response,
+                    error=r.error
+                ) for r in feedback_response.responses
+            ],
+            total_personas=feedback_response.total_personas,
+            successful=feedback_response.successful,
+            failed=feedback_response.failed,
+            collected_at=datetime.now()
+        )
+
+        # Update service status if it was draft
+        if service.status == "draft":
+            service_manager.update(service_id, ServiceUpdate(status="active"))
+
+        # Save feedback to service
+        service_manager.save_feedback(service_id, stored_feedback)
+
+        return {"status": "ok", "message": "Feedback saved successfully"}
+
+    except Exception as e:
+        if "not found" in str(e):
+            raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.delete("/feedback/{service_id}")
+def clear_feedback(service_id: str):
+    """
+    Clear all feedback from a service.
+
+    This removes the last_feedback and resets the service status to draft.
+    """
+    try:
+        # Get service to verify it exists
+        service = service_manager.get_by_id(service_id)
+
+        if not service.last_feedback:
+            raise HTTPException(
+                status_code=400,
+                detail="No feedback to clear"
+            )
+
+        # Clear feedback by saving None
+        service_manager.clear_feedback(service_id)
+
+        return {"status": "ok", "message": "Feedback cleared successfully"}
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        if "not found" in str(e):
+            raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/feedback/{service_id}/summary", response_model=GenerateSummaryResponse)
+def generate_feedback_summary(service_id: str, request: GenerateSummaryRequest = None):
+    """
+    Generate an AI summary of feedback for a service.
+
+    Analyzes all persona responses and extracts:
+    - Pain points (problems, frustrations, barriers)
+    - Positive feedback (what personas liked)
+    - Improvement suggestions (recommendations)
+    - Key themes (common patterns)
+
+    The summary is persisted with the service's feedback data.
+    """
+    # Use defaults if request is None
+    if request is None:
+        request = GenerateSummaryRequest()
+
+    try:
+        # Get service and validate feedback exists
+        service = service_manager.get_by_id(service_id)
+
+        if not service.last_feedback:
+            raise HTTPException(
+                status_code=400,
+                detail="No feedback available to summarize. Collect feedback first."
+            )
+
+        if service.last_feedback.successful == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="No successful responses to summarize. All feedback collection failed."
+            )
+
+        # Generate summary using FeedbackSummarizer
+        summarizer = FeedbackSummarizer(
+            provider=request.provider,
+            model=request.model
+        )
+
+        summary = summarizer.generate_summary(
+            service_name=service.name,
+            service_description=service.description,
+            prompt=service.last_feedback.prompt,
+            responses=service.last_feedback.responses
+        )
+
+        # Save summary to service
+        service_manager.save_summary(service_id, summary)
+
+        return GenerateSummaryResponse(
+            service_id=service_id,
+            summary=summary
+        )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        if "not found" in str(e):
+            raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Summary generation failed: {str(e)}")

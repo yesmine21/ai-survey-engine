@@ -67,6 +67,16 @@ class StoredPersonaFeedback(BaseModel):
     error: str | None = None
 
 
+class FeedbackSummary(BaseModel):
+    """AI-generated summary of feedback from multiple personas."""
+    pain_points: list[str] = Field(default_factory=list, description="Problems, frustrations, barriers identified")
+    positive_feedback: list[str] = Field(default_factory=list, description="What personas liked about the service")
+    improvement_suggestions: list[str] = Field(default_factory=list, description="Recommendations for improvement")
+    key_themes: list[str] = Field(default_factory=list, description="Common patterns across responses")
+    generated_at: datetime = Field(default_factory=datetime.now, description="When summary was generated")
+    model_used: str = Field(default="", description="LLM model used for generation")
+
+
 class StoredFeedback(BaseModel):
     """Stored feedback results for a service."""
     prompt: str
@@ -75,6 +85,7 @@ class StoredFeedback(BaseModel):
     successful: int
     failed: int
     collected_at: datetime = Field(default_factory=datetime.now)
+    summary: FeedbackSummary | None = Field(default=None, description="AI-generated summary of feedback")
 
 
 class Service(BaseModel):
@@ -171,6 +182,18 @@ class FeedbackResponse(BaseModel):
     total_personas: int = Field(..., description="Number of personas queried")
     successful: int = Field(..., description="Number of successful responses")
     failed: int = Field(..., description="Number of failed responses")
+
+
+class GenerateSummaryRequest(BaseModel):
+    """Request to generate a feedback summary."""
+    provider: str = Field(default="openai", description="LLM provider to use")
+    model: str = Field(default="gpt-4", description="Model for summary generation")
+
+
+class GenerateSummaryResponse(BaseModel):
+    """Response with generated summary."""
+    service_id: str = Field(..., description="Service ID")
+    summary: FeedbackSummary = Field(..., description="Generated feedback summary")
 
 
 # Type aliases for backward compatibility

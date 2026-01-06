@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { servicesApi, feedbackApi, personasApi, ApiClientError } from '../api';
 import { ConfirmDialog } from '../components/ui';
+import { FeedbackSummaryCard } from '../components/feedback';
 import type { Service, FeedbackResponse, Persona } from '../types';
 
 interface FeedbackProgress {
@@ -75,6 +76,10 @@ export function ServiceDetailPage() {
   const [feedbackProgress, setFeedbackProgress] = useState<FeedbackProgress | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showClearFeedbackConfirm, setShowClearFeedbackConfirm] = useState(false);
+  const [clearingFeedback, setClearingFeedback] = useState(false);
+  const [generatingSummary, setGeneratingSummary] = useState(false);
+  const [showIndividualResponses, setShowIndividualResponses] = useState(false);
 
   useEffect(() => {
     async function fetchData() {
@@ -188,6 +193,9 @@ export function ServiceDetailPage() {
       setFeedback(response);
       setFeedbackProgress(null);
 
+      // Save the collected feedback to the service
+      await feedbackApi.saveFeedback(service.id, response);
+
       // Refetch the service to get updated last_feedback and status
       const updatedService = await servicesApi.getById(service.id);
       setService(updatedService);
@@ -262,6 +270,64 @@ export function ServiceDetailPage() {
       } else {
         setError('Failed to reopen service');
       }
+    }
+  };
+
+  const handleGenerateSummary = async () => {
+    if (!service?.id) return;
+
+    try {
+      setGeneratingSummary(true);
+      setError(null);
+
+      await feedbackApi.generateSummary(service.id);
+
+      // Refetch service to get updated feedback with summary
+      const updatedService = await servicesApi.getById(service.id);
+      setService(updatedService);
+
+      toast.success('Summary generated successfully');
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        setError(err.detail || 'Failed to generate summary');
+        toast.error(err.detail || 'Failed to generate summary');
+      } else {
+        setError('Failed to generate summary');
+        toast.error('Failed to generate summary');
+      }
+    } finally {
+      setGeneratingSummary(false);
+    }
+  };
+
+  const handleClearFeedback = async () => {
+    if (!service?.id) return;
+
+    try {
+      setClearingFeedback(true);
+      setShowClearFeedbackConfirm(false);
+      setError(null);
+
+      await feedbackApi.clearFeedback(service.id);
+
+      // Clear local state
+      setFeedback(null);
+
+      // Refetch service to get updated state
+      const updatedService = await servicesApi.getById(service.id);
+      setService(updatedService);
+
+      toast.success('Feedback cleared successfully');
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        setError(err.detail || 'Failed to clear feedback');
+        toast.error(err.detail || 'Failed to clear feedback');
+      } else {
+        setError('Failed to clear feedback');
+        toast.error('Failed to clear feedback');
+      }
+    } finally {
+      setClearingFeedback(false);
     }
   };
 
@@ -511,69 +577,118 @@ export function ServiceDetailPage() {
         </div>
       )}
 
-      {/* Feedback Results */}
+      {/* Feedback Section - Redesigned for better UX */}
       {feedback && !feedbackProgress && (
-        <div className="card">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-gray-900">Feedback Results</h2>
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-gray-500">
-                {feedback.successful} of {feedback.total_personas} responses
-              </span>
-              <button
-                onClick={() => exportFeedbackToCSV(service.name, feedback.prompt, feedback.responses)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                Export CSV
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            {feedback.responses.map((response) => (
-              <div
-                key={response.persona_id}
-                className={`border rounded-lg p-4 ${
-                  response.error ? 'border-red-200 bg-red-50' : 'border-gray-200'
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  {/* Avatar */}
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-semibold flex-shrink-0">
-                    {response.persona_name.charAt(0).toUpperCase()}
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-medium text-gray-900">{response.persona_name}</h3>
-                      <Link
-                        to={`/chat/${response.persona_id}`}
-                                className="text-xs text-blue-600 hover:underline"
-                      >
-                        Chat
-                      </Link>
-                    </div>
-
-                    {response.error ? (
-                      <p className="text-red-600 text-sm">{response.error}</p>
-                    ) : (
-                      <p className="text-gray-600">{response.response}</p>
-                    )}
-                  </div>
-                </div>
+        <div className="space-y-4">
+          {/* Feedback Header Card */}
+          <div className="card">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <h2 className="text-lg font-semibold text-gray-900">Feedback Collected</h2>
+                <span className="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
+                  {feedback.successful} of {feedback.total_personas} responses
+                </span>
+                {feedback.failed > 0 && (
+                  <span className="px-2.5 py-1 bg-red-100 text-red-700 rounded-full text-sm font-medium">
+                    {feedback.failed} failed
+                  </span>
+                )}
               </div>
-            ))}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => exportFeedbackToCSV(service.name, feedback.prompt, feedback.responses)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+                  title="Export feedback to CSV"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  Export
+                </button>
+                <button
+                  onClick={() => setShowClearFeedbackConfirm(true)}
+                  disabled={clearingFeedback}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"
+                  title="Clear all feedback"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  {clearingFeedback ? 'Clearing...' : 'Clear'}
+                </button>
+              </div>
+            </div>
           </div>
 
-          {/* Summary Stats */}
-          {feedback.failed > 0 && (
-            <div className="mt-4 pt-4 border-t border-gray-100 text-sm text-gray-500">
-              {feedback.failed} persona{feedback.failed !== 1 ? 's' : ''} failed to respond
-            </div>
-          )}
+          {/* AI Summary - Most Important, Shows First */}
+          <FeedbackSummaryCard
+            summary={service.last_feedback?.summary || null}
+            isGenerating={generatingSummary}
+            onGenerateSummary={handleGenerateSummary}
+            hasResponses={feedback.successful > 0}
+          />
+
+          {/* Individual Responses - Collapsible */}
+          <div className="card">
+            <button
+              onClick={() => setShowIndividualResponses(!showIndividualResponses)}
+              className="w-full flex items-center justify-between text-left"
+            >
+              <div className="flex items-center gap-2">
+                <svg
+                  className={`w-5 h-5 text-gray-400 transition-transform ${showIndividualResponses ? 'rotate-90' : ''}`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+                <h2 className="text-lg font-semibold text-gray-900">Individual Responses</h2>
+                <span className="text-sm text-gray-500">({feedback.responses.length} personas)</span>
+              </div>
+              <span className="text-sm text-blue-600">
+                {showIndividualResponses ? 'Hide' : 'Show'} details
+              </span>
+            </button>
+
+            {showIndividualResponses && (
+              <div className="mt-4 pt-4 border-t border-gray-100 space-y-4">
+                {feedback.responses.map((response) => (
+                  <div
+                    key={response.persona_id}
+                    className={`border rounded-lg p-4 ${
+                      response.error ? 'border-red-200 bg-red-50' : 'border-gray-200'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      {/* Avatar */}
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-semibold flex-shrink-0">
+                        {response.persona_name.charAt(0).toUpperCase()}
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-medium text-gray-900">{response.persona_name}</h3>
+                          <Link
+                            to={`/chat/${response.persona_id}`}
+                            className="text-xs text-blue-600 hover:underline"
+                          >
+                            Chat
+                          </Link>
+                        </div>
+
+                        {response.error ? (
+                          <p className="text-red-600 text-sm">{response.error}</p>
+                        ) : (
+                          <p className="text-gray-600">{response.response}</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -593,6 +708,18 @@ export function ServiceDetailPage() {
         variant="danger"
         onConfirm={handleDeleteConfirm}
         onCancel={() => setShowDeleteConfirm(false)}
+      />
+
+      {/* Clear Feedback Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={showClearFeedbackConfirm}
+        title="Clear Feedback"
+        message={`Are you sure you want to clear all feedback for "${service.name}"? This will delete all collected responses and the AI summary. The service status will be reset to draft.`}
+        confirmLabel="Clear Feedback"
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={handleClearFeedback}
+        onCancel={() => setShowClearFeedbackConfirm(false)}
       />
     </div>
   );

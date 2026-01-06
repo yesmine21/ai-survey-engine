@@ -120,6 +120,15 @@ export interface FeedbackResponse {
   failed: number;
 }
 
+export interface FeedbackSummary {
+  pain_points: string[];
+  positive_feedback: string[];
+  improvement_suggestions: string[];
+  key_themes: string[];
+  generated_at: string;
+  model_used: string;
+}
+
 export interface StoredFeedback {
   prompt: string;
   responses: PersonaFeedback[];
@@ -127,6 +136,17 @@ export interface StoredFeedback {
   successful: number;
   failed: number;
   collected_at: string;
+  summary: FeedbackSummary | null;
+}
+
+export interface GenerateSummaryRequest {
+  provider?: string;
+  model?: string;
+}
+
+export interface GenerateSummaryResponse {
+  service_id: string;
+  summary: FeedbackSummary;
 }
 
 // ============================================

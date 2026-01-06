@@ -9,6 +9,8 @@ import type {
   ServiceUpdate,
   FeedbackRequest,
   FeedbackResponse,
+  GenerateSummaryRequest,
+  GenerateSummaryResponse,
   ApiError,
 } from '../types';
 
@@ -269,6 +271,43 @@ export const feedbackApi = {
       successful,
       failed,
     };
+  },
+
+  /**
+   * Generate an AI summary of feedback for a service
+   */
+  async generateSummary(
+    serviceId: string,
+    request: GenerateSummaryRequest = {}
+  ): Promise<GenerateSummaryResponse> {
+    return fetchApi<GenerateSummaryResponse>(`/feedback/${serviceId}/summary`, {
+      method: 'POST',
+      body: JSON.stringify(request),
+    });
+  },
+
+  /**
+   * Save collected feedback to a service
+   */
+  async saveFeedback(
+    serviceId: string,
+    feedback: FeedbackResponse
+  ): Promise<{ status: string; message: string }> {
+    return fetchApi<{ status: string; message: string }>(`/feedback/${serviceId}`, {
+      method: 'PUT',
+      body: JSON.stringify(feedback),
+    });
+  },
+
+  /**
+   * Clear all feedback from a service
+   */
+  async clearFeedback(
+    serviceId: string
+  ): Promise<{ status: string; message: string }> {
+    return fetchApi<{ status: string; message: string }>(`/feedback/${serviceId}`, {
+      method: 'DELETE',
+    });
   },
 };
 
