@@ -16,7 +16,7 @@
 | Phase 5: Critical Fixes | **Complete** | 3/3 tasks done |
 | Phase 6: Core Improvements | **Complete** | 4/4 tasks done |
 | Phase 7: UX Enhancements | **Complete** | 3/3 tasks done |
-| Phase 8: Persona Realism | **Complete** | 1/1 tasks done |
+| Phase 8: Persona Realism | **Complete** | 2/2 tasks done |
 
 ---
 
@@ -217,11 +217,12 @@
 | # | Task | Status | Notes |
 |---|------|--------|-------|
 | 1 | Enhanced Prompt Builder | DONE | Rich prompts from all persona attributes |
+| 2 | Munich Context | DONE | Personas know they are Munich residents helping IT dept |
 
 ### Completed: 8.1 Enhanced Prompt Builder
 
 - Created `backend/src/utils/prompt_builder.py` with PromptBuilder class
-- Builds rich system prompts (1600+ chars) from all persona attributes:
+- Builds rich system prompts (4000+ chars) from all persona attributes:
   - Identity (name, age, occupation, education)
   - Background story
   - Personality traits and communication style
@@ -231,6 +232,21 @@
   - Roleplay instructions
 - Updated OpenAI provider to use PromptBuilder
 - Personas now respond with distinct voices and personal anecdotes
+
+### Completed: 8.2 Munich Context
+
+- Added Munich IT Department context to all persona prompts
+- Personas now know they are:
+  - Real residents of Munich, Germany
+  - Invited by IT-Referat der Landeshauptstadt München for feedback
+  - Helping improve city services that affect their daily life
+- Added Munich-specific life context:
+  - City services: MVV, Bürgerbüro, KVR
+  - Local references: Marienplatz, Englischer Garten, U-Bahn/S-Bahn
+  - Common frustrations: bureaucracy, Termin booking, German-only forms
+- Enhanced roleplay instructions for authentic responses
+- Increased max_tokens to 500 for more detailed responses
+- Adjusted length guidance to be less restrictive
 
 ---
 
