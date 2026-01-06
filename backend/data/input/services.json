@@ -1,7 +1,7 @@
 [
     {
         "id": "park_booking",
-        "name": "Park Booking System",
+        "name": "Park Facility Booking",
         "description": "Online system to reserve park facilities",
         "prompt": "What features would make you want to use an online park booking system?",
         "persona_ids": [
@@ -9,28 +9,134 @@
             "tech_skeptic_senior"
         ],
         "status": "active",
-        "last_feedback": {
-            "prompt": "What features would make you want to use an online park booking system?",
-            "responses": [
-                {
-                    "persona_id": "busy_parent",
-                    "persona_name": "Sarah - Busy Working Parent",
-                    "response": "As a working parent, I would be interested in an online park booking system that is user-friendly, offers quick and easy reservation options, provides real-time availability updates, and allows for hassle-free cancellations or modifications. Efficiency and simplicity are key for me in managing family outings.",
-                    "error": null
-                },
-                {
-                    "persona_id": "tech_skeptic_senior",
-                    "persona_name": "Robert - Experienced Professional",
-                    "response": "For me to consider using an online park booking system, it would need to have a user-friendly interface with clear step-by-step instructions. Additionally, robust security measures to protect my personal information would be crucial.",
-                    "error": null
-                }
-            ],
-            "total_personas": 2,
-            "successful": 2,
-            "failed": 0,
-            "collected_at": "2026-01-05T16:51:56.636016"
-        },
+        "last_feedback": null,
         "created_at": "2026-01-05T14:20:44.774757",
         "updated_at": "2026-01-05T18:13:29.482620"
+    },
+    {
+        "id": "buergerbuero_termin",
+        "name": "Citizen Services Appointment Booking",
+        "description": "A new mobile app and website for booking appointments at Munich's Bürgerbüro (citizen services office). Citizens can select services like passport renewal, registration (Anmeldung), ID card applications, and choose available time slots. The system sends reminders and allows rescheduling.",
+        "prompt": "We're redesigning the Bürgerbüro appointment booking system. What would make it easier for you to book and manage your appointments? What frustrates you about the current process?",
+        "persona_ids": [
+            "busy_parent",
+            "tech_skeptic_senior"
+        ],
+        "status": "draft",
+        "last_feedback": null,
+        "created_at": "2026-01-06T10:00:00.000000",
+        "updated_at": "2026-01-06T10:00:00.000000"
+    },
+    {
+        "id": "munich_parking_app",
+        "name": "Munich Parking App",
+        "description": "A mobile app for finding available parking spots in Munich, paying for parking digitally, and managing parking permits. Features include real-time availability, navigation to spots, payment via app, and notifications before parking time expires.",
+        "prompt": "We're building a parking app for Munich. You can find spots, pay directly, and get expiry reminders. What features are most important to you? What concerns do you have?",
+        "persona_ids": [
+            "busy_parent",
+            "tech_skeptic_senior"
+        ],
+        "status": "draft",
+        "last_feedback": null,
+        "created_at": "2026-01-06T10:00:00.000000",
+        "updated_at": "2026-01-06T10:00:00.000000"
+    },
+    {
+        "id": "mvv_companion",
+        "name": "Public Transport Companion App",
+        "description": "An enhanced public transport companion app for Munich's MVV network. Features include real-time departures, disruption alerts, trip planning with accessibility options, mobile tickets, and integration with bike-sharing and e-scooters for last-mile connectivity.",
+        "prompt": "We're improving the MVV app experience. What features would help you navigate Munich's public transport better? What problems do you face with the current apps?",
+        "persona_ids": [
+            "busy_parent",
+            "tech_skeptic_senior"
+        ],
+        "status": "draft",
+        "last_feedback": null,
+        "created_at": "2026-01-06T10:00:00.000000",
+        "updated_at": "2026-01-06T10:00:00.000000"
+    },
+    {
+        "id": "awm_recycling",
+        "name": "Waste & Recycling App",
+        "description": "A mobile app for Munich's waste management services (AWM). Features include pickup schedule reminders, sorting guide for recycling (which bin for what), bulk waste pickup booking, nearest recycling center finder, and tips for waste reduction.",
+        "prompt": "We're creating an app to help Munich residents manage waste and recycling. What features would you actually use? How could we make recycling easier for you?",
+        "persona_ids": [
+            "busy_parent",
+            "tech_skeptic_senior"
+        ],
+        "status": "draft",
+        "last_feedback": null,
+        "created_at": "2026-01-06T10:00:00.000000",
+        "updated_at": "2026-01-06T10:00:00.000000"
+    },
+    {
+        "id": "kita_finder",
+        "name": "Kindergarten Finder",
+        "description": "A platform to help parents find and apply for Kindergarten (Kita) places in Munich. Features include searchable map of all Kitas, filtering by criteria (location, hours, pedagogy), waitlist management, application tracking, and notifications when spots become available.",
+        "prompt": "We're building a new Kita-Finder platform for Munich parents. What information do you need when searching for childcare? What would make the application process less stressful?",
+        "persona_ids": [
+            "busy_parent",
+            "tech_skeptic_senior"
+        ],
+        "status": "draft",
+        "last_feedback": null,
+        "created_at": "2026-01-06T10:00:00.000000",
+        "updated_at": "2026-01-06T10:00:00.000000"
+    },
+    {
+        "id": "meldebescheinigung_digital",
+        "name": "Digital Registration Certificate",
+        "description": "A service to request and receive official registration certificates (Meldebescheinigung) digitally. Citizens can request the document online, pay electronically, and receive a legally valid digital certificate that can be shared with employers, banks, or other institutions.",
+        "prompt": "We're enabling digital Meldebescheinigung requests. You could get the document without visiting the KVR. What concerns do you have about digital official documents? What would make you trust this service?",
+        "persona_ids": [
+            "busy_parent",
+            "tech_skeptic_senior"
+        ],
+        "status": "draft",
+        "last_feedback": null,
+        "created_at": "2026-01-06T10:00:00.000000",
+        "updated_at": "2026-01-06T10:00:00.000000"
+    },
+    {
+        "id": "muenchen_events",
+        "name": "Munich Events & Culture",
+        "description": "A unified app for discovering events, cultural activities, and things to do in Munich. Includes city-sponsored events, museum exhibitions, concerts, family activities, and local festivals. Features personalized recommendations, ticket booking, and calendar integration.",
+        "prompt": "We're creating an app to help residents discover events and culture in Munich. What types of events interest you? How do you currently find out about things happening in the city?",
+        "persona_ids": [
+            "busy_parent",
+            "tech_skeptic_senior"
+        ],
+        "status": "draft",
+        "last_feedback": null,
+        "created_at": "2026-01-06T10:00:00.000000",
+        "updated_at": "2026-01-06T10:00:00.000000"
+    },
+    {
+        "id": "baustellen_info",
+        "name": "Construction & Traffic Portal",
+        "description": "A portal and app showing current and planned construction sites (Baustellen) in Munich, their impact on traffic, and expected duration. Includes detour suggestions, noise level information for residents, and the ability to report issues or ask questions about specific projects.",
+        "prompt": "We're building a portal to inform citizens about construction projects and traffic disruptions. What information would be most useful to you? How would you like to be notified about construction in your area?",
+        "persona_ids": [
+            "busy_parent",
+            "tech_skeptic_senior"
+        ],
+        "status": "draft",
+        "last_feedback": null,
+        "created_at": "2026-01-06T10:00:00.000000",
+        "updated_at": "2026-01-06T10:00:00.000000"
+    },
+    {
+        "id": "m_login_portal",
+        "name": "Unified Citizen Portal",
+        "description": "A unified citizen portal using M-Login single sign-on. Access all city services with one account: view and pay fees, track applications, store documents, receive official notifications, and manage appointments across all city departments.",
+        "prompt": "We're creating a unified portal where you can access all Munich city services with one login. What services would you want to access? What concerns do you have about having all your city interactions in one place?",
+        "persona_ids": [
+            "busy_parent",
+            "tech_skeptic_senior"
+        ],
+        "status": "draft",
+        "last_feedback": null,
+        "created_at": "2026-01-06T10:00:00.000000",
+        "updated_at": "2026-01-06T10:00:00.000000"
     }
 ]
