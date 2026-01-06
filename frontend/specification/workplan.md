@@ -17,6 +17,7 @@
 | Phase 6: Core Improvements | **Complete** | 4/4 tasks done |
 | Phase 7: UX Enhancements | **Complete** | 3/3 tasks done |
 | Phase 8: Persona Realism | **Complete** | 2/2 tasks done |
+| Phase 9: Feedback Intelligence | **Complete** | 2/2 tasks done |
 
 ---
 
@@ -250,6 +251,62 @@
 
 ---
 
+## Phase 9: Feedback Intelligence
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 1 | AI Feedback Summarizer | DONE | Extracts pain points, positive feedback, suggestions, key themes |
+| 2 | Clear Feedback Feature | DONE | Delete feedback with confirmation, clears summary too |
+
+### Completed: 9.1 AI Feedback Summarizer
+
+- Created `backend/src/feedback_summarizer.py` with FeedbackSummarizer class
+- Uses OpenAI GPT with JSON mode for structured output
+- Analyzes all persona responses and generates:
+  - Pain points (common issues and concerns)
+  - Positive feedback (appreciated features)
+  - Improvement suggestions (actionable recommendations)
+  - Key themes (recurring topics across all responses)
+- Summary includes metadata: generation timestamp and model used
+- Retry logic with exponential backoff for robustness
+- Created `FeedbackSummaryCard` component in frontend
+  - Collapsible sections for each insight category
+  - Color-coded badges for different insight types
+  - Displays generation metadata
+
+### Completed: 9.2 Clear Feedback Feature
+
+- Added DELETE endpoint: `/api/feedback/{service_id}`
+- Clears all feedback responses and associated summary
+- Frontend "Clear Feedback" button with confirmation dialog
+- Toast notification on successful clear
+- Feedback results section updates immediately after clear
+
+### Backend Endpoints Added (Phase 9)
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| /api/feedback/{service_id} | GET | Retrieve stored feedback for a service |
+| /api/feedback/{service_id} | PUT | Save feedback results to service |
+| /api/feedback/{service_id} | DELETE | Clear all feedback and summary |
+| /api/feedback/{service_id}/summary | POST | Generate AI summary from feedback |
+
+### Files Created (Phase 9)
+
+- `backend/src/feedback_summarizer.py` - AI-powered feedback analysis
+- `frontend/src/components/feedback/FeedbackSummaryCard.tsx` - Summary display component
+- `frontend/src/components/feedback/index.ts` - Feedback components barrel export
+
+### Files Updated (Phase 9)
+
+- `backend/src/api/routers/feedback.py` - Added summary and clear endpoints
+- `backend/src/service_manager.py` - Added feedback persistence methods
+- `backend/src/models.py` - Added FeedbackSummary model
+- `frontend/src/api/client.ts` - Added summary and clear API methods
+- `frontend/src/pages/ServiceDetailPage.tsx` - Integrated summary card and clear button
+
+---
+
 ## Current Project Structure
 
 ```
@@ -261,16 +318,26 @@ ai-survey-engine/
 │   │   │   └── routers/
 │   │   │       ├── personas.py
 │   │   │       ├── chat.py
-│   │   │       ├── services.py      # NEW
-│   │   │       └── feedback.py      # NEW
+│   │   │       ├── services.py
+│   │   │       └── feedback.py
 │   │   ├── llm_providers/
-│   │   ├── utils/                     # NEW
-│   │   │   └── prompt_builder.py      # NEW
+│   │   │   ├── base.py
+│   │   │   ├── openai_provider.py
+│   │   │   ├── ollama_provider.py
+│   │   │   └── factory.py
+│   │   ├── utils/
+│   │   │   └── prompt_builder.py
 │   │   ├── models.py
 │   │   ├── persona_manager.py
-│   │   └── service_manager.py       # NEW
+│   │   ├── service_manager.py
+│   │   └── feedback_summarizer.py   # Phase 9
 │   ├── tests/
 │   ├── data/
+│   │   ├── input/
+│   │   │   ├── personas.json
+│   │   │   ├── services.json
+│   │   │   └── survey.json
+│   │   └── output/
 │   └── requirements.txt
 │
 ├── frontend/
@@ -281,33 +348,38 @@ ai-survey-engine/
 │   │   ├── components/
 │   │   │   ├── layout/
 │   │   │   ├── personas/
-│   │   │   ├── services/            # NEW
+│   │   │   ├── services/
 │   │   │   ├── chat/
-│   │   │   └── forms/
+│   │   │   ├── feedback/            # Phase 9
+│   │   │   │   ├── FeedbackSummaryCard.tsx
+│   │   │   │   └── index.ts
+│   │   │   ├── forms/
+│   │   │   └── ui/
 │   │   ├── pages/
-│   │   │   ├── HomePage.tsx         # Functional
-│   │   │   ├── PersonasPage.tsx     # Functional
-│   │   │   ├── PersonaDetailPage.tsx # Functional
-│   │   │   ├── CreatePersonaPage.tsx # Functional
-│   │   │   ├── EditPersonaPage.tsx  # Functional (NEW)
-│   │   │   ├── ServicesPage.tsx     # Functional
-│   │   │   ├── ServiceDetailPage.tsx # Functional
-│   │   │   ├── CreateServicePage.tsx # Functional
-│   │   │   ├── EditServicePage.tsx  # Functional (NEW)
-│   │   │   ├── ChatPage.tsx         # Functional (with persistence)
-│   │   │   └── MessengerPage.tsx    # Functional (NEW)
+│   │   │   ├── HomePage.tsx
+│   │   │   ├── PersonasPage.tsx
+│   │   │   ├── PersonaDetailPage.tsx
+│   │   │   ├── CreatePersonaPage.tsx
+│   │   │   ├── EditPersonaPage.tsx
+│   │   │   ├── ServicesPage.tsx
+│   │   │   ├── ServiceDetailPage.tsx
+│   │   │   ├── CreateServicePage.tsx
+│   │   │   ├── EditServicePage.tsx
+│   │   │   ├── ChatPage.tsx
+│   │   │   └── MessengerPage.tsx
 │   │   ├── types/
 │   │   ├── hooks/
 │   │   │   ├── useConversationStorage.ts
-│   │   │   ├── useFormDraft.ts           # NEW
+│   │   │   ├── useFormDraft.ts
 │   │   │   └── index.ts
 │   │   ├── context/
 │   │   └── utils/
+│   │       └── errorHandler.ts
 │   ├── specification/
 │   │   ├── workplan.md
 │   │   ├── functional spec.md
 │   │   ├── technical spec.md
-│   │   └── frontend_review.md       # NEW
+│   │   └── frontend_review.md
 │   └── package.json
 ```
 
@@ -359,9 +431,23 @@ Possible future enhancements:
 2. Database migration (from JSON files to PostgreSQL/SQLite)
 3. Search and filtering for personas/services/conversations
 4. Batch operations (delete multiple, export all)
-5. Analytics dashboard with feedback insights
-6. Persona comparison view
-7. Dark mode theme support
+5. Persona comparison view
+6. Dark mode theme support
+7. Compare summaries across different feedback rounds
+8. Export summary as PDF report
+9. Multi-language support (German/English toggle)
+
+---
+
+### Files Created/Updated in Phase 9
+
+- `backend/src/feedback_summarizer.py` - FeedbackSummarizer class with AI analysis
+- `frontend/src/components/feedback/FeedbackSummaryCard.tsx` - Summary display component
+- `frontend/src/components/feedback/index.ts` - Barrel export
+- `backend/src/api/routers/feedback.py` - Added GET, PUT, DELETE, and summary endpoints
+- `backend/src/models.py` - Added FeedbackSummary model with pain_points, positive_feedback, suggestions, themes
+- `frontend/src/api/client.ts` - Added generateSummary, getFeedback, saveFeedback, clearFeedback methods
+- `frontend/src/pages/ServiceDetailPage.tsx` - Integrated summary generation and clear functionality
 
 ---
 
@@ -381,3 +467,4 @@ Possible future enhancements:
 ---
 
 **End of Workplan**
+

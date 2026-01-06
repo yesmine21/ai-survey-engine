@@ -25,7 +25,7 @@
         "status": "draft",
         "last_feedback": null,
         "created_at": "2026-01-06T10:00:00",
-        "updated_at": "2026-01-06T14:27:25.971180"
+        "updated_at": "2026-01-06T15:11:29.067307"
     },
     {
         "id": "munich_parking_app",
@@ -58,25 +58,30 @@
             "failed": 0,
             "collected_at": "2026-01-06T14:30:10.676427",
             "summary": {
-                "pain_points": [],
-                "positive_feedback": [
-                    "Quick parking",
-                    "Mobile payment",
-                    "Security",
-                    "Clear instructions"
+                "pain_points": [
+                    "Lack of quick parking options (Sarah)",
+                    "Concerns about security (Robert)",
+                    "Need for clear instructions (Robert)"
                 ],
-                "improvement_suggestions": [],
+                "positive_feedback": [
+                    "Appreciation for mobile payment feature (Sarah)"
+                ],
+                "improvement_suggestions": [
+                    "Improve parking spot availability (Sarah)",
+                    "Enhance security measures (Robert)",
+                    "Provide clear instructions for app usage (Robert)"
+                ],
                 "key_themes": [
-                    "Convenience (quick parking, mobile payment)",
+                    "Ease of use",
                     "Security",
                     "Clarity of instructions"
                 ],
-                "generated_at": "2026-01-06T14:30:29.771580",
-                "model_used": "gpt-3.5-turbo"
+                "generated_at": "2026-01-06T14:49:17.178250",
+                "model_used": "gpt-4"
             }
         },
         "created_at": "2026-01-06T10:00:00",
-        "updated_at": "2026-01-06T14:30:29.771801"
+        "updated_at": "2026-01-06T14:49:17.178850"
     },
     {
         "id": "mvv_companion",

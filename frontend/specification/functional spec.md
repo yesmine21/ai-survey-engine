@@ -22,6 +22,8 @@ The application provides an intuitive UI for IT workers to systematically gather
 
 - **Conversation**: A one-on-one chat session between an IT worker and a specific persona to explore feedback in more depth or clarify requirements.
 
+- **Feedback Summary**: An AI-generated analysis of all persona feedback for a service. Contains pain points, positive feedback, improvement suggestions, and key themes extracted from responses.
+
 ## 3. Application Pages
 
 - **Home Page**: Landing page that introduces the application and provides quick navigation to main workflows.
@@ -114,8 +116,10 @@ When worker clicks on a saved service from the Services list:
    - Upon completion, shows Feedback Overview
 3. If feedback HAS been gathered:
    - Feedback results are displayed directly (see Feedback Overview section)
+   - "Generate Summary" button creates AI-powered analysis of all responses
+   - Summary displays pain points, positive feedback, suggestions, and key themes
+   - "Clear Feedback" button removes all feedback and summary (with confirmation)
    - "Get Updated Feedback" button allows re-surveying with same or different personas
-   - Previous feedback remains visible for comparison
 
 ## 6. Feedback Collection Modes
 
@@ -141,17 +145,39 @@ Worker engages in a live chat conversation with a specific persona to explore fe
 9. Once all responses are received, system navigates to Feedback Overview page
 10. All feedback displayed in structured format (table or cards) showing: Persona Name, Persona Profile Summary, Feedback Content
 11. Worker can:
+    - Generate AI summary to extract insights from all feedback
     - Start one-on-one chat with any persona to discuss feedback
-    - Save/export feedback results
-    - Delete individual feedback items
-    - Archive or delete the service
+    - Export feedback results to CSV
+    - Clear all feedback (with confirmation dialog)
     - Get updated feedback from different personas
+
+### AI-Powered Feedback Summary
+
+After collecting feedback from personas, workers can generate an AI-powered summary that analyzes all responses and extracts actionable insights.
+
+**Summary Generation Workflow:**
+1. Worker collects feedback from multiple personas (broadcast mode)
+2. Worker clicks "Generate Summary" button in the Feedback Results section
+3. System sends all feedback responses to the AI summarizer
+4. AI analyzes responses and generates structured summary containing:
+   - **Pain Points**: Common issues and concerns raised by personas
+   - **Positive Feedback**: Features and aspects personas appreciated
+   - **Improvement Suggestions**: Specific recommendations from personas
+   - **Key Themes**: Recurring topics and patterns across all feedback
+5. Summary is displayed in a dedicated card with collapsible sections
+6. Summary includes metadata: generation timestamp and model used
+7. Summary is persisted with the service for future reference
+
+**Feedback Management:**
+- Worker can clear all feedback using "Clear Feedback" button
+- Confirmation dialog prevents accidental deletion
+- Clearing feedback also removes the associated summary
+- Worker can regenerate summary after collecting new feedback
 
 **Future Enhancements:**
 - Filter personas based on service characteristics
-- Auto-generate executive summary from all feedback
-- Extract key themes and pain points 
-
+- Compare summaries across different feedback rounds
+- Export summary as PDF report
 
 #### One-on-One Mode Workflows
 
