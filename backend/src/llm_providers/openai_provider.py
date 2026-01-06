@@ -7,6 +7,7 @@ from openai import OpenAI
 from src.llm_providers.base import LLMProvider
 from src.models import Persona, Question, LLMResponse
 from src.exceptions import LLMClientError
+from src.utils import PromptBuilder
 
 
 class OpenAIProvider(LLMProvider):
@@ -161,36 +162,25 @@ Respond in JSON format:
         else:
             length_guide = "Respond naturally."
 
-        # Check if this is a continuation of a conversation
-        is_conversation = conversation_history and len(conversation_history) > 0
+        # Build rich persona prompt using PromptBuilder (uses all persona attributes)
+        persona_prompt = PromptBuilder.build_system_prompt(persona)
+
+        # Add conversation context
+        context_section = ""
+        if service_context and service_context.strip():
+            context_section = f"""
+
+CURRENT CONVERSATION CONTEXT:
+{service_context}
+"""
 
         # Build system message
-        system_message = f"""{persona.system_prompt}
-
-You are having a conversation about a service. You should respond as a real person would.
-
-Service being discussed:
-{service_context}
-
+        system_message = f"""{persona_prompt}
+{context_section}
 CONVERSATION GUIDELINES:
-- Remember and refer back to what was discussed earlier in the conversation
-- If someone asks a follow-up question, answer it in context of the ongoing discussion
+- Remember and refer back to what was discussed earlier
 - Be consistent with your previous statements and opinions
-- React naturally to new information or clarifications provided
-- If you asked a question earlier and it's now been answered, acknowledge that and provide your feedback
-
-WHEN TO ASK FOR CLARIFICATION (only if truly needed):
-- The service description is just a name with no explanation
-- You genuinely cannot understand what the service does
-- In these cases, ask 1-2 specific questions
-
-WHEN TO GIVE FEEDBACK:
-- Give your honest reaction based on your personality, values, and lifestyle
-- Share what appeals to you and what concerns you
-- Be realistic - only comment on what was actually described
-
-Your personality traits: {', '.join(persona.personality.traits[:3]) if persona.personality.traits else 'authentic personality'}
-Communication style: {persona.personality.communication_style or 'natural'}
+- React naturally to new information or clarifications
 {length_guide}"""
 
         # Build messages array

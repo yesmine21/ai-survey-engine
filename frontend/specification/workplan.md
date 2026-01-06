@@ -1,7 +1,7 @@
 # Fullstack Architecture Workplan
 
 **Project:** Munich Service Feedback Tool
-**Last Updated:** 2026-01-05
+**Last Updated:** 2026-01-06
 
 ---
 
@@ -16,6 +16,7 @@
 | Phase 5: Critical Fixes | **Complete** | 3/3 tasks done |
 | Phase 6: Core Improvements | **Complete** | 4/4 tasks done |
 | Phase 7: UX Enhancements | **Complete** | 3/3 tasks done |
+| Phase 8: Persona Realism | **Complete** | 1/1 tasks done |
 
 ---
 
@@ -211,6 +212,28 @@
 
 ---
 
+## Phase 8: Persona Realism
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 1 | Enhanced Prompt Builder | DONE | Rich prompts from all persona attributes |
+
+### Completed: 8.1 Enhanced Prompt Builder
+
+- Created `backend/src/utils/prompt_builder.py` with PromptBuilder class
+- Builds rich system prompts (1600+ chars) from all persona attributes:
+  - Identity (name, age, occupation, education)
+  - Background story
+  - Personality traits and communication style
+  - Values and goals
+  - Frustrations
+  - Technology relationship
+  - Roleplay instructions
+- Updated OpenAI provider to use PromptBuilder
+- Personas now respond with distinct voices and personal anecdotes
+
+---
+
 ## Current Project Structure
 
 ```
@@ -225,6 +248,8 @@ ai-survey-engine/
 │   │   │       ├── services.py      # NEW
 │   │   │       └── feedback.py      # NEW
 │   │   ├── llm_providers/
+│   │   ├── utils/                     # NEW
+│   │   │   └── prompt_builder.py      # NEW
 │   │   ├── models.py
 │   │   ├── persona_manager.py
 │   │   └── service_manager.py       # NEW
