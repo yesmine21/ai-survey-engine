@@ -9,9 +9,30 @@
             "tech_skeptic_senior"
         ],
         "status": "active",
-        "last_feedback": null,
+        "last_feedback": {
+            "prompt": "What features would make you want to use an online park booking system?",
+            "responses": [
+                {
+                    "persona_id": "busy_parent",
+                    "persona_name": "Sarah - Busy Working Parent",
+                    "response": "Oh, an online park booking system sounds interesting! As a busy working parent in Munich, I think what would really make me want to use such a system are features that focus on simplicity, time efficiency, and reliability.\n\nFirst off, the system should have a user-friendly interface. I don't have time to figure out complex systems with too many steps. It should be straightforward to navigate, with clear instructions and minimal clicks to book a park slot. \n\nSecondly, mobile optimization is a must. I'm always on the go, so having the ability to book a park spot quickly and easily from my smartphone is crucial. It should be responsive and not laggy, as long loading times really frustrate me.\n\nReliability is key too. Nothing is more annoying than an app that crashes right when you need it. The system should work smoothly every time, without any unexpected glitches.\n\nLastly, it would be great if the system could offer reminders for upcoming bookings. With my hectic schedule, a little nudge would help me stay on track and not miss my reserved park slot.\n\nOverall, a simple, fast, reliable, and mobile-friendly online park booking system would definitely make me want to use it regularly. It would save me time and hassle, allowing me to enjoy more quality family time at the park.",
+                    "error": null
+                },
+                {
+                    "persona_id": "tech_skeptic_senior",
+                    "persona_name": "Robert - Experienced Professional",
+                    "response": "Well, when it comes to using an online park booking system, there are several features that would make me more inclined to utilize such a service.\n\nFirst and foremost, clear and straightforward navigation is crucial. I appreciate when websites or apps have intuitive layouts that make it easy for me to find what I need without getting lost in a maze of links and buttons. Additionally, having clear instructions on how to use the booking system would be very helpful. I value clear documentation that guides me through the process step by step, especially when dealing with new digital services.\n\nFurthermore, as someone who values security and privacy, I would want the online park booking system to have robust security measures in place to protect my personal information. It's essential that any sensitive data I input, such as payment details or personal information, is kept secure and private.\n\nMoreover, human support is important to me. If I encounter any issues or have questions while using the online park booking system, having access to human customer service representatives who can assist me would be reassuring. Sometimes, speaking to a real person can help resolve problems more efficiently than navigating through automated support channels.\n\nLastly, I would appreciate features that allow me to easily see available parking spots, choose specific dates and times, and receive confirmation of my booking. A system that is user-friendly, secure, and supported by real people would definitely make me more inclined to use an online park booking service in Munich.",
+                    "error": null
+                }
+            ],
+            "total_personas": 2,
+            "successful": 2,
+            "failed": 0,
+            "collected_at": "2026-01-07T13:36:46.598172",
+            "summary": null
+        },
         "created_at": "2026-01-05T14:20:44.774757",
-        "updated_at": "2026-01-05T18:13:29.482620"
+        "updated_at": "2026-01-07T13:36:46.598330"
     },
     {
         "id": "buergerbuero_termin",
@@ -25,7 +46,7 @@
         "status": "draft",
         "last_feedback": null,
         "created_at": "2026-01-06T10:00:00",
-        "updated_at": "2026-01-06T15:11:29.067307"
+        "updated_at": "2026-01-07T13:34:38.598418"
     },
     {
         "id": "munich_parking_app",
