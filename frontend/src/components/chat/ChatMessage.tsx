@@ -1,12 +1,16 @@
+import { useState } from 'react';
 import type { ChatMessage as ChatMessageType } from '../../types';
+import { MessageAttachments } from './MessageAttachments';
+import { AudioPlayer } from './AudioPlayer';
 
 interface ChatMessageProps {
   message: ChatMessageType;
   personaName?: string;
   personaInitials?: string;
+  onAudioGenerated?: (messageId: string, audioUrl: string) => void;
 }
 
-export function ChatMessage({ message, personaName, personaInitials }: ChatMessageProps) {
+export function ChatMessage({ message, personaName, personaInitials, onAudioGenerated }: ChatMessageProps) {
   const isUser = message.sender === 'user';
 
   return (
@@ -42,10 +46,32 @@ export function ChatMessage({ message, personaName, personaInitials }: ChatMessa
           </p>
         </div>
 
+        {/* Attachments (Phase 10) */}
+        {message.attachments && message.attachments.length > 0 && (
+          <div className={`mt-2 ${isUser ? 'items-end' : 'items-start'}`}>
+            <MessageAttachments attachments={message.attachments} />
+          </div>
+        )}
+
         {/* Timestamp */}
         <span className="text-xs text-gray-400 mt-1 px-1">
           {formatTime(message.timestamp)}
         </span>
+
+        {/* TTS Audio Player for persona messages (Phase 10) */}
+        {!isUser && message.content && (
+          <div className="mt-2">
+            <AudioPlayer
+              text={message.content}
+              cachedAudioUrl={message.audioUrl}
+              onAudioGenerated={(audioUrl) => {
+                if (onAudioGenerated) {
+                  onAudioGenerated(message.id, audioUrl);
+                }
+              }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
