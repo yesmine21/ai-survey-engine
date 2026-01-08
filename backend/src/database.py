@@ -13,10 +13,13 @@ from pathlib import Path
 DB_DIR = Path(__file__).parent.parent / "data"
 DB_PATH = DB_DIR / "personas.db"
 
+# Track if database has been initialized
+_db_initialized = False
+
 
 def get_connection() -> sqlite3.Connection:
     """Get a database connection with row factory enabled."""
-    conn = sqlite3.connect(str(DB_PATH))
+    conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -37,6 +40,12 @@ def get_db_connection() -> Generator[sqlite3.Connection, None, None]:
 
 def init_database() -> None:
     """Initialize the database with the personas table schema."""
+    global _db_initialized
+
+    # Skip if already initialized
+    if _db_initialized:
+        return
+
     os.makedirs(DB_DIR, exist_ok=True)
 
     with get_db_connection() as conn:
@@ -72,6 +81,8 @@ def init_database() -> None:
         """)
 
         conn.commit()
+
+    _db_initialized = True
 
 
 def database_exists() -> bool:

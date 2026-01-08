@@ -5,12 +5,20 @@ load_dotenv()  # Load .env file
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from src.api.routers import personas, chat, services, feedback, voice, attachments
+from src.database import init_database
 
 app = FastAPI(
     title="AI Survey Engine API",
     description="API for managing personas and surveys with multimodal support",
     version="1.0.0"
 )
+
+# Initialize database once at startup
+@app.on_event("startup")
+async def startup_event():
+    """Initialize database on application startup."""
+    init_database()
+    print("Database initialized")
 # Include the persona router
 app.include_router(personas.router, prefix="/api", tags=["Personas"])
 # Include the chat router

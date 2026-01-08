@@ -5,13 +5,12 @@ from src.models import (
     ValuesAndGoals, BehavioralProfile
 )
 from src.exceptions import LLMClientError
-from src.database import get_db_connection, init_database
+from src.database import get_db_connection
 
 
 class PersonaManager:
     def __init__(self):
-        # Initialize database if it doesn't exist
-        init_database()
+        pass
 
     def _row_to_persona(self, row) -> Persona:
         """Convert database row to Persona object."""

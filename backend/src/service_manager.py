@@ -12,8 +12,6 @@ class ServiceManager:
 
     def __init__(self):
         self.storage_path = Path("data/input/services.json")
-        # Ensure directory exists
-        self.storage_path.parent.mkdir(parents=True, exist_ok=True)
 
     def get_all(self) -> list[Service]:
         """Load all services from JSON file."""
