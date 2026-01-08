@@ -117,9 +117,11 @@ export interface Attachment {
 }
 
 export interface AttachmentData {
+  attachment_id: string;
   type: 'image' | 'document';
   filename: string;
   data: string; // base64 or extracted text
+  metadata?: Record<string, any>;
 }
 
 // ============================================

@@ -104,11 +104,13 @@ export function ChatPage() {
       if (attachments && attachments.length > 0) {
         // Convert attachments to AttachmentData format
         const attachmentData: AttachmentData[] = attachments.map((att) => ({
+          attachment_id: att.id,
           type: att.type as 'image' | 'document',
           filename: att.filename,
           data: att.type === 'image'
             ? att.preview_url?.replace(/^data:image\/\w+;base64,/, '') || ''
             : att.extracted_text || '',
+          metadata: att.metadata,
         }));
 
         const response = await chatApi.sendMultimodal({
