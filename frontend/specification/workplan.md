@@ -1,7 +1,7 @@
 # Fullstack Architecture Workplan
 
 **Project:** Munich Service Feedback Tool
-**Last Updated:** 2026-01-06
+**Last Updated:** 2026-01-07
 
 ---
 
@@ -18,6 +18,7 @@
 | Phase 7: UX Enhancements | **Complete** | 3/3 tasks done |
 | Phase 8: Persona Realism | **Complete** | 2/2 tasks done |
 | Phase 9: Feedback Intelligence | **Complete** | 2/2 tasks done |
+| Phase 10: Voice & File Attachments | **In Progress** | 1/7 tasks done |
 
 ---
 
@@ -422,9 +423,161 @@ uvicorn src.api.main:app --reload --port 8000
 
 ---
 
+## Phase 10: Voice & File Attachments
+
+**Goal:** Enable voice recording, text-to-speech, and file attachments in persona chat conversations for Munich IT Department.
+
+**User Requirements:**
+- Voice input: Record audio → Transcribe to text using OpenAI Whisper → Editable before sending
+- Voice output: Text-to-speech responses from personas using OpenAI TTS
+- File attachments: Support images (PNG, JPG, GIF) and documents (PDF, DOCX, TXT)
+- Storage: Temporary processing only - files processed immediately and discarded
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 1 | Backend Foundation | ✅ Done | Voice & file APIs, LLM provider extensions, document processing |
+| 2 | Frontend Types & API Client | ✅ Done | Extend types for attachments, add voice/file API methods |
+| 3 | Voice Recording Feature | ✅ Done | MediaRecorder API, Whisper transcription |
+| 4 | File Attachment Feature | ✅ Done | File upload, validation, image/document processing |
+| 5 | Message Display Updates | ✅ Done | Show attachments in messages, TTS playback |
+| 6 | Chat Integration | ✅ Done | Multimodal chat endpoint, conversation storage |
+| 7 | Error Handling & Polish | ✅ Done | Browser compatibility, validation, loading states |
+
+### 10.1 Backend Foundation
+
+**Dependencies to Add:**
+- python-docx (DOCX extraction), PyPDF2 (PDF extraction), Pillow (image processing), python-multipart (file uploads)
+
+**New Files:**
+- `backend/src/utils/document_processor.py` - Extract text from PDF/DOCX
+- `backend/src/api/routers/voice.py` - Transcription and TTS endpoints
+- `backend/src/api/routers/attachments.py` - File upload endpoint
+
+**Files to Modify:**
+- `backend/src/models.py` - Add Attachment, Transcription, TTS models
+- `backend/src/llm_providers/base.py` - Add transcribe_audio(), text_to_speech(), analyze_image(), get_multimodal_feedback()
+- `backend/src/llm_providers/openai_provider.py` - Implement Whisper, TTS, GPT-4V vision
+- `backend/src/llm_providers/ollama_provider.py` - Implement LLaVA vision (audio/TTS not supported)
+- `backend/src/api/routers/chat.py` - Add /api/chat/multimodal endpoint
+- `backend/src/api/main.py` - Register new routers
+
+### 10.2 Frontend Types & API Client
+
+**Files to Modify:**
+- `frontend/src/types/index.ts` - Add Attachment interface, extend ChatMessage with attachments/audioUrl
+- `frontend/src/api/client.ts` - Add voiceApi (transcribe, tts), attachmentsApi (upload), extend chatApi
+
+### 10.3 Voice Recording Feature
+
+**New Files:**
+- `frontend/src/hooks/useVoiceRecorder.ts` - MediaRecorder API integration
+- `frontend/src/components/chat/VoiceRecorder.tsx` - Mic button, recording UI
+
+**Flow:** Click mic → Record → Stop → Upload to /api/voice/transcribe → Insert text in ChatInput → User edits → Send
+
+### 10.4 File Attachment Feature
+
+**New Files:**
+- `frontend/src/hooks/useFileUpload.ts` - File upload and validation
+- `frontend/src/utils/fileUtils.ts` - Validation, formatting utilities
+- `frontend/src/components/chat/FileAttachment.tsx` - Attachment button
+- `frontend/src/components/chat/AttachmentPreview.tsx` - Preview before sending
+
+**Flow:** Select file → Validate → Upload to /api/attachments/upload → Show preview → Send with message → LLM analyzes
+
+**Processing:**
+- Images: Generate 200x200 thumbnail, extract dimensions
+- PDF/DOCX: Extract text, get page count
+- TXT: Direct UTF-8 read
+
+### 10.5 Message Display Updates
+
+**New Files:**
+- `frontend/src/components/chat/MessageAttachments.tsx` - Display images/documents in messages
+- `frontend/src/components/chat/AudioPlayer.tsx` - TTS playback UI
+
+**Files to Modify:**
+- `frontend/src/components/chat/ChatMessage.tsx` - Render attachments, add "Listen" button for TTS
+- `frontend/src/components/chat/ChatInput.tsx` - Add VoiceRecorder and FileAttachment buttons
+
+**Features:**
+- Image thumbnails with lightbox for full view
+- Document icons with filename
+- TTS generation on click, cached for instant replay
+- LRU cache: Keep last 20 TTS audio clips
+
+### 10.6 Chat Integration
+
+**Files to Modify:**
+- `frontend/src/pages/ChatPage.tsx` - Handle attachments in messages, call multimodal endpoint
+- `frontend/src/hooks/useConversationStorage.ts` - Store attachment metadata and cached TTS audio
+
+**Storage Strategy:**
+- Store: Thumbnails (~20KB), extracted text (~1KB), metadata, cached TTS audio
+- Don't store: Full images, original documents, raw audio recordings
+- Migration: Add attachments/audioUrl fields to existing messages (backward compatible)
+
+### 10.7 Error Handling & Polish
+
+**Features:**
+- Browser compatibility checks (MediaRecorder API)
+- Graceful degradation for unsupported browsers
+- File validation (size <10MB, type whitelist)
+- Clear error messages with retry options
+- Loading states for all async operations
+- Drag-and-drop file upload
+- Mobile-responsive design
+
+### Backend Endpoints Added (Phase 10)
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| /api/voice/transcribe | POST | Transcribe audio using Whisper |
+| /api/voice/tts | POST | Convert text to speech |
+| /api/attachments/upload | POST | Upload and process files |
+| /api/chat/multimodal | POST | Chat with attachments and optional TTS |
+
+### Files Created (Phase 10)
+
+**Backend:**
+- `backend/src/utils/document_processor.py`
+- `backend/src/api/routers/voice.py`
+- `backend/src/api/routers/attachments.py`
+
+**Frontend:**
+- `frontend/src/hooks/useVoiceRecorder.ts`
+- `frontend/src/hooks/useFileUpload.ts`
+- `frontend/src/utils/fileUtils.ts`
+- `frontend/src/components/chat/VoiceRecorder.tsx`
+- `frontend/src/components/chat/FileAttachment.tsx`
+- `frontend/src/components/chat/AttachmentPreview.tsx`
+- `frontend/src/components/chat/MessageAttachments.tsx`
+- `frontend/src/components/chat/AudioPlayer.tsx`
+
+### Files Updated (Phase 10)
+
+**Backend:**
+- `backend/requirements.txt` - Added dependencies
+- `backend/src/models.py` - Added multimodal models
+- `backend/src/llm_providers/base.py` - Added abstract methods
+- `backend/src/llm_providers/openai_provider.py` - Implemented Whisper/TTS/Vision
+- `backend/src/llm_providers/ollama_provider.py` - Implemented vision
+- `backend/src/api/routers/chat.py` - Added multimodal endpoint
+- `backend/src/api/main.py` - Registered routers
+
+**Frontend:**
+- `frontend/src/types/index.ts` - Extended types
+- `frontend/src/api/client.ts` - Added API methods
+- `frontend/src/components/chat/ChatInput.tsx` - Added voice/file buttons
+- `frontend/src/components/chat/ChatMessage.tsx` - Added attachments/TTS
+- `frontend/src/pages/ChatPage.tsx` - Multimodal chat handling
+- `frontend/src/hooks/useConversationStorage.ts` - Store attachments/audio
+
+---
+
 ## Next Steps
 
-**All planned phases complete!**
+**Current Phase: Phase 10 - Voice & File Attachments (Pending)**
 
 Possible future enhancements:
 1. User authentication and multi-user support
