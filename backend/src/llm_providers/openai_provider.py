@@ -214,6 +214,37 @@ CONVERSATION GUIDELINES:
         except Exception as e:
             raise LLMClientError(f"OpenAI API call failed: {str(e)}")
     
+    def chat(self, messages: List[Dict[str, str]]) -> str:
+        """Simple chat completion method.
+
+        Args:
+            messages: List of message dicts with 'role' and 'content'
+
+        Returns:
+            Response text from the model
+
+        Raises:
+            LLMClientError: If API call fails
+        """
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=messages,
+                temperature=self.temperature,
+            )
+
+            if not response.choices:
+                raise LLMClientError("Empty response from API")
+
+            content = response.choices[0].message.content
+            if content is None:
+                raise LLMClientError("Null content in response")
+
+            return content
+
+        except Exception as e:
+            raise LLMClientError(f"Chat API call failed: {str(e)}")
+
     def validate_connection(self) -> bool:
         """Verify OpenAI API connection.
 

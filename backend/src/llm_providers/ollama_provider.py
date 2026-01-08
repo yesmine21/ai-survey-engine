@@ -251,7 +251,61 @@ Communication style: {persona.personality.communication_style or 'natural'}
             raise
         except Exception as e:
             raise LLMClientError(f"Ollama API call failed: {e}") from e
-    
+
+    def chat(self, messages: List[Dict[str, str]]) -> str:
+        """Simple chat completion method.
+
+        Args:
+            messages: List of message dicts with 'role' and 'content'
+
+        Returns:
+            Response text from the model
+
+        Raises:
+            LLMClientError: If API call fails
+        """
+        try:
+            # Convert messages to a single prompt for Ollama
+            prompt_parts = []
+            for msg in messages:
+                role = msg.get("role", "user")
+                content = msg.get("content", "")
+                if role == "system":
+                    prompt_parts.append(f"System: {content}")
+                elif role == "user":
+                    prompt_parts.append(f"User: {content}")
+                elif role == "assistant":
+                    prompt_parts.append(f"Assistant: {content}")
+
+            prompt = "\n\n".join(prompt_parts)
+
+            response = requests.post(
+                f"{self.base_url}/api/generate",
+                json={
+                    "model": self.model,
+                    "prompt": prompt,
+                    "stream": False,
+                    "temperature": self.temperature,
+                },
+                timeout=300,
+            )
+
+            if response.status_code != 200:
+                raise LLMClientError(f"Ollama API error: {response.status_code}")
+
+            result = response.json()
+            response_text = result.get("response", "")
+
+            if not response_text:
+                raise LLMClientError("Empty response from Ollama")
+
+            return response_text.strip()
+
+        except requests.RequestException as e:
+            raise LLMClientError(f"Ollama connection failed: {e}")
+        except Exception as e:
+            raise LLMClientError(f"Chat API call failed: {str(e)}")
+
     def validate_connection(self) -> bool:
         """Verify Ollama server connection.
 
