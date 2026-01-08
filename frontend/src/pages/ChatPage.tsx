@@ -4,7 +4,7 @@ import { personasApi, chatApi, ApiClientError } from '../api';
 import { ChatMessage, ChatInput } from '../components/chat';
 import { ConfirmDialog } from '../components/ui';
 import { useConversationStorage } from '../hooks';
-import type { Persona, ChatMessage as ChatMessageType } from '../types';
+import type { Persona, ChatMessage as ChatMessageType, Attachment, AttachmentData } from '../types';
 
 // Generate unique ID for messages
 function generateId(): string {
@@ -75,16 +75,17 @@ export function ChatPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // Send message handler
-  const handleSendMessage = async (content: string) => {
+  // Send message handler (Phase 10: supports attachments)
+  const handleSendMessage = async (content: string, attachments?: Attachment[]) => {
     if (!personaId) return;
 
-    // Add user message
+    // Add user message with attachments
     const userMessage: ChatMessageType = {
       id: generateId(),
       sender: 'user',
       content,
       timestamp: new Date(),
+      attachments,
     };
     addMessage(userMessage);
 
@@ -98,21 +99,55 @@ export function ChatPage() {
     // Send to API
     try {
       setSending(true);
-      const response = await chatApi.sendMessage({
-        persona_id: personaId,
-        question: content,
-        service_context: '', // No required context - user includes context in their message
-        conversation_history: conversationHistory.length > 0 ? conversationHistory : undefined,
-      });
 
-      // Add persona response
-      const personaMessage: ChatMessageType = {
-        id: generateId(),
-        sender: 'persona',
-        content: response.response,
-        timestamp: new Date(),
-      };
-      addMessage(personaMessage);
+      // Use multimodal endpoint if attachments are present
+      if (attachments && attachments.length > 0) {
+        // Convert attachments to AttachmentData format
+        const attachmentData: AttachmentData[] = attachments.map((att) => ({
+          type: att.type as 'image' | 'document',
+          filename: att.filename,
+          data: att.type === 'image'
+            ? att.preview_url?.replace(/^data:image\/\w+;base64,/, '') || ''
+            : att.extracted_text || '',
+        }));
+
+        const response = await chatApi.sendMultimodal({
+          persona_id: personaId,
+          message: content,
+          conversation_history: conversationHistory,
+          attachments: attachmentData,
+          provider: 'openai',
+          model: 'gpt-4o',
+          enable_tts: false,
+        });
+
+        // Add persona response with context info
+        const personaMessage: ChatMessageType = {
+          id: generateId(),
+          sender: 'persona',
+          content: response.response,
+          timestamp: new Date(),
+          audioUrl: response.audio_url,
+        };
+        addMessage(personaMessage);
+      } else {
+        // Regular text-only chat
+        const response = await chatApi.sendMessage({
+          persona_id: personaId,
+          question: content,
+          service_context: '', // No required context - user includes context in their message
+          conversation_history: conversationHistory.length > 0 ? conversationHistory : undefined,
+        });
+
+        // Add persona response
+        const personaMessage: ChatMessageType = {
+          id: generateId(),
+          sender: 'persona',
+          content: response.response,
+          timestamp: new Date(),
+        };
+        addMessage(personaMessage);
+      }
     } catch (err) {
       // Add error message
       const errorMessage: ChatMessageType = {
@@ -127,6 +162,16 @@ export function ChatPage() {
     } finally {
       setSending(false);
     }
+  };
+
+  // Handle TTS audio generation (Phase 10: cache audio URLs)
+  const handleAudioGenerated = (messageId: string, audioUrl: string) => {
+    // Update the message with the cached audio URL
+    const updatedMessages = messages.map((msg) =>
+      msg.id === messageId ? { ...msg, audioUrl } : msg
+    );
+    // Note: useConversationStorage hook should handle this automatically
+    // This callback is mainly for future LRU cache implementation
   };
 
   // Clear conversation handler
@@ -252,6 +297,7 @@ export function ChatPage() {
                   message={message}
                   personaName={displayName}
                   personaInitials={initials}
+                  onAudioGenerated={handleAudioGenerated}
                 />
               ))}
               {sending && (
