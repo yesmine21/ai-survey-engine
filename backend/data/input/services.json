@@ -43,10 +43,31 @@
             "franz_retired_7813",
             "j\u00fcrgen_senior_6590"
         ],
-        "status": "draft",
-        "last_feedback": null,
+        "status": "active",
+        "last_feedback": {
+            "prompt": "We're redesigning the B\u00fcrgerb\u00fcro appointment booking system. What would make it easier for you to book and manage your appointments? What frustrates you about the current process?",
+            "responses": [
+                {
+                    "persona_id": "franz_retired_7813",
+                    "persona_name": "Franz - Retired Engineer",
+                    "response": "Thank you for considering improvements to the B\u00fcrgerb\u00fcro appointment booking system. Booking appointments at the B\u00fcrgerb\u00fcro is crucial for me to efficiently handle paperwork for my grandchildren and attend to my own administrative needs.\n\nOne frustration I encounter with the current process is the lack of flexibility in appointment scheduling. Sometimes I need to make changes to my appointments due to unforeseen circumstances, but the system doesn't easily allow for rescheduling or cancellations. It would be beneficial to have a user-friendly interface that allows for easy modifications to existing appointments.\n\nAdditionally, the current process can be quite time-consuming. I appreciate efficiency, and having to navigate through multiple steps to book a simple appointment can be cumbersome. Streamlining the process with clear, concise instructions and intuitive navigation would greatly enhance the user experience.\n\nMoreover, clear communication is key. Unclear instructions or technical glitches can lead to confusion and frustration, prolonging the appointment booking process unnecessarily. Ensuring that the system provides detailed guidance at each step and is",
+                    "error": null
+                },
+                {
+                    "persona_id": "j\u00fcrgen_senior_6590",
+                    "persona_name": "J\u00fcrgen - Senior Software Engineer",
+                    "response": "Thank you for including me in the feedback session. The B\u00fcrgerb\u00fcro appointment booking system is a crucial service for many Munich residents, including myself. Efficiency and convenience are key for me when managing appointments. \n\nCurrently, one of the frustrations I have with the system is the lack of flexibility in choosing appointment times. It would be helpful to have a wider range of available time slots, especially during peak hours. Additionally, the process of rescheduling or canceling appointments can be cumbersome. A more user-friendly interface that allows easy modifications to appointments would greatly improve the experience.\n\nRegarding managing appointments, a centralized platform where I can view and manage all my upcoming appointments across different city services, not just the B\u00fcrgerb\u00fcro, would be incredibly beneficial. This would save me time and reduce the risk of missing appointments.\n\nFurthermore, ensuring data privacy and security in the system is paramount. Clear information on how my personal data is stored and protected would increase my trust in using the online booking system.\n\nIn",
+                    "error": null
+                }
+            ],
+            "total_personas": 2,
+            "successful": 2,
+            "failed": 0,
+            "collected_at": "2026-01-08T18:48:18.719394",
+            "summary": null
+        },
         "created_at": "2026-01-06T10:00:00",
-        "updated_at": "2026-01-08T18:38:01.019874"
+        "updated_at": "2026-01-08T18:48:18.721018"
     },
     {
         "id": "munich_parking_app",

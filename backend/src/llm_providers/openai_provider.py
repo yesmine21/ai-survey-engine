@@ -158,7 +158,7 @@ Respond in JSON format:
         elif response_length == "short":
             length_guide = "Keep your response concise but still genuine and specific."
         elif response_length == "medium":
-            length_guide = "Keep your response brief and focused (2-4 sentences). Share your main thoughts with one specific example if relevant. Be concise."
+            length_guide = "IMPORTANT: Keep your response to EXACTLY 2-3 sentences maximum. Be extremely brief and direct. One key point only."
         elif response_length == "long":
             length_guide = "Provide a thorough, detailed response with examples and reasoning."
         else:
@@ -201,12 +201,12 @@ CONVERSATION GUIDELINES:
 
         # Determine max_tokens based on response_length
         max_tokens_map = {
-            "short": 150,
-            "medium": 250,
+            "short": 100,
+            "medium": 150,
             "long": 500,
-            "auto": 300
+            "auto": 200
         }
-        max_tokens = max_tokens_map.get(response_length, 300)
+        max_tokens = max_tokens_map.get(response_length, 200)
 
         # Call the API
         try:
