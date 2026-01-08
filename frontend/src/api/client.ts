@@ -12,6 +12,12 @@ import type {
   GenerateSummaryRequest,
   GenerateSummaryResponse,
   ApiError,
+  Attachment,
+  TranscriptionResponse,
+  TTSRequest,
+  TTSResponse,
+  MultimodalChatRequest,
+  MultimodalChatResponse,
 } from '../types';
 
 // ============================================
@@ -134,6 +140,16 @@ export const chatApi = {
    */
   async sendMessage(request: ChatRequest): Promise<ChatResponse> {
     return fetchApi<ChatResponse>('/chat', {
+      method: 'POST',
+      body: JSON.stringify(request),
+    });
+  },
+
+  /**
+   * Send a multimodal message with attachments and optional TTS
+   */
+  async sendMultimodal(request: MultimodalChatRequest): Promise<MultimodalChatResponse> {
+    return fetchApi<MultimodalChatResponse>('/chat/multimodal', {
       method: 'POST',
       body: JSON.stringify(request),
     });
@@ -308,6 +324,76 @@ export const feedbackApi = {
     return fetchApi<{ status: string; message: string }>(`/feedback/${serviceId}`, {
       method: 'DELETE',
     });
+  },
+};
+
+// ============================================
+// Voice API (Phase 10)
+// ============================================
+
+export const voiceApi = {
+  /**
+   * Transcribe audio to text using Whisper
+   */
+  async transcribe(formData: FormData): Promise<TranscriptionResponse> {
+    const url = `${API_BASE}/voice/transcribe`;
+    const response = await fetch(url, {
+      method: 'POST',
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      const error = data as ApiError;
+      throw new ApiClientError(
+        error.detail || 'Transcription failed',
+        response.status,
+        error.detail
+      );
+    }
+
+    return data as TranscriptionResponse;
+  },
+
+  /**
+   * Convert text to speech using OpenAI TTS
+   */
+  async textToSpeech(request: TTSRequest): Promise<TTSResponse> {
+    return fetchApi<TTSResponse>('/voice/tts', {
+      method: 'POST',
+      body: JSON.stringify(request),
+    });
+  },
+};
+
+// ============================================
+// Attachments API (Phase 10)
+// ============================================
+
+export const attachmentsApi = {
+  /**
+   * Upload and process a file attachment
+   */
+  async upload(formData: FormData): Promise<Attachment> {
+    const url = `${API_BASE}/attachments/upload`;
+    const response = await fetch(url, {
+      method: 'POST',
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      const error = data as ApiError;
+      throw new ApiClientError(
+        error.detail || 'Upload failed',
+        response.status,
+        error.detail
+      );
+    }
+
+    return data as Attachment;
   },
 };
 

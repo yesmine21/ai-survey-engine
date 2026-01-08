@@ -90,6 +90,82 @@ export interface ChatMessage {
   sender: 'user' | 'persona';
   content: string;
   timestamp: Date;
+  attachments?: Attachment[];
+  audioUrl?: string;
+}
+
+// ============================================
+// Attachment Types (Phase 10)
+// ============================================
+
+export interface AttachmentMetadata {
+  width?: number;
+  height?: number;
+  page_count?: number;
+  duration?: number;
+}
+
+export interface Attachment {
+  id: string;
+  type: 'image' | 'document' | 'audio';
+  filename: string;
+  file_type: string;
+  size_bytes: number;
+  preview_url?: string;
+  extracted_text?: string;
+  metadata: AttachmentMetadata;
+}
+
+export interface AttachmentData {
+  type: 'image' | 'document';
+  filename: string;
+  data: string; // base64 or extracted text
+}
+
+// ============================================
+// Voice Types (Phase 10)
+// ============================================
+
+export interface TranscriptionResponse {
+  text: string;
+  language: string;
+  duration_seconds: number;
+}
+
+export interface TTSRequest {
+  text: string;
+  voice?: 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer';
+  speed?: number;
+}
+
+export interface TTSResponse {
+  audio_url: string;
+  duration_seconds: number;
+}
+
+// ============================================
+// Multimodal Chat Types (Phase 10)
+// ============================================
+
+export interface MultimodalChatRequest {
+  persona_id: string;
+  message: string;
+  conversation_history: ConversationMessage[];
+  attachments: AttachmentData[];
+  provider?: 'openai' | 'ollama';
+  model?: string;
+  enable_tts?: boolean;
+}
+
+export interface MultimodalChatResponse {
+  persona_id: string;
+  question: string;
+  response: string;
+  audio_url?: string;
+  context_used: {
+    images_analyzed: number;
+    documents_processed: number;
+  };
 }
 
 // ============================================
