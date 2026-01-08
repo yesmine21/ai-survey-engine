@@ -619,5 +619,84 @@ Possible future enhancements:
 
 ---
 
+## Phase 11: Random Persona Generation with Database Migration
+
+**Goal:** Enable AI-powered random persona generation for Munich IT staff, with database migration to support scalability and concurrent operations.
+
+**User Requirements:**
+- AI generates diverse personas (GPT creates demographics, traits, backgrounds, etc.)
+- On-demand generation by Munich IT staff via UI
+- Support for hundreds of personas
+- Purpose: Increase feedback diversity, reduce bias, enable testing
+
+**Critical Decision:** Migrate to SQLite database first (current JSON cannot handle concurrent generation)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 1 | Create database setup | Pending | Add SQLite connection management |
+| 2 | Create migration script | Pending | Transfer existing personas from JSON |
+| 3 | Update PersonaManager | Pending | Replace file I/O with database queries |
+| 4 | Test migration | Pending | Verify data integrity, test CRUD |
+| 5 | Create persona generator | Pending | GPT-4 prompts for diverse personas |
+| 6 | Add generation API endpoints | Pending | `/generate` and `/generate-batch` |
+| 7 | Create generation UI | Pending | Frontend page with constraints |
+| 8 | Add deduplication logic | Pending | Prevent similar personas (85% threshold) |
+
+### 11.1 Database Migration (Tasks 1-4)
+
+**New Files:**
+- `backend/src/database.py` - SQLite connection and session management
+- `backend/src/migrations/migrate_json_to_db.py` - One-time migration script
+
+**Files to Modify:**
+- `backend/src/persona_manager.py` - Replace file I/O with database queries (keep API identical)
+
+**Database Schema:**
+```sql
+CREATE TABLE personas (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    system_prompt TEXT NOT NULL,
+    temperature_offset REAL DEFAULT 0.0,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP,
+    is_ai_generated BOOLEAN DEFAULT FALSE,
+    generation_model TEXT,
+    demographics_json TEXT,
+    personality_json TEXT,
+    technology_json TEXT,
+    values_goals_json TEXT,
+    behavior_json TEXT
+);
+```
+
+**Migration Strategy:**
+1. Create SQLite database alongside JSON
+2. Backup `personas.json` → `personas.json.backup`
+3. Import all existing personas to database
+4. Update PersonaManager to use database
+5. Zero downtime - API unchanged
+
+### 11.2 AI Persona Generation (Tasks 5-8)
+
+**New Files:**
+- `backend/src/persona_generator.py` - PersonaGenerator class with GPT-4 integration
+- `frontend/src/pages/GeneratePersonaPage.tsx` - UI for persona generation
+
+**Files to Modify:**
+- `backend/src/api/routers/personas.py` - Add `POST /api/personas/generate` and `/generate-batch`
+
+**Generation Strategy:**
+- Model: GPT-4 for quality
+- Validation: Pydantic model validation
+- Deduplication: 85% similarity threshold
+- Munich-specific context in prompts
+
+**API Endpoints:**
+- `POST /api/personas/generate` - Single persona with constraints
+- `POST /api/personas/generate-batch` - Multiple personas
+
+---
+
 **End of Workplan**
 
