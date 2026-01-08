@@ -10,7 +10,7 @@ from src.models import (
     Persona, Demographics, PersonalityInfo, TechnologyProfile,
     ValuesAndGoals, BehavioralProfile
 )
-from src.llm_providers.factory import get_provider
+from src.llm_providers.factory import LLMProviderFactory
 from src.persona_manager import PersonaManager
 
 
@@ -234,7 +234,7 @@ def generate_persona(
     # Try generating unique persona with retries
     for attempt in range(max_retries):
         # Call LLM
-        llm = get_provider(provider, model, temperature=temperature)
+        llm = LLMProviderFactory.create(provider, model, temperature=temperature)
         response = llm.chat([{"role": "user", "content": prompt}])
 
         # Parse response
