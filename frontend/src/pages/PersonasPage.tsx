@@ -41,9 +41,17 @@ export function PersonasPage() {
             AI personas representing Munich citizens
           </p>
         </div>
-        <Link to="/personas/new" className="btn btn-primary">
-          + New Persona
-        </Link>
+        <div className="flex gap-3">
+          <Link
+            to="/personas/generate"
+            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-medium"
+          >
+            Generate AI Personas
+          </Link>
+          <Link to="/personas/new" className="btn btn-primary">
+            + New Persona
+          </Link>
+        </div>
       </div>
 
       {/* Loading State */}

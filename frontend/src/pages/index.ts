@@ -3,6 +3,7 @@ export { PersonasPage } from './PersonasPage';
 export { PersonaDetailPage } from './PersonaDetailPage';
 export { CreatePersonaPage } from './CreatePersonaPage';
 export { EditPersonaPage } from './EditPersonaPage';
+export { GeneratePersonaPage } from './GeneratePersonaPage';
 export { ServicesPage } from './ServicesPage';
 export { ServiceDetailPage } from './ServiceDetailPage';
 export { CreateServicePage } from './CreateServicePage';

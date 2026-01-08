@@ -315,6 +315,41 @@ class MultimodalChatResponse(BaseModel):
     context_used: dict = Field(default_factory=dict, description="Metadata about attachments processed")
 
 
+# ============================================================================
+# PERSONA GENERATION MODELS (Phase 11: Random Persona Generation)
+# ============================================================================
+
+class GeneratePersonaRequest(BaseModel):
+    """Request to generate a single AI persona."""
+    provider: str = Field(default="openai", description="LLM provider to use")
+    model: str = Field(default="gpt-4", description="Model to use for generation")
+    age_range: str | None = Field(default=None, description="Optional age range constraint")
+    occupation: str | None = Field(default=None, description="Optional occupation constraint")
+    tech_savviness: str | None = Field(default=None, description="Optional tech skill constraint")
+
+
+class GenerateBatchRequest(BaseModel):
+    """Request to generate multiple AI personas."""
+    count: int = Field(..., description="Number of personas to generate", ge=1, le=50)
+    provider: str = Field(default="openai", description="LLM provider to use")
+    model: str = Field(default="gpt-4", description="Model to use for generation")
+    diverse: bool = Field(default=True, description="Apply diversity constraints")
+
+
+class GeneratePersonaResponse(BaseModel):
+    """Response with generated persona."""
+    persona: Persona = Field(..., description="Generated persona")
+    saved: bool = Field(..., description="Whether persona was saved to database")
+
+
+class GenerateBatchResponse(BaseModel):
+    """Response with generated personas."""
+    personas: list[Persona] = Field(..., description="Generated personas")
+    total_generated: int = Field(..., description="Number of personas generated")
+    total_saved: int = Field(..., description="Number of personas saved")
+    failed: int = Field(..., description="Number of failed generations")
+
+
 # Type aliases for backward compatibility
 from typing import List as _List
 

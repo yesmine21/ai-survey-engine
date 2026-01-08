@@ -270,3 +270,34 @@ export interface ApiError {
 export interface PersonasResponse {
   personas: Persona[];
 }
+
+// ============================================
+// Persona Generation Types (Phase 11)
+// ============================================
+
+export interface GeneratePersonaRequest {
+  provider?: string;
+  model?: string;
+  age_range?: string | null;
+  occupation?: string | null;
+  tech_savviness?: string | null;
+}
+
+export interface GenerateBatchRequest {
+  count: number;
+  provider?: string;
+  model?: string;
+  diverse?: boolean;
+}
+
+export interface GeneratePersonaResponse {
+  persona: Persona;
+  saved: boolean;
+}
+
+export interface GenerateBatchResponse {
+  personas: Persona[];
+  total_generated: number;
+  total_saved: number;
+  failed: number;
+}

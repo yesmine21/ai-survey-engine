@@ -8,6 +8,7 @@ import {
   PersonaDetailPage,
   CreatePersonaPage,
   EditPersonaPage,
+  GeneratePersonaPage,
   ServicesPage,
   ServiceDetailPage,
   CreateServicePage,
@@ -51,6 +52,7 @@ function App() {
             {/* Personas */}
             <Route path="/personas" element={<PersonasPage />} />
             <Route path="/personas/new" element={<CreatePersonaPage />} />
+            <Route path="/personas/generate" element={<GeneratePersonaPage />} />
             <Route path="/personas/:id" element={<PersonaDetailPage />} />
             <Route path="/personas/:id/edit" element={<EditPersonaPage />} />
 

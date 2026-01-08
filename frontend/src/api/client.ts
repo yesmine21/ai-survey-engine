@@ -18,6 +18,10 @@ import type {
   TTSResponse,
   MultimodalChatRequest,
   MultimodalChatResponse,
+  GeneratePersonaRequest,
+  GeneratePersonaResponse,
+  GenerateBatchRequest,
+  GenerateBatchResponse,
 } from '../types';
 
 // ============================================
@@ -126,6 +130,26 @@ export const personasApi = {
   async delete(id: string): Promise<void> {
     return fetchApi<void>(`/personas/${id}`, {
       method: 'DELETE',
+    });
+  },
+
+  /**
+   * Generate a single AI persona
+   */
+  async generate(request: GeneratePersonaRequest): Promise<GeneratePersonaResponse> {
+    return fetchApi<GeneratePersonaResponse>('/personas/generate', {
+      method: 'POST',
+      body: JSON.stringify(request),
+    });
+  },
+
+  /**
+   * Generate multiple AI personas
+   */
+  async generateBatch(request: GenerateBatchRequest): Promise<GenerateBatchResponse> {
+    return fetchApi<GenerateBatchResponse>('/personas/generate-batch', {
+      method: 'POST',
+      body: JSON.stringify(request),
     });
   },
 };
