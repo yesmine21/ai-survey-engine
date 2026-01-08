@@ -40,13 +40,13 @@
         "description": "A new mobile app and website for booking appointments at Munich's B\u00fcrgerb\u00fcro (citizen services office). Citizens can select services like passport renewal, registration (Anmeldung), ID card applications, and choose available time slots. The system sends reminders and allows rescheduling.",
         "prompt": "We're redesigning the B\u00fcrgerb\u00fcro appointment booking system. What would make it easier for you to book and manage your appointments? What frustrates you about the current process?",
         "persona_ids": [
-            "busy_parent",
-            "tech_skeptic_senior"
+            "franz_retired_7813",
+            "j\u00fcrgen_senior_6590"
         ],
         "status": "draft",
         "last_feedback": null,
         "created_at": "2026-01-06T10:00:00",
-        "updated_at": "2026-01-07T13:34:38.598418"
+        "updated_at": "2026-01-08T18:38:01.019874"
     },
     {
         "id": "munich_parking_app",

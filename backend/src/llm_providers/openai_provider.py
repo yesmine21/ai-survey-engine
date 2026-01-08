@@ -158,7 +158,7 @@ Respond in JSON format:
         elif response_length == "short":
             length_guide = "Keep your response concise but still genuine and specific."
         elif response_length == "medium":
-            length_guide = "Provide a balanced response with specific examples."
+            length_guide = "Keep your response brief and focused (2-4 sentences). Share your main thoughts with one specific example if relevant. Be concise."
         elif response_length == "long":
             length_guide = "Provide a thorough, detailed response with examples and reasoning."
         else:
@@ -199,13 +199,22 @@ CONVERSATION GUIDELINES:
         # Add the current question
         messages.append({"role": "user", "content": question})
 
+        # Determine max_tokens based on response_length
+        max_tokens_map = {
+            "short": 150,
+            "medium": 250,
+            "long": 500,
+            "auto": 300
+        }
+        max_tokens = max_tokens_map.get(response_length, 300)
+
         # Call the API
         try:
             response = self.client.chat.completions.create(
                 model=self.model,
                 messages=messages,
                 temperature=self.temperature + persona.temperature_offset,
-                max_tokens=500  # Allow longer, more detailed responses
+                max_tokens=max_tokens
             )
 
             # Extract text response

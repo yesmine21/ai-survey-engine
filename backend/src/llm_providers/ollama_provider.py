@@ -170,7 +170,7 @@ Respond in JSON format:
         elif response_length == "short":
             length_guide = "Keep your response brief and to the point (1-2 sentences)."
         elif response_length == "medium":
-            length_guide = "Provide a balanced response (2-3 sentences)."
+            length_guide = "Keep your response brief and focused (2-4 sentences). Share your main thoughts with one specific example if relevant. Be concise."
         elif response_length == "long":
             length_guide = "Provide a thorough, detailed response (3-5 sentences)."
         else:
