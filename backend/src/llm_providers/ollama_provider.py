@@ -2,9 +2,11 @@
 
 import json
 import requests
+from typing import Dict, List
 from src.llm_providers.base import LLMProvider
 from src.models import Persona, Question, LLMResponse
 from src.exceptions import LLMClientError
+from src.utils import PromptBuilder
 
 
 class OllamaProvider(LLMProvider):
@@ -252,7 +254,7 @@ Communication style: {persona.personality.communication_style or 'natural'}
     
     def validate_connection(self) -> bool:
         """Verify Ollama server connection.
-        
+
         Returns:
             True if Ollama server is accessible
         """
@@ -261,3 +263,184 @@ Communication style: {persona.personality.communication_style or 'natural'}
             return response.status_code == 200
         except Exception:
             return False
+
+    # ========================================================================
+    # MULTIMODAL METHODS (Phase 10: Voice & File Attachments)
+    # ========================================================================
+
+    def transcribe_audio(self, audio_path: str, language: str = None) -> Dict[str, any]:
+        """Ollama does not support audio transcription.
+
+        Raises:
+            LLMClientError: Always - Ollama does not have Whisper equivalent
+        """
+        raise LLMClientError(
+            "Audio transcription is not supported by Ollama. "
+            "Please use OpenAI provider for Whisper transcription."
+        )
+
+    def text_to_speech(self, text: str, voice: str = "alloy", speed: float = 1.0) -> Dict[str, any]:
+        """Ollama does not support text-to-speech.
+
+        Raises:
+            LLMClientError: Always - Ollama does not have TTS
+        """
+        raise LLMClientError(
+            "Text-to-speech is not supported by Ollama. "
+            "Please use OpenAI provider for TTS generation."
+        )
+
+    def analyze_image(self, image_data: str, prompt: str, persona: Persona) -> str:
+        """Analyze an image using LLaVA vision model.
+
+        Args:
+            image_data: Base64-encoded image data
+            prompt: Question or instruction about the image
+            persona: Persona context for the analysis
+
+        Returns:
+            Natural language analysis from persona's perspective
+
+        Raises:
+            LLMClientError: If image analysis fails or LLaVA model not available
+
+        Note:
+            Requires LLaVA model to be installed in Ollama (e.g., 'llava', 'llava:7b')
+        """
+        try:
+            # Build persona system prompt
+            system_prompt = PromptBuilder.build_system_prompt(persona)
+            full_prompt = f"{system_prompt}\n\nYou are analyzing an image shared by a user. {prompt}"
+
+            # Call Ollama with LLaVA model
+            # Note: Ollama expects base64 without the "data:image/jpeg;base64," prefix
+            # If the image_data includes the prefix, strip it
+            if image_data.startswith("data:image"):
+                # Extract just the base64 part after the comma
+                image_data = image_data.split(",", 1)[1]
+
+            response = requests.post(
+                f"{self.base_url}/api/generate",
+                json={
+                    "model": "llava",  # LLaVA vision model
+                    "prompt": full_prompt,
+                    "images": [image_data],  # Ollama accepts array of base64 images
+                    "stream": False,
+                    "options": {
+                        "temperature": self.temperature + persona.temperature_offset,
+                    }
+                },
+                timeout=300  # LLaVA can be slow on CPU
+            )
+
+            if response.status_code != 200:
+                raise LLMClientError(f"Ollama vision API error: {response.status_code} - {response.text}")
+
+            result = response.json()
+            response_text = result.get("response", "")
+
+            if not response_text:
+                raise LLMClientError("Empty response from Ollama LLaVA model")
+
+            return response_text.strip()
+
+        except requests.RequestException as e:
+            raise LLMClientError(f"Ollama connection failed: {e}")
+        except LLMClientError:
+            raise
+        except Exception as e:
+            raise LLMClientError(f"Image analysis with LLaVA failed: {e}")
+
+    def get_multimodal_feedback(
+        self,
+        persona: Persona,
+        messages: List[Dict[str, any]]
+    ) -> str:
+        """Get feedback with support for multimodal content (text + images).
+
+        Args:
+            persona: The persona providing feedback
+            messages: List of messages (can include images)
+
+        Returns:
+            Natural language response from persona
+
+        Raises:
+            LLMClientError: If API call fails
+
+        Note:
+            For messages with images, uses LLaVA model.
+            For text-only, uses configured model.
+        """
+        try:
+            # Build persona system prompt
+            system_prompt = PromptBuilder.build_system_prompt(persona)
+
+            # Extract images and text from messages
+            images = []
+            text_parts = []
+
+            for msg in messages:
+                content = msg.get("content")
+
+                # Handle content arrays (multimodal messages)
+                if isinstance(content, list):
+                    for item in content:
+                        if item.get("type") == "text":
+                            text_parts.append(item.get("text", ""))
+                        elif item.get("type") == "image_url":
+                            # Extract base64 image data
+                            image_url = item.get("image_url", {}).get("url", "")
+                            if image_url.startswith("data:image"):
+                                # Strip the data URL prefix
+                                image_base64 = image_url.split(",", 1)[1]
+                                images.append(image_base64)
+                # Handle simple text content
+                elif isinstance(content, str):
+                    text_parts.append(content)
+
+            # Combine all text
+            combined_text = " ".join(text_parts)
+            full_prompt = f"{system_prompt}\n\n{combined_text}"
+
+            # Use LLaVA if images present, otherwise use configured model
+            model = "llava" if images else self.model
+
+            # Build request
+            request_data = {
+                "model": model,
+                "prompt": full_prompt,
+                "stream": False,
+                "options": {
+                    "temperature": self.temperature + persona.temperature_offset,
+                }
+            }
+
+            # Add images if present
+            if images:
+                request_data["images"] = images
+
+            # Call Ollama
+            response = requests.post(
+                f"{self.base_url}/api/generate",
+                json=request_data,
+                timeout=300
+            )
+
+            if response.status_code != 200:
+                raise LLMClientError(f"Ollama API error: {response.status_code} - {response.text}")
+
+            result = response.json()
+            response_text = result.get("response", "")
+
+            if not response_text:
+                raise LLMClientError("Empty response from Ollama")
+
+            return response_text.strip()
+
+        except requests.RequestException as e:
+            raise LLMClientError(f"Ollama connection failed: {e}")
+        except LLMClientError:
+            raise
+        except Exception as e:
+            raise LLMClientError(f"Multimodal chat with Ollama failed: {e}")

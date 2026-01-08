@@ -196,6 +196,125 @@ class GenerateSummaryResponse(BaseModel):
     summary: FeedbackSummary = Field(..., description="Generated feedback summary")
 
 
+# ============================================================================
+# MULTIMODAL MODELS (Phase 10: Voice & File Attachments)
+# ============================================================================
+
+class AttachmentMetadata(BaseModel):
+    """Metadata for file attachments."""
+    width: int | None = Field(default=None, description="Image width in pixels")
+    height: int | None = Field(default=None, description="Image height in pixels")
+    page_count: int | None = Field(default=None, description="Number of pages in document")
+    duration: float | None = Field(default=None, description="Audio duration in seconds")
+
+
+class Attachment(BaseModel):
+    """File attachment with processed data."""
+    id: str = Field(..., description="Unique attachment identifier")
+    type: str = Field(..., description="Attachment type: image, document, or audio")
+    filename: str = Field(..., description="Original filename")
+    file_type: str = Field(..., description="MIME type (e.g., image/png, application/pdf)")
+    size_bytes: int = Field(..., description="File size in bytes")
+    preview_url: str | None = Field(default=None, description="Base64 data URL for preview (images)")
+    extracted_text: str | None = Field(default=None, description="Extracted text content (documents)")
+    metadata: AttachmentMetadata = Field(default_factory=AttachmentMetadata, description="Additional metadata")
+
+
+class TranscriptionResponse(BaseModel):
+    """Response from audio transcription (Whisper)."""
+    text: str = Field(..., description="Transcribed text")
+    language: str = Field(..., description="Detected or specified language code")
+    duration_seconds: float = Field(..., description="Audio duration in seconds")
+
+
+class TTSRequest(BaseModel):
+    """Request for text-to-speech conversion."""
+    text: str = Field(..., description="Text to convert to speech (max 4096 characters)")
+    voice: str = Field(default="alloy", description="Voice to use: alloy, echo, fable, onyx, nova, shimmer")
+    speed: float = Field(default=1.0, description="Playback speed (0.25 to 4.0)")
+
+    @field_validator("text")
+    @classmethod
+    def validate_text_length(cls, v: str) -> str:
+        if len(v) > 4096:
+            raise ValueError("Text must be 4096 characters or less")
+        return v
+
+    @field_validator("voice")
+    @classmethod
+    def validate_voice(cls, v: str) -> str:
+        allowed = ["alloy", "echo", "fable", "onyx", "nova", "shimmer"]
+        if v not in allowed:
+            raise ValueError(f"Voice must be one of: {', '.join(allowed)}")
+        return v
+
+    @field_validator("speed")
+    @classmethod
+    def validate_speed(cls, v: float) -> float:
+        if not 0.25 <= v <= 4.0:
+            raise ValueError("Speed must be between 0.25 and 4.0")
+        return v
+
+
+class TTSResponse(BaseModel):
+    """Response from text-to-speech conversion."""
+    audio_url: str = Field(..., description="Base64-encoded audio data URL (MP3 format)")
+    duration_seconds: float = Field(..., description="Estimated audio duration in seconds")
+
+
+class AttachmentData(BaseModel):
+    """Attachment data in chat messages."""
+    attachment_id: str = Field(..., description="Unique attachment identifier")
+    type: str = Field(..., description="Attachment type: image or document")
+    data: str = Field(..., description="Base64 image data or extracted text content")
+    filename: str = Field(..., description="Original filename")
+    metadata: dict = Field(default_factory=dict, description="Additional metadata")
+
+
+class ChatMessage(BaseModel):
+    """A chat message in conversation history."""
+    role: str = Field(..., description="Message role: user or assistant")
+    content: str = Field(..., description="Message content")
+
+
+class ChatRequest(BaseModel):
+    """Request for 1:1 chat with a persona."""
+    persona_id: str = Field(..., description="Persona to chat with")
+    question: str = Field(..., description="User's message/question")
+    service_context: str = Field(default="", description="Optional service context")
+    conversation_history: list[ChatMessage] = Field(default_factory=list, description="Previous messages")
+    response_length: str = Field(default="auto", description="Response length: auto, short, medium, long")
+    provider: str = Field(default="openai", description="LLM provider: openai or ollama")
+    model: str = Field(default="gpt-3.5-turbo", description="Model to use")
+
+
+class ChatResponse(BaseModel):
+    """Response from chat endpoint."""
+    persona_id: str = Field(..., description="Persona who responded")
+    question: str = Field(..., description="Original question")
+    response: str = Field(..., description="Persona's response")
+
+
+class MultimodalChatRequest(BaseModel):
+    """Request for chat with file attachments and optional TTS."""
+    persona_id: str = Field(..., description="Persona to chat with")
+    message: str = Field(..., description="User's message")
+    conversation_history: list[ChatMessage] = Field(default_factory=list, description="Previous messages")
+    attachments: list[AttachmentData] = Field(default_factory=list, description="File attachments")
+    provider: str = Field(default="openai", description="LLM provider: openai or ollama")
+    model: str = Field(default="gpt-4o", description="Model to use (vision-capable for images)")
+    enable_tts: bool = Field(default=False, description="Generate TTS audio for response")
+
+
+class MultimodalChatResponse(BaseModel):
+    """Response from multimodal chat endpoint."""
+    persona_id: str = Field(..., description="Persona who responded")
+    question: str = Field(..., description="Original message")
+    response: str = Field(..., description="Persona's response")
+    audio_url: str | None = Field(default=None, description="TTS audio data URL (if enabled)")
+    context_used: dict = Field(default_factory=dict, description="Metadata about attachments processed")
+
+
 # Type aliases for backward compatibility
 from typing import List as _List
 

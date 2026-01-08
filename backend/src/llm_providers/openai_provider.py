@@ -3,6 +3,8 @@
 import json
 import os
 import time
+import base64
+from typing import Dict, List
 from openai import OpenAI
 from src.llm_providers.base import LLMProvider
 from src.models import Persona, Question, LLMResponse
@@ -214,7 +216,7 @@ CONVERSATION GUIDELINES:
     
     def validate_connection(self) -> bool:
         """Verify OpenAI API connection.
-        
+
         Returns:
             True if API key is valid and connection works
         """
@@ -228,3 +230,211 @@ CONVERSATION GUIDELINES:
             return response is not None
         except Exception:
             return False
+
+    # ========================================================================
+    # MULTIMODAL METHODS (Phase 10: Voice & File Attachments)
+    # ========================================================================
+
+    def transcribe_audio(self, audio_path: str, language: str = None) -> Dict[str, any]:
+        """Transcribe audio to text using OpenAI Whisper.
+
+        Args:
+            audio_path: Path to audio file (mp3, wav, m4a, webm)
+            language: Optional language code for better accuracy
+
+        Returns:
+            Dictionary with text, language, and duration_seconds
+
+        Raises:
+            LLMClientError: If transcription fails
+        """
+        try:
+            # Open the audio file
+            with open(audio_path, "rb") as audio_file:
+                # Get file size for duration estimation
+                audio_file.seek(0, os.SEEK_END)
+                file_size = audio_file.tell()
+                audio_file.seek(0)
+
+                # Call Whisper API
+                transcript = self.client.audio.transcriptions.create(
+                    model="whisper-1",
+                    file=audio_file,
+                    language=language,
+                    response_format="verbose_json"
+                )
+
+                # Extract data
+                text = transcript.text
+                detected_language = transcript.language if hasattr(transcript, 'language') else (language or "en")
+                duration = transcript.duration if hasattr(transcript, 'duration') else 0.0
+
+                return {
+                    "text": text,
+                    "language": detected_language,
+                    "duration_seconds": duration
+                }
+
+        except FileNotFoundError:
+            raise LLMClientError(f"Audio file not found: {audio_path}")
+        except Exception as e:
+            raise LLMClientError(f"Whisper transcription failed: {str(e)}")
+
+    def text_to_speech(self, text: str, voice: str = "alloy", speed: float = 1.0) -> Dict[str, any]:
+        """Convert text to speech using OpenAI TTS.
+
+        Args:
+            text: Text to convert (max 4096 characters)
+            voice: Voice to use (alloy, echo, fable, onyx, nova, shimmer)
+            speed: Playback speed (0.25 to 4.0)
+
+        Returns:
+            Dictionary with audio_url (base64) and duration_seconds
+
+        Raises:
+            LLMClientError: If TTS generation fails
+        """
+        try:
+            # Validate inputs
+            if len(text) > 4096:
+                raise LLMClientError("Text exceeds 4096 character limit for TTS")
+
+            # Call TTS API
+            response = self.client.audio.speech.create(
+                model="tts-1",
+                voice=voice,
+                input=text,
+                speed=speed
+            )
+
+            # Get audio bytes
+            audio_bytes = response.content
+
+            # Convert to base64 data URL
+            audio_b64 = base64.b64encode(audio_bytes).decode('utf-8')
+            audio_url = f"data:audio/mpeg;base64,{audio_b64}"
+
+            # Estimate duration (rough: ~150 words per minute)
+            word_count = len(text.split())
+            duration = (word_count / 150) * 60 / speed
+
+            return {
+                "audio_url": audio_url,
+                "duration_seconds": round(duration, 2)
+            }
+
+        except Exception as e:
+            raise LLMClientError(f"TTS generation failed: {str(e)}")
+
+    def analyze_image(self, image_data: str, prompt: str, persona: Persona) -> str:
+        """Analyze an image using GPT-4 Vision.
+
+        Args:
+            image_data: Base64-encoded image data
+            prompt: Question or instruction about the image
+            persona: Persona context for the analysis
+
+        Returns:
+            Natural language analysis from persona's perspective
+
+        Raises:
+            LLMClientError: If image analysis fails
+        """
+        try:
+            # Build persona system prompt
+            system_prompt = PromptBuilder.build_system_prompt(persona)
+            system_message = f"{system_prompt}\n\nYou are analyzing an image shared by a user. Respond naturally from your persona's perspective."
+
+            # Build vision-capable message
+            messages = [
+                {
+                    "role": "system",
+                    "content": system_message
+                },
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": prompt
+                        },
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:image/jpeg;base64,{image_data}",
+                                "detail": "auto"
+                            }
+                        }
+                    ]
+                }
+            ]
+
+            # Use vision-capable model (GPT-4o or GPT-4-turbo)
+            vision_model = "gpt-4o" if "gpt-4o" not in self.model else self.model
+
+            response = self.client.chat.completions.create(
+                model=vision_model,
+                messages=messages,
+                temperature=self.temperature + persona.temperature_offset,
+                max_tokens=500
+            )
+
+            return response.choices[0].message.content.strip()
+
+        except Exception as e:
+            raise LLMClientError(f"Image analysis failed: {str(e)}")
+
+    def get_multimodal_feedback(
+        self,
+        persona: Persona,
+        messages: List[Dict[str, any]]
+    ) -> str:
+        """Get feedback with support for multimodal content (text + images).
+
+        Args:
+            persona: The persona providing feedback
+            messages: List of messages in OpenAI format (can include images)
+
+        Returns:
+            Natural language response from persona
+
+        Raises:
+            LLMClientError: If API call fails
+        """
+        try:
+            # Build persona system prompt
+            system_prompt = PromptBuilder.build_system_prompt(persona)
+
+            # Prepare full message array with system prompt
+            full_messages = [
+                {"role": "system", "content": system_prompt}
+            ] + messages
+
+            # Use vision-capable model if messages contain images
+            # Check if any message has image content
+            has_images = False
+            for msg in messages:
+                if isinstance(msg.get("content"), list):
+                    for content_item in msg["content"]:
+                        if content_item.get("type") == "image_url":
+                            has_images = True
+                            break
+
+            # Select appropriate model
+            if has_images:
+                model = "gpt-4o"  # Vision-capable model
+            else:
+                model = self.model  # Use configured model
+
+            # Call API
+            response = self.client.chat.completions.create(
+                model=model,
+                messages=full_messages,
+                temperature=self.temperature + persona.temperature_offset,
+                max_tokens=500
+            )
+
+            return response.choices[0].message.content.strip()
+
+        except Exception as e:
+            raise LLMClientError(f"Multimodal chat failed: {str(e)}")

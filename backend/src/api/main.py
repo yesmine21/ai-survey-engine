@@ -4,11 +4,11 @@ load_dotenv()  # Load .env file
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from src.api.routers import personas, chat, services, feedback
+from src.api.routers import personas, chat, services, feedback, voice, attachments
 
 app = FastAPI(
     title="AI Survey Engine API",
-    description="API for managing personas and surveys",
+    description="API for managing personas and surveys with multimodal support",
     version="1.0.0"
 )
 # Include the persona router
@@ -19,6 +19,10 @@ app.include_router(chat.router, prefix="/api", tags=["Chat"])
 app.include_router(services.router, prefix="/api", tags=["Services"])
 # Include the feedback router
 app.include_router(feedback.router, prefix="/api", tags=["Feedback"])
+# Include the voice router (Phase 10: Voice & File Attachments)
+app.include_router(voice.router, prefix="/api", tags=["Voice"])
+# Include the attachments router (Phase 10: Voice & File Attachments)
+app.include_router(attachments.router, prefix="/api", tags=["Attachments"])
 
 # CORS - allows frontend to connect
 app.add_middleware(
