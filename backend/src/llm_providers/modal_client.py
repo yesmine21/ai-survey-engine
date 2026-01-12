@@ -25,9 +25,10 @@ class ModalProvider(LLMProvider):
         try:
             import modal
 
-            # Get the Modal app/function reference
-            # Assumes functions are deployed with app name "sauerkraut-llm"
-            self.remote_model = modal.Function.lookup("sauerkraut-llm", "Model")
+            # Get the Modal app/class reference
+            # Assumes a Modal app with deployment name "sauerkraut-llm::Model"
+            # Using Cls.from_name for Modal SDK v1.x
+            self.remote_model = modal.Cls.from_name("sauerkraut-llm", "Model")
 
         except ImportError:
             raise LLMClientError(
