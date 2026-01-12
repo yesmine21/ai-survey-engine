@@ -8,7 +8,7 @@
             "busy_parent",
             "tech_skeptic_senior"
         ],
-        "status": "active",
+        "status": "completed",
         "last_feedback": {
             "prompt": "What features would make you want to use an online park booking system?",
             "responses": [
@@ -32,7 +32,7 @@
             "summary": null
         },
         "created_at": "2026-01-05T14:20:44.774757",
-        "updated_at": "2026-01-07T13:36:46.598330"
+        "updated_at": "2026-01-12T11:49:23.200624"
     },
     {
         "id": "buergerbuero_termin",
@@ -50,24 +50,24 @@
                 {
                     "persona_id": "franz_retired_7813",
                     "persona_name": "Franz - Retired Engineer",
-                    "response": "Thank you for considering improvements to the B\u00fcrgerb\u00fcro appointment booking system. Booking appointments at the B\u00fcrgerb\u00fcro is crucial for me to efficiently handle paperwork for my grandchildren and attend to my own administrative needs.\n\nOne frustration I encounter with the current process is the lack of flexibility in appointment scheduling. Sometimes I need to make changes to my appointments due to unforeseen circumstances, but the system doesn't easily allow for rescheduling or cancellations. It would be beneficial to have a user-friendly interface that allows for easy modifications to existing appointments.\n\nAdditionally, the current process can be quite time-consuming. I appreciate efficiency, and having to navigate through multiple steps to book a simple appointment can be cumbersome. Streamlining the process with clear, concise instructions and intuitive navigation would greatly enhance the user experience.\n\nMoreover, clear communication is key. Unclear instructions or technical glitches can lead to confusion and frustration, prolonging the appointment booking process unnecessarily. Ensuring that the system provides detailed guidance at each step and is",
-                    "error": null
+                    "response": "",
+                    "error": "Modal chat failed: Function call was cancelled by user."
                 },
                 {
                     "persona_id": "j\u00fcrgen_senior_6590",
                     "persona_name": "J\u00fcrgen - Senior Software Engineer",
-                    "response": "Thank you for including me in the feedback session. The B\u00fcrgerb\u00fcro appointment booking system is a crucial service for many Munich residents, including myself. Efficiency and convenience are key for me when managing appointments. \n\nCurrently, one of the frustrations I have with the system is the lack of flexibility in choosing appointment times. It would be helpful to have a wider range of available time slots, especially during peak hours. Additionally, the process of rescheduling or canceling appointments can be cumbersome. A more user-friendly interface that allows easy modifications to appointments would greatly improve the experience.\n\nRegarding managing appointments, a centralized platform where I can view and manage all my upcoming appointments across different city services, not just the B\u00fcrgerb\u00fcro, would be incredibly beneficial. This would save me time and reduce the risk of missing appointments.\n\nFurthermore, ensuring data privacy and security in the system is paramount. Clear information on how my personal data is stored and protected would increase my trust in using the online booking system.\n\nIn",
-                    "error": null
+                    "response": "",
+                    "error": "Modal chat failed: Function call was cancelled by user."
                 }
             ],
             "total_personas": 2,
-            "successful": 2,
-            "failed": 0,
-            "collected_at": "2026-01-08T18:48:18.719394",
+            "successful": 0,
+            "failed": 2,
+            "collected_at": "2026-01-12T11:59:39.868668",
             "summary": null
         },
         "created_at": "2026-01-06T10:00:00",
-        "updated_at": "2026-01-08T18:48:18.721018"
+        "updated_at": "2026-01-12T11:59:39.869100"
     },
     {
         "id": "munich_parking_app",

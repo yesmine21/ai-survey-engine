@@ -273,7 +273,7 @@ def generate_feedback_summary(service_id: str, request: GenerateSummaryRequest =
 
         # Generate summary using FeedbackSummarizer
         summarizer = FeedbackSummarizer(
-            provider=request.provider,
+            provider="modal",
             model=request.model
         )
 

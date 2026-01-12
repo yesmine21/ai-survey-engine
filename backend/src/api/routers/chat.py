@@ -19,8 +19,8 @@ class ChatRequest(BaseModel):
     service_context: str  # Description of the service being evaluated
     conversation_history: Optional[List[ChatMessage]] = None  # Previous messages in conversation
     response_length: str = "auto"  # "auto", "short", "medium", or "long"
-    provider: str = "openai"  # Default to OpenAI
-    model: str = "gpt-3.5-turbo"
+    provider: str = "modal"  # Default to OpenAI
+    model: str = "sauerkraut"
 
 class ChatResponse(BaseModel):
     persona_id: str

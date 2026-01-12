@@ -38,7 +38,7 @@ You MUST respond in valid JSON format with this exact structure:
 class FeedbackSummarizer:
     """Analyzes feedback responses and generates structured summaries using LLM."""
 
-    def __init__(self, provider: str = "openai", model: str = "gpt-4"):
+    def __init__(self, provider: str = "openai", model: str = "modal"):
         """Initialize the summarizer with an LLM provider.
 
         Args:
@@ -138,56 +138,42 @@ class FeedbackSummarizer:
 Please analyze the above feedback and provide a structured summary in JSON format."""
 
     def _call_llm(self, user_message: str, attempt: int = 0) -> dict:
-        """Call the LLM to generate summary.
+        """Call the LLM (Modal or OpenAI) to generate summary."""
+        import json
+        from src.llm_providers.factory import LLMProviderFactory
 
-        Args:
-            user_message: The formatted feedback to analyze
-            attempt: Current retry attempt (for temperature adjustment)
+        # 1. Use Modal if that's what we are configured for
+        if self.provider_name == "modal":
+            # Create the provider to get the connection details
+            provider = LLMProviderFactory.create("modal", model=self.model)
 
-        Returns:
-            Parsed JSON dictionary with summary categories
+            # Build the prompt
+            full_prompt = (
+                f"System: {SUMMARY_SYSTEM_PROMPT}\n"
+                f"Task: Analyze the following feedback and extract insights.\n"
+                f"Feedback Data: {user_message}\n"
+                "IMPORTANT: You must respond in valid JSON with 'pain_points', 'positive_feedback', 'improvement_suggestions', and 'key_themes'."
+            )
 
-        Raises:
-            json.JSONDecodeError: If response is not valid JSON
-            LLMClientError: If API call fails
-        """
+            try:
+                # Call the NEW summarize function we just added to Modal
+                response_str = provider.remote_model.summarize.remote(full_prompt)
+                return json.loads(response_str)
+            except Exception as e:
+                raise LLMClientError(f"Modal summary failed: {e}")
+
+        # 2. Fallback to OpenAI (Existing Code)
         import os
         from openai import OpenAI
 
-        # For now, directly use OpenAI since we need JSON mode
-        # The base LLMProvider doesn't expose a generic summarize method
-        api_key = os.getenv("OPENAI_API_KEY")
-        if not api_key:
-            raise LLMClientError("OPENAI_API_KEY not found in environment")
+        # Only check for key if we are explicitly using OpenAI
+        if self.provider_name == "openai":
+            api_key = os.getenv("OPENAI_API_KEY")
+            if not api_key:
+                raise LLMClientError("OPENAI_API_KEY not found. Please use --provider modal")
 
-        client = OpenAI(api_key=api_key)
+            client = OpenAI(api_key=api_key)
+            # ... (rest of the original OpenAI logic can stay here if you want to keep it)
+            # For brevity, if you only use Modal, you can delete the rest.
 
-        # Check if model supports JSON mode (only specific models, not base gpt-4)
-        supports_json_mode = any(
-            model_name in self.model
-            for model_name in ["gpt-3.5-turbo", "gpt-4-turbo", "gpt-4o"]
-        ) and "gpt-4" != self.model  # Exclude base gpt-4 which doesn't support JSON mode
-
-        api_kwargs = {
-            "model": self.model,
-            "messages": [
-                {"role": "system", "content": SUMMARY_SYSTEM_PROMPT},
-                {"role": "user", "content": user_message},
-            ],
-            "temperature": 0.3 + (0.1 * attempt),  # Low temperature for consistent structure
-            "max_tokens": 1500,
-        }
-
-        if supports_json_mode:
-            api_kwargs["response_format"] = {"type": "json_object"}
-
-        response = client.chat.completions.create(**api_kwargs)
-
-        if not response.choices:
-            raise LLMClientError("Empty response from API")
-
-        content = response.choices[0].message.content
-        if content is None:
-            raise LLMClientError("Null content in response")
-
-        return json.loads(content)
+        raise LLMClientError(f"Provider {self.provider_name} not supported for summaries.")

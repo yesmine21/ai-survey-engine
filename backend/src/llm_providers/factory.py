@@ -5,6 +5,7 @@ from src.llm_providers.base import LLMProvider
 from src.llm_providers.openai_provider import OpenAIProvider
 from src.llm_providers.ollama_provider import OllamaProvider
 from src.exceptions import LLMClientError
+from src.llm_providers.modal_client import ModalProvider
 
 
 
@@ -15,6 +16,7 @@ class LLMProviderFactory:
     _providers = {
         "openai": OpenAIProvider,
         "ollama": OllamaProvider,
+        "modal": ModalProvider,
     }
     
     @classmethod
@@ -50,6 +52,8 @@ class LLMProviderFactory:
                 model = "gpt-3.5-turbo"
             elif provider_name == "ollama":
                 model = "llama2:7b"
+            elif provider_name == "modal":  # <--- 3. DEFAULT MODEL LOGIC
+                model = "sauerkraut"
         
         try:
             return provider_class(model=model, **kwargs)

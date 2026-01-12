@@ -65,3 +65,4 @@ lerna-debug.log*
 
 # ---------- Claude ----------
 .claude/
+/backend/models/

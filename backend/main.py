@@ -44,7 +44,7 @@ def main() -> int:
 
     parser.add_argument(
         "--provider",
-        choices=["openai", "ollama"],
+        choices=["openai", "ollama", "modal"],
         default="openai",
         help="LLM provider (openai or ollama)",
     )
