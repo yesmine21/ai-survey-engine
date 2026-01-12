@@ -4,6 +4,53 @@ import { personasApi, ApiClientError } from '../api';
 import { PersonaCard } from '../components/personas';
 import type { Persona } from '../types';
 
+// Generate avatar color based on persona id (matching PersonaCard)
+function getAvatarColor(id: string): string {
+  const colors = [
+    'bg-blue-500',
+    'bg-emerald-500',
+    'bg-purple-500',
+    'bg-amber-500',
+    'bg-rose-500',
+    'bg-cyan-500',
+    'bg-indigo-500',
+    'bg-teal-500',
+  ];
+  const index = id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  return colors[index % colors.length];
+}
+
+// Get initials from name (matching PersonaCard)
+function getInitials(name: string): string {
+  const parts = name.split(' ').filter(p => p.length > 0);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
+// Tech savviness badge color (matching PersonaCard)
+function getTechBadgeStyle(level: string | null): string {
+  switch (level?.toLowerCase()) {
+    case 'advanced':
+    case 'high':
+      return 'bg-emerald-100 text-emerald-800';
+    case 'intermediate':
+    case 'moderate':
+      return 'bg-blue-100 text-blue-800';
+    case 'beginner':
+    case 'low':
+      return 'bg-amber-100 text-amber-800';
+    default:
+      return 'bg-gray-100 text-gray-800';
+  }
+}
+
+// Get display name (first part before " - ")
+function getDisplayName(name: string): string {
+  return name.includes(' - ') ? name.split(' - ')[0] : name;
+}
+
 export function PersonasPage() {
   const [personas, setPersonas] = useState<Persona[]>([]);
   const [loading, setLoading] = useState(true);
@@ -203,16 +250,18 @@ export function PersonasPage() {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {personas.map((persona) => (
+                  {personas.map((persona) => {
+                    const displayName = getDisplayName(persona.name);
+                    return (
                     <tr key={persona.id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-medium">
-                            {persona.name.split(' ')[0]?.charAt(0) || 'P'}
+                          <div className={`w-10 h-10 rounded-full ${getAvatarColor(persona.id)} flex items-center justify-center text-white font-semibold flex-shrink-0`}>
+                            {getInitials(displayName)}
                           </div>
-                          <div>
-                            <div className="font-medium text-gray-900">{persona.name}</div>
-                            <div className="text-sm text-gray-500">{persona.id}</div>
+                          <div className="min-w-0">
+                            <div className="font-medium text-gray-900 truncate">{displayName}</div>
+                            <div className="text-sm text-gray-500 truncate">{persona.id}</div>
                           </div>
                         </div>
                       </td>
@@ -225,24 +274,20 @@ export function PersonasPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <span className={`inline-flex px-2 py-1 text-xs rounded-full font-medium ${
-                          persona.technology.tech_savviness === 'High' ? 'bg-green-100 text-green-700' :
-                          persona.technology.tech_savviness === 'Moderate' ? 'bg-blue-100 text-blue-700' :
-                          'bg-gray-100 text-gray-700'
-                        }`}>
+                        <span className={`inline-flex px-2.5 py-1 text-xs rounded-full font-medium ${getTechBadgeStyle(persona.technology.tech_savviness)}`}>
                           {persona.technology.tech_savviness || 'Unknown'}
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <div className="flex flex-wrap gap-1">
+                        <div className="flex flex-wrap gap-1.5">
                           {persona.personality.traits.slice(0, 2).map((trait, idx) => (
-                            <span key={idx} className="inline-flex px-2 py-0.5 text-xs rounded bg-purple-50 text-purple-700">
+                            <span key={idx} className="inline-flex px-2 py-0.5 text-xs rounded bg-gray-50 text-gray-600">
                               {trait}
                             </span>
                           ))}
                           {persona.personality.traits.length > 2 && (
-                            <span className="inline-flex px-2 py-0.5 text-xs rounded bg-gray-100 text-gray-600">
-                              +{persona.personality.traits.length - 2}
+                            <span className="inline-flex px-2 py-0.5 text-xs text-gray-400">
+                              +{persona.personality.traits.length - 2} more
                             </span>
                           )}
                         </div>
@@ -271,7 +316,8 @@ export function PersonasPage() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
