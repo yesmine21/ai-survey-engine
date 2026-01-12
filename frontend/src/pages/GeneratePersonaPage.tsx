@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { personasApi, ApiClientError } from '../api';
+import { ProviderSelector } from '../components/ui';
 import type { Persona } from '../types';
 
 export function GeneratePersonaPage() {
@@ -12,12 +13,20 @@ export function GeneratePersonaPage() {
   const [techSavviness, setTechSavviness] = useState<string>('');
   const [batchMode, setBatchMode] = useState(false);
   const [batchCount, setBatchCount] = useState(3);
+  const [provider, setProvider] = useState('openai');
+  const [model, setModel] = useState('gpt-4o');
 
   // Generation state
   const [generating, setGenerating] = useState(false);
   const [generatedPersonas, setGeneratedPersonas] = useState<Persona[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  // Provider change handler
+  const handleProviderChange = (newProvider: string, newModel: string) => {
+    setProvider(newProvider);
+    setModel(newModel);
+  };
 
   // Handle single persona generation
   const handleGenerateSingle = async () => {
@@ -30,8 +39,8 @@ export function GeneratePersonaPage() {
         age_range: ageRange || null,
         occupation: occupation || null,
         tech_savviness: techSavviness || null,
-        provider: 'openai',
-        model: 'gpt-4',
+        provider: provider as any,
+        model: model,
       });
 
       setGeneratedPersonas([response.persona]);
@@ -60,8 +69,8 @@ export function GeneratePersonaPage() {
 
       const response = await personasApi.generateBatch({
         count: batchCount,
-        provider: 'openai',
-        model: 'gpt-4',
+        provider: provider as any,
+        model: model,
         diverse: true,
       });
 
@@ -280,6 +289,19 @@ export function GeneratePersonaPage() {
             </div>
           </div>
         )}
+
+        {/* Provider Selector */}
+        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+          <h2 className="text-lg font-medium text-gray-900 mb-3">
+            AI Provider Settings
+          </h2>
+          <ProviderSelector
+            provider={provider}
+            model={model}
+            onProviderChange={handleProviderChange}
+            disabled={generating}
+          />
+        </div>
 
         {/* Submit Button */}
         <div className="flex gap-3">

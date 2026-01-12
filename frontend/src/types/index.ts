@@ -74,7 +74,7 @@ export interface ChatRequest {
   service_context: string;
   conversation_history?: ConversationMessage[];
   response_length?: 'auto' | 'short' | 'medium' | 'long';
-  provider?: 'openai' | 'ollama';
+  provider?: 'openai' | 'ollama' | 'modal';
   model?: string;
 }
 

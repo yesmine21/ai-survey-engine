@@ -257,7 +257,9 @@ export const feedbackApi = {
     prompt: string,
     personaIds: string[],
     personaNames: Record<string, string>,
-    callbacks: FeedbackProgressCallback
+    callbacks: FeedbackProgressCallback,
+    provider?: string,
+    model?: string
   ): Promise<FeedbackResponse> {
     const responses: FeedbackResponse['responses'] = [];
     let successful = 0;
@@ -275,6 +277,8 @@ export const feedbackApi = {
           persona_id: personaId,
           question: prompt,
           service_context: '',
+          provider: provider as any,
+          model: model,
         });
 
         responses.push({

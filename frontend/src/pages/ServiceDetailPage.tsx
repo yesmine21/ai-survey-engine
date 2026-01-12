@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { servicesApi, feedbackApi, personasApi, ApiClientError } from '../api';
-import { ConfirmDialog } from '../components/ui';
+import { ConfirmDialog, ProviderSelector } from '../components/ui';
 import { FeedbackSummaryCard } from '../components/feedback';
 import type { Service, FeedbackResponse, Persona } from '../types';
 
@@ -80,6 +80,14 @@ export function ServiceDetailPage() {
   const [clearingFeedback, setClearingFeedback] = useState(false);
   const [generatingSummary, setGeneratingSummary] = useState(false);
   const [showIndividualResponses, setShowIndividualResponses] = useState(false);
+  const [provider, setProvider] = useState('modal');
+  const [model, setModel] = useState('sauerkraut');
+
+  // Provider change handler
+  const handleProviderChange = (newProvider: string, newModel: string) => {
+    setProvider(newProvider);
+    setModel(newModel);
+  };
 
   useEffect(() => {
     async function fetchData() {
@@ -187,7 +195,9 @@ export function ServiceDetailPage() {
         {
           onProgress: handleProgress,
           onPersonaComplete: handlePersonaComplete,
-        }
+        },
+        provider,
+        model
       );
 
       setFeedback(response);
@@ -280,7 +290,7 @@ export function ServiceDetailPage() {
       setGeneratingSummary(true);
       setError(null);
 
-      await feedbackApi.generateSummary(service.id);
+      await feedbackApi.generateSummary(service.id, { model });
 
       // Refetch service to get updated feedback with summary
       const updatedService = await servicesApi.getById(service.id);
@@ -447,6 +457,17 @@ export function ServiceDetailPage() {
             ))}
           </div>
         </div>
+      </div>
+
+      {/* Provider Selector */}
+      <div className="card">
+        <h2 className="font-semibold text-gray-900 mb-3">AI Provider Settings</h2>
+        <ProviderSelector
+          provider={provider}
+          model={model}
+          onProviderChange={handleProviderChange}
+          disabled={collectingFeedback || generatingSummary}
+        />
       </div>
 
       {/* Action Buttons */}
