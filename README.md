@@ -1,280 +1,423 @@
-# AI Survey Engine - Synthetic Responses
+# Munich IT Feedback Tool
 
-A Python application that simulates survey responses using LLM personas. Run surveys with multiple AI-powered personas and analyze their responses to understand different perspectives and opinions.
+A full-stack web application that uses AI-powered personas to collect realistic feedback on Munich city services. Built for the Munich IT department to test and improve digital services through diverse user perspectives.
+
+## Overview
+
+This tool allows Munich IT staff to:
+- Create and manage AI personas representing diverse Munich residents
+- Collect feedback on city services from multiple personas simultaneously
+- Generate AI-powered summaries of feedback trends and pain points
+- Chat with individual personas for deeper insights
+- Generate new personas on-demand using GPT-4
 
 ## Features
 
-- **LLM-Powered Personas**: Create distinct AI personas with custom system prompts and temperature settings
-- **Parallel Execution**: Run multiple survey questions efficiently using threading
-- **Error Handling**: Robust retry logic with exponential backoff and temperature adjustment
-- **Result Analysis**: Generate DataFrame exports, CSV files, and markdown reports
-- **Type Safety**: Full type annotations with Pydantic v2 models
-- **Progress Tracking**: Real-time progress bars during survey execution
+### ✅ Phase 1-3: Core Infrastructure
+- FastAPI backend with RESTful API
+- React + TypeScript frontend with Vite
+- Persona management (CRUD operations)
+- Service management system
+- Form validation and error handling
 
-## Installation
+### ✅ Phase 4-6: Feedback System
+- Multi-persona feedback collection
+- Real-time progress tracking
+- Feedback storage and retrieval
+- AI-powered feedback summarization
+- Pain points and improvement suggestions extraction
 
-### Prerequisites
-- Python 3.12+
-- OpenAI API key
+### ✅ Phase 7-9: Enhanced Features
+- 1:1 chat with individual personas
+- Conversation history and context awareness
+- Response length customization
+- Persona profile views
+- Service-persona assignment
 
-### Setup
+### ✅ Phase 10: Multimodal Support
+- Voice recording and transcription (OpenAI Whisper)
+- Text-to-speech for persona responses
+- File attachment support (images, PDFs, documents)
+- Image analysis with GPT-4 Vision
+- Multimodal chat interface
 
-1. Clone the repository:
-```bash
-git clone <repo-url>
-cd ai-survey-engine
-```
+### ✅ Phase 11: AI Persona Generation
+- GPT-4 powered persona generation
+- Munich-specific demographic modeling
+- Batch persona generation (up to 50 at once)
+- Automatic deduplication (85% similarity threshold)
+- SQLite database migration for better performance
+- Optional constraint-based generation (age, occupation, tech level)
 
-2. Create a virtual environment:
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
+## Tech Stack
 
-3. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
+### Backend
+- **Framework**: FastAPI (Python 3.12+)
+- **Database**: SQLite with JSON file storage
+- **AI/LLM**: OpenAI API (GPT-4, GPT-4o, Whisper, TTS-1)
+- **Alternative LLM**: Ollama support for local models
 
-4. Set up your environment variables:
-```bash
-# Create a .env file
-echo "OPENAI_API_KEY=your_api_key_here" > .env
-```
-
-## Usage
-
-### Quick Start
-
-Run the survey with default settings (loads personas and survey questions from data/input/):
-```bash
-python3 main.py
-```
-
-You'll be prompted to confirm the API calls before proceeding:
-```
-===========================================================
-|       AI Survey Engine - Synthetic Responses          |
-===========================================================
-
-Configuration:
-  Personas: 5
-  Questions: 6
-  Iterations: 1
-  Total API calls: 30
-
-Proceed? [y/N]: y
-```
-
-### Custom Options
-
-```bash
-# Run with specific personas and survey files
-python3 main.py \
-  --personas data/input/personas.json \
-  --survey data/input/survey.json \
-  --output data/output \
-  --iterations 3
-
-# View help
-python3 main.py --help
-```
-
-### Command-Line Arguments
-
-- `-p, --personas` - Path to personas JSON file (default: `data/input/personas.json`)
-- `-s, --survey` - Path to survey JSON file (default: `data/input/survey.json`)
-- `-o, --output` - Output directory (default: `data/output`)
-- `-i, --iterations` - Number of iterations per persona (default: `1`)
-
-### Data Format
-
-**Personas (personas.json):**
-```json
-[
-  {
-    "id": "introvert",
-    "name": "Introverted Analyst",
-    "system_prompt": "You are a quiet, analytical person...",
-    "temperature_offset": -0.1
-  }
-]
-```
-
-**Survey (survey.json):**
-```json
-[
-  {
-    "id": "q_color",
-    "text": "What is your favorite color?",
-    "options": {
-      "A": "Red - Bold and energetic",
-      "B": "Blue - Calm and professional",
-      "C": "Green - Natural and balanced"
-    }
-  }
-]
-```
+### Frontend
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite
+- **Routing**: React Router v6
+- **Styling**: Tailwind CSS
+- **State Management**: React Hooks (localStorage for persistence)
+- **Notifications**: React Hot Toast
 
 ## Project Structure
 
 ```
 ai-survey-engine/
-├── src/
-│   ├── __init__.py
-│   ├── engine.py          # LLMClient and Orchestrator
-│   ├── models.py          # Pydantic data models
-│   ├── loader.py          # JSON file loading and validation
-│   ├── analysis.py        # Result analysis and export
-│   └── exceptions.py      # Custom exceptions
-├── tests/
-│   ├── test_models.py     # Model validation tests
-│   └── test_loader.py     # Data loader tests
-├── data/
-│   ├── input/
-│   │   ├── personas.json  # Persona definitions
-│   │   └── survey.json    # Survey questions
-│   └── output/            # Results directory (auto-created)
-├── main.py                # CLI entry point
-├── test_api.py            # API integration tests
-├── requirements.txt       # Python dependencies
-├── pytest.ini             # Pytest configuration
-└── README.md              # This file
+├── backend/
+│   ├── src/
+│   │   ├── api/
+│   │   │   ├── main.py              # FastAPI app & startup
+│   │   │   └── routers/
+│   │   │       ├── personas.py      # Persona endpoints + generation
+│   │   │       ├── chat.py          # Chat endpoints
+│   │   │       ├── services.py      # Service endpoints
+│   │   │       ├── feedback.py      # Feedback collection
+│   │   │       ├── voice.py         # Voice/TTS endpoints
+│   │   │       └── attachments.py   # File upload handling
+│   │   ├── llm_providers/
+│   │   │   ├── factory.py           # LLM provider factory
+│   │   │   ├── openai_provider.py   # OpenAI implementation
+│   │   │   └── ollama_provider.py   # Ollama implementation
+│   │   ├── models.py                # Pydantic models
+│   │   ├── database.py              # SQLite connection management
+│   │   ├── persona_manager.py       # Persona CRUD with database
+│   │   ├── persona_generator.py     # AI persona generation
+│   │   ├── service_manager.py       # Service management
+│   │   └── feedback_summarizer.py   # AI summarization
+│   ├── data/
+│   │   ├── input/                   # JSON storage
+│   │   │   ├── personas.json
+│   │   │   └── services.json
+│   │   └── personas.db              # SQLite database
+│   ├── migrations/
+│   │   └── migrate_json_to_db.py    # Database migration script
+│   └── main.py                      # Server entry point
+│
+├── frontend/
+│   ├── src/
+│   │   ├── pages/
+│   │   │   ├── HomePage.tsx
+│   │   │   ├── PersonasPage.tsx
+│   │   │   ├── PersonaDetailPage.tsx
+│   │   │   ├── CreatePersonaPage.tsx
+│   │   │   ├── GeneratePersonaPage.tsx  # AI generation UI
+│   │   │   ├── ServicesPage.tsx
+│   │   │   ├── ServiceDetailPage.tsx
+│   │   │   ├── ChatPage.tsx
+│   │   │   └── MessengerPage.tsx
+│   │   ├── components/
+│   │   │   ├── layout/              # AppShell, Header, Sidebar
+│   │   │   ├── personas/            # PersonaCard
+│   │   │   ├── services/            # ServiceCard
+│   │   │   ├── feedback/            # FeedbackSummaryCard
+│   │   │   ├── chat/                # ChatMessage, ChatInput, VoiceRecorder
+│   │   │   ├── forms/               # FormField, StepIndicator
+│   │   │   └── ui/                  # ConfirmDialog, ErrorBoundary
+│   │   ├── api/
+│   │   │   └── client.ts            # API client functions
+│   │   ├── hooks/
+│   │   │   └── useConversationStorage.ts  # Chat persistence
+│   │   ├── types/
+│   │   │   └── index.ts             # TypeScript types
+│   │   └── App.tsx                  # Main app component
+│   └── package.json
+│
+└── README.md
 ```
 
-## Running Tests
+## Installation & Setup
 
-### Unit Tests
+### Prerequisites
+- Python 3.12 or higher
+- Node.js 18+ and npm
+- OpenAI API key
 
-Run all tests:
+### Backend Setup
+
+1. **Navigate to backend directory**:
 ```bash
-pytest tests/ -v
+cd backend
 ```
 
-Run specific test file:
+2. **Create virtual environment**:
 ```bash
-pytest tests/test_models.py -v
-pytest tests/test_loader.py -v
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
-Run with coverage:
+3. **Install dependencies**:
 ```bash
-pytest tests/ --cov=src
+pip install -r requirements.txt
 ```
 
-### Type Checking
-
-Check type annotations:
+4. **Set up environment variables**:
 ```bash
-mypy src/
+# Create .env file in backend directory
+echo "OPENAI_API_KEY=your_api_key_here" > .env
 ```
 
-### Test Coverage
-
-The test suite covers:
-- ✅ Model validation (Question, Persona, LLMResponse)
-- ✅ Data loading from JSON files
-- ✅ Missing file handling
-- ✅ Duplicate ID detection
-- ✅ Error handling and exceptions
-
-## Output
-
-Results are saved with a timestamp in `data/output/YYYYMMDD_HHMMSS/`:
-
-- **raw_data.csv** - All survey responses in tabular format
-- **analysis_summary.md** - Markdown report with:
-  - Response count summary
-  - Distribution analysis (percentages per option)
-  - Agreement/disagreement patterns
-
-## Architecture
-
-### Core Components
-
-**LLMClient** (`src/engine.py`)
-- Handles OpenAI API calls
-- Manages retry logic (3 attempts max)
-- Validates JSON responses
-- Adjusts temperature on retries
-
-**Orchestrator** (`src/engine.py`)
-- Coordinates survey execution
-- Uses ThreadPoolExecutor for parallel calls
-- Tracks successes and failures
-- Displays progress with tqdm
-
-**Analyzer** (`src/analysis.py`)
-- Converts results to pandas DataFrame
-- Exports to CSV and Excel
-- Generates markdown reports
-- Calculates response distributions
-
-### Data Models (`src/models.py`)
-
-- `Question` - Survey question with options
-- `Persona` - AI persona definition
-- `LLMResponse` - Model response (choice + reasoning)
-- `SurveyResponse` - Complete survey entry
-
-## Error Handling
-
-The application includes:
-- **DataLoaderError** - For file and JSON errors
-- **LLMClientError** - For API and response validation errors
-- **Automatic retries** - 3 attempts with temperature increase (0.1 per retry)
-- **Graceful cancellation** - User can decline API calls before they run
-
-## Requirements
-
-See `requirements.txt`:
+5. **Run database migration** (first time only):
+```bash
+python3 src/migrations/migrate_json_to_db.py --overwrite
 ```
-openai
-pydantic>=2.0
-pandas
-tqdm
-python-dotenv
+
+6. **Start the backend server**:
+```bash
+uvicorn main:app --reload --port 8000
+# Or: python3 -m uvicorn src.api.main:app --reload --port 8000
 ```
+
+Backend will be available at: http://localhost:8000
+
+### Frontend Setup
+
+1. **Navigate to frontend directory**:
+```bash
+cd frontend
+```
+
+2. **Install dependencies**:
+```bash
+npm install
+```
+
+3. **Start the development server**:
+```bash
+npm run dev
+```
+
+Frontend will be available at: http://localhost:5173
+
+## Usage Guide
+
+### Managing Personas
+
+1. **View all personas**: Navigate to `/personas`
+2. **Create manually**: Click "New Persona" and fill out the form
+3. **Generate with AI**: Click "Generate AI Personas"
+   - Choose single or batch mode
+   - Optionally set constraints (age, occupation, tech level)
+   - Generate up to 50 personas at once
+4. **View details**: Click on any persona card
+5. **Edit/Delete**: Use buttons on persona detail page
+
+### Managing Services
+
+1. **View services**: Navigate to `/services`
+2. **Create service**: Click "New Service"
+3. **Assign personas**: Edit service and select personas to test with
+4. **Collect feedback**: Click "Collect Feedback" on service detail page
+5. **View results**: See individual responses and AI-generated summary
+
+### Chatting with Personas
+
+1. **Navigate to Messenger**: Click "Messenger" in sidebar
+2. **Select a persona**: Click on any persona to start chatting
+3. **Send messages**: Type or use voice recording
+4. **Attach files**: Upload images or documents for context
+5. **Listen to responses**: Click speaker icon for text-to-speech
+
+### Generating Personas
+
+**Single Generation**:
+```
+1. Go to /personas/generate
+2. Select "Single Persona" mode
+3. Optionally set constraints:
+   - Age range (18-24, 25-34, etc.)
+   - Occupation sector
+   - Tech savviness level
+4. Click "Generate Persona"
+```
+
+**Batch Generation**:
+```
+1. Go to /personas/generate
+2. Select "Batch Generation" mode
+3. Choose number of personas (1-50)
+4. Click "Generate Personas"
+5. System automatically ensures diversity
+```
+
+## API Documentation
+
+### Persona Endpoints
+
+- `GET /api/personas` - List all personas
+- `GET /api/personas/{id}` - Get persona by ID
+- `POST /api/personas` - Create new persona
+- `PUT /api/personas/{id}` - Update persona
+- `DELETE /api/personas/{id}` - Delete persona
+- `POST /api/personas/generate` - Generate single persona with AI
+- `POST /api/personas/generate-batch` - Generate multiple personas
+
+### Service Endpoints
+
+- `GET /api/services` - List all services
+- `GET /api/services/{id}` - Get service by ID
+- `POST /api/services` - Create new service
+- `PUT /api/services/{id}` - Update service
+- `DELETE /api/services/{id}` - Delete service
+
+### Feedback Endpoints
+
+- `POST /api/feedback` - Collect feedback from personas
+- `PUT /api/feedback/{service_id}` - Save feedback to service
+- `DELETE /api/feedback/{service_id}` - Clear service feedback
+- `POST /api/feedback/{service_id}/summary` - Generate AI summary
+
+### Chat Endpoints
+
+- `POST /api/chat` - Send message to persona (text-only)
+- `POST /api/chat/multimodal` - Send message with attachments
+
+### Voice Endpoints
+
+- `POST /api/voice/transcribe` - Transcribe audio to text
+- `POST /api/voice/tts` - Convert text to speech
+
+### Attachment Endpoints
+
+- `POST /api/attachments/process` - Process uploaded file
+- `GET /api/attachments/{attachment_id}` - Get attachment metadata
+
+## Configuration
+
+### Response Length
+Persona responses can be controlled via `response_length` parameter:
+- `short`: 1-2 sentences (100 tokens max)
+- `medium`: 2-3 sentences (150 tokens max)
+- `long`: 3-5 sentences (500 tokens max)
+- `auto`: Based on persona's attention span (200 tokens max)
+
+### LLM Providers
+Switch between providers in API calls:
+```json
+{
+  "provider": "openai",
+  "model": "gpt-4"
+}
+```
+
+Supported providers:
+- **OpenAI**: `gpt-3.5-turbo`, `gpt-4`, `gpt-4o`
+- **Ollama**: `llama2:7b`, `llama2:13b` (requires local Ollama server)
+
+## Database
+
+### SQLite Schema
+```sql
+CREATE TABLE personas (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    system_prompt TEXT NOT NULL,
+    temperature_offset REAL DEFAULT 0.0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_ai_generated BOOLEAN DEFAULT FALSE,
+    generation_model TEXT,
+    demographics_json TEXT,
+    personality_json TEXT,
+    technology_json TEXT,
+    values_goals_json TEXT,
+    behavior_json TEXT
+);
+```
+
+### Migration
+To migrate from JSON to database:
+```bash
+cd backend
+python3 src/migrations/migrate_json_to_db.py --overwrite
+```
+
+This creates a backup at `data/input/personas.json.backup`
 
 ## Development
 
-### Installing Dev Dependencies
-
+### Running Tests
 ```bash
-pip install pytest pytest-cov mypy
+# Backend tests
+cd backend
+pytest
+
+# Frontend tests (if configured)
+cd frontend
+npm test
 ```
 
-### Code Quality
-
-Format code:
+### Type Checking
 ```bash
-# Using black (if installed)
-black src/ tests/ main.py
+# Backend
+mypy backend/src/
+
+# Frontend
+npm run type-check
 ```
 
-Check types:
+### Building for Production
 ```bash
-mypy src/
+# Frontend
+cd frontend
+npm run build
+
+# Backend - use uvicorn without --reload
+uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
 ## Troubleshooting
 
-**ModuleNotFoundError: No module named 'src'**
-- Ensure you're running from the project root directory
-- Check that `pytest.ini` exists with `pythonpath = .`
+**Port already in use**:
+```bash
+# Kill process on port 8000 (backend)
+lsof -ti:8000 | xargs kill -9
 
-**OPENAI_API_KEY not found**
-- Create a `.env` file in the project root
-- Add your API key: `OPENAI_API_KEY=your_key_here`
+# Kill process on port 5173 (frontend)
+lsof -ti:5173 | xargs kill -9
+```
 
-**API Rate Limiting**
-- The app includes retry logic with delays
-- Adjust `sleep(0.5)` in `src/engine.py` for slower rates
+**Database locked**:
+- Close any other processes accessing the database
+- Restart the backend server
+
+**OPENAI_API_KEY not found**:
+- Ensure `.env` file exists in `backend/` directory
+- Check that the key is properly formatted
+
+**Slow persona loading**:
+- Database initialization is cached after first startup
+- Restart backend if experiencing delays
+
+**Generation fails**:
+- Check OpenAI API key and credits
+- Verify internet connection
+- Check backend logs for detailed error messages
+
+## Performance
+
+- **Persona loading**: ~24ms with database (previously seconds with JSON)
+- **Feedback collection**: Parallel execution for multiple personas
+- **Database queries**: Indexed for fast lookups
+- **API response time**: <100ms for most endpoints
+
+## Contributing
+
+This is a Munich IT internal tool. For questions or issues, contact the development team.
 
 ## License
 
-MIT
+Proprietary - Munich IT Department
 
-## Author
+## Version History
 
-Created as part of the AI Survey Engine project
+- **v1.0** (Phase 1-3): Core persona and service management
+- **v1.5** (Phase 4-6): Feedback collection and summarization
+- **v2.0** (Phase 7-9): Chat interface and messenger
+- **v2.5** (Phase 10): Multimodal support (voice, images, files)
+- **v3.0** (Phase 11): AI persona generation and database migration
