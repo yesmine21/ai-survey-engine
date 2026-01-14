@@ -64,39 +64,36 @@ function buildAvatarParams(config: PersonaAvatarConfig, style: AvatarStyle): str
  * @returns URL to the generated avatar image
  */
 export function getAvatarUrl(seed: string, config: PersonaAvatarConfig = {}): string {
-  // Use UI Avatars for simple, clean, professional initials-based avatars
-  const baseUrl = 'https://ui-avatars.com/api';
+  // Use DiceBear with adventurer-neutral style
+  // This style is professional, diverse, and works well without complex parameters
+  const baseUrl = 'https://api.dicebear.com/9.x';
+  const style = 'adventurer-neutral'; // Gender-neutral, professional illustrated avatars
 
-  // Get initials from name
-  const name = config.name || seed;
-  const displayName = name.includes(' - ') ? name.split(' - ')[0] : name;
+  // Create a consistent seed that includes persona characteristics
+  // This creates natural variation based on the persona's attributes
+  let enhancedSeed = seed;
 
-  // Get background color based on age
-  let backgroundColor = '3B82F6'; // default blue
+  // Add age to seed for variation
   if (config.ageRange) {
     const age = parseInt(config.ageRange);
-    if (age >= 60) {
-      backgroundColor = '6B7280'; // gray for seniors
-    } else if (age >= 45) {
-      backgroundColor = '8B5CF6'; // purple for middle-aged
-    } else if (age >= 25) {
-      backgroundColor = '10B981'; // green for adults
-    } else {
-      backgroundColor = 'F59E0B'; // orange for young adults
-    }
+    enhancedSeed = `${seed}-${age}`;
   }
 
-  // Build URL with parameters
+  // Add gender hint to seed (helps with natural variation)
+  if (config.name) {
+    const gender = detectGenderFromName(config.name);
+    enhancedSeed = `${enhancedSeed}-${gender}`;
+  }
+
+  const encodedSeed = encodeURIComponent(enhancedSeed);
+
+  // Use simple, reliable parameters that work with adventurer-neutral
   const params = new URLSearchParams({
-    name: displayName,
-    background: backgroundColor,
-    color: 'ffffff',
-    size: '128',
-    bold: 'true',
-    format: 'svg'
+    seed: encodedSeed,
+    backgroundColor: 'b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf', // Soft pastel backgrounds
   });
 
-  return `${baseUrl}/?${params.toString()}`;
+  return `${baseUrl}/${style}/svg?${params.toString()}`;
 }
 
 /**
