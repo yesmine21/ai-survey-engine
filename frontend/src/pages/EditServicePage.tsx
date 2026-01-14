@@ -24,6 +24,11 @@ export function EditServicePage() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // Persona filtering
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterAge, setFilterAge] = useState('');
+  const [filterTech, setFilterTech] = useState('');
+
   // Fetch service and personas on mount
   useEffect(() => {
     async function fetchData() {
@@ -65,6 +70,40 @@ export function EditServicePage() {
       persona_ids: prev.persona_ids?.includes(personaId)
         ? prev.persona_ids.filter((pid) => pid !== personaId)
         : [...(prev.persona_ids || []), personaId],
+    }));
+  };
+
+  // Filter personas based on search and filters
+  const filteredPersonas = personas.filter((persona) => {
+    // Search filter
+    const matchesSearch = !searchQuery ||
+      persona.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      persona.demographics.occupation?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      persona.id.toLowerCase().includes(searchQuery.toLowerCase());
+
+    // Age filter
+    const matchesAge = !filterAge || persona.demographics.age_range === filterAge;
+
+    // Tech filter
+    const matchesTech = !filterTech || persona.technology.tech_savviness === filterTech;
+
+    return matchesSearch && matchesAge && matchesTech;
+  });
+
+  // Select/Deselect all filtered personas
+  const handleSelectAll = () => {
+    const filteredIds = filteredPersonas.map(p => p.id);
+    setFormData((prev) => ({
+      ...prev,
+      persona_ids: [...new Set([...(prev.persona_ids || []), ...filteredIds])],
+    }));
+  };
+
+  const handleDeselectAll = () => {
+    const filteredIds = new Set(filteredPersonas.map(p => p.id));
+    setFormData((prev) => ({
+      ...prev,
+      persona_ids: (prev.persona_ids || []).filter(id => !filteredIds.has(id)),
     }));
   };
 
@@ -280,38 +319,120 @@ export function EditServicePage() {
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {personas.map((persona) => (
-                <label
-                  key={persona.id}
-                  className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-colors ${
-                    formData.persona_ids?.includes(persona.id)
-                      ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-200 hover:border-gray-300'
-                  }`}
-                >
+            <>
+              {/* Search and Filters */}
+              <div className="space-y-3 mb-4">
+                {/* Search */}
+                <div className="relative">
                   <input
-                    type="checkbox"
-                    checked={formData.persona_ids?.includes(persona.id) || false}
-                    onChange={() => handlePersonaToggle(persona.id)}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    type="text"
+                    placeholder="Search by name, occupation, or ID..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-gray-900 truncate">{persona.name}</p>
-                    <p className="text-xs text-gray-500 truncate">
-                      {persona.demographics.occupation || persona.id}
-                    </p>
-                  </div>
-                </label>
-              ))}
-            </div>
-          )}
+                  <svg
+                    className="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                    />
+                  </svg>
+                </div>
 
-          {formData.persona_ids && formData.persona_ids.length > 0 && (
-            <p className="text-sm text-gray-500 mt-3">
-              {formData.persona_ids.length} persona{formData.persona_ids.length !== 1 ? 's' : ''}{' '}
-              selected
-            </p>
+                {/* Filters Row */}
+                <div className="flex gap-3">
+                  <select
+                    value={filterAge}
+                    onChange={(e) => setFilterAge(e.target.value)}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                  >
+                    <option value="">All Ages</option>
+                    <option value="18-24">18-24</option>
+                    <option value="25-34">25-34</option>
+                    <option value="35-44">35-44</option>
+                    <option value="45-54">45-54</option>
+                    <option value="55-64">55-64</option>
+                    <option value="65+">65+</option>
+                  </select>
+
+                  <select
+                    value={filterTech}
+                    onChange={(e) => setFilterTech(e.target.value)}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                  >
+                    <option value="">All Tech Levels</option>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex items-center justify-between">
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={handleSelectAll}
+                      className="px-3 py-1.5 text-sm text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                    >
+                      Select All ({filteredPersonas.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDeselectAll}
+                      className="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50 rounded-lg transition-colors"
+                    >
+                      Deselect All
+                    </button>
+                  </div>
+                  <p className="text-sm text-gray-500">
+                    {formData.persona_ids?.length || 0} selected
+                  </p>
+                </div>
+              </div>
+
+              {/* Persona List - Scrollable */}
+              <div className="max-h-96 overflow-y-auto border border-gray-200 rounded-lg">
+                {filteredPersonas.length === 0 ? (
+                  <div className="p-8 text-center text-gray-500 text-sm">
+                    No personas match your filters
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3">
+                    {filteredPersonas.map((persona) => (
+                      <label
+                        key={persona.id}
+                        className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-colors ${
+                          formData.persona_ids?.includes(persona.id)
+                            ? 'border-blue-500 bg-blue-50'
+                            : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={formData.persona_ids?.includes(persona.id) || false}
+                          onChange={() => handlePersonaToggle(persona.id)}
+                          className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-gray-900 truncate">{persona.name}</p>
+                          <p className="text-xs text-gray-500 truncate">
+                            {persona.demographics.age_range} • {persona.technology.tech_savviness}
+                          </p>
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </div>
 
