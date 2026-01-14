@@ -173,12 +173,13 @@ def generate_persona(
                 )
             )
 
-            # 5. Check Uniqueness
+            # 5. Check Uniqueness (only warn, don't reject)
             is_unique, duplicate_name = check_uniqueness(new_persona, similarity_threshold)
-            if is_unique:
-                return new_persona
+            if not is_unique:
+                print(f"⚠️ Similar to '{duplicate_name}', but accepting anyway (unique ID: {new_persona.id})")
 
-            print(f"⚠️ Duplicate of '{duplicate_name}', retrying...")
+            # Always accept the persona - having similar names is fine
+            return new_persona
 
         except Exception as e:
             print(f"❌ Generation failed: {e}")
