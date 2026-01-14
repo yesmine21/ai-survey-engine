@@ -128,7 +128,11 @@ class ModelServer:
                         "housing_situation": {"type": "string"},
                         "income_level": {"type": "string"}
                     },
-                    "required": ["name", "system_prompt", "age_range", "occupation", "traits", "frustrations"]
+                    "required": [
+                        "name", "system_prompt", "age_range", "occupation", "traits", "frustrations",
+                        "sexual_orientation", "gender_identity", "household_type",
+                        "employment_status", "housing_situation", "income_level"
+                    ]
                 }
             },
             temperature=0.9,  # High creativity for unique personas
