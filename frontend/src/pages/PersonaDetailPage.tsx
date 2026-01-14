@@ -329,6 +329,9 @@ export function PersonaDetailPage() {
         <Link to={`/personas/${persona.id}/edit`} className="btn btn-secondary">
           Edit Persona
         </Link>
+        <Link to={`/personas/${persona.id}/feedback`} className="btn btn-secondary">
+          View Feedback History
+        </Link>
       </div>
 
       {/* Delete Confirmation Dialog */}

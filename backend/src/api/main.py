@@ -4,7 +4,7 @@ load_dotenv()  # Load .env file
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from src.api.routers import personas, chat, services, feedback, voice, attachments
+from src.api.routers import personas, chat, services, feedback, voice, attachments, persona_feedback
 from src.database import init_database
 
 app = FastAPI(
@@ -31,6 +31,8 @@ app.include_router(feedback.router, prefix="/api", tags=["Feedback"])
 app.include_router(voice.router, prefix="/api", tags=["Voice"])
 # Include the attachments router (Phase 10: Voice & File Attachments)
 app.include_router(attachments.router, prefix="/api", tags=["Attachments"])
+# Include the persona feedback router
+app.include_router(persona_feedback.router, prefix="/api", tags=["Persona Feedback"])
 
 # CORS - allows frontend to connect
 app.add_middleware(

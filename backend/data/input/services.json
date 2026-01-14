@@ -6,65 +6,68 @@
         "prompt": "What features would make you want to use an online park booking system?",
         "persona_ids": [
             "busy_parent",
-            "tech_skeptic_senior"
+            "tech_skeptic_senior",
+            "lukas_software_1067",
+            "j\u00fcrgen_senior_6590",
+            "gen_lena_m\u00fcller_6407",
+            "heinrich_architect_4826",
+            "franz_retired_7813"
         ],
-        "status": "completed",
+        "status": "active",
         "last_feedback": {
             "prompt": "What features would make you want to use an online park booking system?",
             "responses": [
                 {
                     "persona_id": "busy_parent",
                     "persona_name": "Sarah - Busy Working Parent",
-                    "response": "Oh, an online park booking system sounds interesting! As a busy working parent in Munich, I think what would really make me want to use such a system are features that focus on simplicity, time efficiency, and reliability.\n\nFirst off, the system should have a user-friendly interface. I don't have time to figure out complex systems with too many steps. It should be straightforward to navigate, with clear instructions and minimal clicks to book a park slot. \n\nSecondly, mobile optimization is a must. I'm always on the go, so having the ability to book a park spot quickly and easily from my smartphone is crucial. It should be responsive and not laggy, as long loading times really frustrate me.\n\nReliability is key too. Nothing is more annoying than an app that crashes right when you need it. The system should work smoothly every time, without any unexpected glitches.\n\nLastly, it would be great if the system could offer reminders for upcoming bookings. With my hectic schedule, a little nudge would help me stay on track and not miss my reserved park slot.\n\nOverall, a simple, fast, reliable, and mobile-friendly online park booking system would definitely make me want to use it regularly. It would save me time and hassle, allowing me to enjoy more quality family time at the park.",
+                    "response": "As a working parent, I'd want an online park booking system to save me time and reduce stress. Features that would make me want to use it include:\n\n1. Quick and easy booking process: I don't have the luxury of spending too much time on a website, so a seamless and swift booking experience is a must.\n2. Real-time availability and confirmation: I need to know that the parking spot is available and reserved for me, and that the system is reliable in sending me a confirmation.\n3. Mobile accessibility: As I'm always on-the-go, the ability to book a parking spot on my mobile device would be a huge convenience.\n4. No extra fees or surprises: I want a transparent pricing system with no hidden costs or surprises, so I can plan my budget accordingly.\n5. Option to cancel or adjust booking: Life is unpredictable, and sometimes my plans change. The ability to easily cancel or adjust my booking would be a huge relief.",
                     "error": null
                 },
                 {
                     "persona_id": "tech_skeptic_senior",
                     "persona_name": "Robert - Experienced Professional",
-                    "response": "Well, when it comes to using an online park booking system, there are several features that would make me more inclined to utilize such a service.\n\nFirst and foremost, clear and straightforward navigation is crucial. I appreciate when websites or apps have intuitive layouts that make it easy for me to find what I need without getting lost in a maze of links and buttons. Additionally, having clear instructions on how to use the booking system would be very helpful. I value clear documentation that guides me through the process step by step, especially when dealing with new digital services.\n\nFurthermore, as someone who values security and privacy, I would want the online park booking system to have robust security measures in place to protect my personal information. It's essential that any sensitive data I input, such as payment details or personal information, is kept secure and private.\n\nMoreover, human support is important to me. If I encounter any issues or have questions while using the online park booking system, having access to human customer service representatives who can assist me would be reassuring. Sometimes, speaking to a real person can help resolve problems more efficiently than navigating through automated support channels.\n\nLastly, I would appreciate features that allow me to easily see available parking spots, choose specific dates and times, and receive confirmation of my booking. A system that is user-friendly, secure, and supported by real people would definitely make me more inclined to use an online park booking service in Munich.",
+                    "response": "Honestly, I'd need to be convinced that this new-fangled online booking system is secure and easy to use. If I'm being frank, I've always done things the traditional way and I'm not a fan of relying on technology for something as straightforward as booking a park. \n\nBut, if I had to think of some features that might make me consider using this online system, I'd say:\n\n1. Clear and simple user interface: I don't want to have to spend a lot of time figuring out how to use the system.\n2. Multi-step verification for security: I need to feel like my personal and payment information are safe, so if the system has multiple layers of verification, that'd give me some peace of mind.\n3. Guarantee of available spots: I don't want to book a spot online and then show up to find out it's not available. So, if the system could promise me a spot, that'd be a big selling point.\n4. Option to pay by cheque or cash: I know it's the 21st century and all, but I still prefer not to put my payment information online. If the system allowed for other payment methods, that'd be a big plus.\n5. Good customer support: I'm an old-school kind of guy, and I like to have someone to talk to when I need help. If the system had a real, human customer support, that'd give me some confidence in using it.\n\nNow, if you can show me a system that's got all these features and is easy to use, I might just give it a try. But, I'm not making any promises!",
+                    "error": null
+                },
+                {
+                    "persona_id": "lukas_software_1067",
+                    "persona_name": "Lukas - IT Professional",
+                    "response": "As a practical and efficient individual, I'd want an online park booking system to have the following features to make it a worthwhile tool:\n\n1. **Easy and quick booking process**: A straightforward and user-friendly interface that minimizes the time spent on booking a spot.\n2. **Real-time availability**: The ability to see if a spot is available in real-time, eliminating the need to call or visit the park to check.\n3. **Secure payment**: A reliable and secure payment method, so I can book with confidence.\n4. **Clear and concise information**: Detailed and easily accessible information about the park, including rules, amenities, and any restrictions.\n5. **Multi-device compatibility**: The ability to book from any device, including mobile, to make the process more convenient.\n6. **Confirmation and reminders**: Automated confirmation and reminders about the booking, so I don't forget or misplace the details.\n7. **Cancelation and alteration options**: Flexible options for canceling or modifying a booking, in case of changes in my plans.\n8. **Integration with digital calendars**: The ability to sync the booking with my digital calendar, so I can keep track of my events and appointments more easily.\n\nThese features would make an online park booking system a valuable tool in my daily life, saving me time and effort, and providing a seamless experience.",
+                    "error": null
+                },
+                {
+                    "persona_id": "j\u00fcrgen_senior_6590",
+                    "persona_name": "J\u00fcrgen - Senior Software Engineer",
+                    "response": "As a tech-savvy individual, I'd want an online park booking system that ensures seamless and secure transactions. Key features that would make me want to use such a system are:\n\n1. **Easy registration and login**: A streamlined and secure process for creating an account and logging in.\n2. **Real-time availability**: Instant updates on parking spot availability, to avoid last-minute disappointments.\n3. **Transparency in fees and rules**: Clear and concise information on parking rates, restrictions, and any additional charges or rules.\n4. **Multiple payment options**: Convenient payment methods, such as credit cards, digital wallets, or even cash, to cater to diverse user preferences.\n5. **Confirmation and reminders**: Automated confirmations of bookings, as well as reminders for upcoming bookings, to avoid misunderstandings.\n6. **User-friendly interface and search**: An intuitive and visually appealing platform, with an efficient search function to quickly find the desired parking spot.\n7. **Data security and encryption**: Strong assurances of secure data storage, using industry-standard encryption methods, to safeguard personal and payment information.\n8. **Customer support**: Access to helpful support, such as FAQs, contact information, or live chat, in case I encounter any issues or have questions.",
+                    "error": null
+                },
+                {
+                    "persona_id": "gen_lena_m\u00fcller_6407",
+                    "persona_name": "Lena M\u00fcller",
+                    "response": "As a busy professional in Munich, I'd appreciate the following features in an online park booking system:\n\n1. Easy registration and login process\n2. Clear and intuitive booking interface for selecting a park and time slot\n3. Real-time availability check and confirmation of the booking\n4. Option to book a recurring reservation for regular use (e.g., daily or weekly)\n5. Integration with my digital payment methods for a seamless transaction\n6. Personalized dashboard to view my bookings and manage my account\n7. Mobile-responsive design for on-the-go booking\n8. Push notifications or email reminders for upcoming bookings and any changes\n9. Integration with my city's digital services, such as my digital identity or existing accounts\n10. Clear and detailed information about the parking facilities, including location, opening hours, and amenities.",
+                    "error": null
+                },
+                {
+                    "persona_id": "heinrich_architect_4826",
+                    "persona_name": "Heinrich - Seasoned Architect",
+                    "response": "As an architect, I'd want an online park booking system that's intuitive, efficient, and reduces the administrative burden. \n\nKey features that would make me consider using such a system:\n\n1. **Streamlined process**: A seamless, one-stop experience for booking and managing park bookings, eliminating the need for multiple phone calls, emails, or in-person visits.\n\n2. **Real-time availability**: Instant updates on park availability, ensuring I can secure the desired time slot without unnecessary back-and-forth.\n\n3. **Clear, concise information**: Easy-to-understand layouts, precise details on park rules and amenities, and straightforward payment processing.\n\n4. **Flexibility and customization**: Options for selecting specific amenities, duration, and date range, allowing for precise planning and adaptation to changing needs.\n\n5. **Integration with existing systems**: Compatibility with our office's existing software and databases, minimizing the need for additional training or manual data entry.\n\n6. **Reliability and security**: A system that's backed by a reputable provider, with robust security measures to safeguard our data and transactions.\n\n7. **Multi-platform accessibility**: A responsive, user-friendly interface that can be easily accessed and used on a range of devices, from desktops to mobile devices.\n\nBy providing these features, an online park booking system can significantly improve my workflow and make it a valuable tool for our office.",
+                    "error": null
+                },
+                {
+                    "persona_id": "franz_retired_7813",
+                    "persona_name": "Franz - Retired Engineer",
+                    "response": "To ensure a seamless experience, I would appreciate a clear and user-friendly online park booking system with the following features:\n\n1. Step-by-step booking process with easily understandable language and minimal ambiguity.\n2. A map or clear location information to identify the correct parking spot.\n3. Timely and accurate availability updates to prevent disappointments.\n4. Secure payment processing with multiple payment options.\n5. Confirmation of the booking, including the reserved time, location, and any additional details.\n6. Option to modify or cancel the booking in a straightforward manner, in case of changes.\n7. Clear guidelines on parking rules and restrictions, if any.\n\nBy providing these features, the online park booking system can efficiently meet my needs and expectations, making it a reliable and convenient tool for managing parking in Munich.",
                     "error": null
                 }
             ],
-            "total_personas": 2,
-            "successful": 2,
+            "total_personas": 7,
+            "successful": 7,
             "failed": 0,
-            "collected_at": "2026-01-07T13:36:46.598172",
-            "summary": {
-                "pain_points": [
-                    "long loading times",
-                    "unexpected glitches",
-                    "getting lost in a maze of links and buttons"
-                ],
-                "positive_feedback": [
-                    "simple and straightforward navigation",
-                    "mobile optimization",
-                    "reliability",
-                    "human support",
-                    "clear documentation",
-                    "robust security measures"
-                ],
-                "improvement_suggestions": [
-                    "improve user-friendly interface",
-                    "optimize for mobile devices",
-                    "ensure system reliability and stability",
-                    "add reminders for upcoming bookings",
-                    "provide clear instructions and documentation",
-                    "enhance security and privacy measures",
-                    "offer human customer support"
-                ],
-                "key_themes": [
-                    "time efficiency",
-                    "reliability",
-                    "user experience",
-                    "security and privacy",
-                    "human support"
-                ],
-                "generated_at": "2026-01-14T10:34:32.731017",
-                "model_used": "sauerkraut"
-            }
+            "collected_at": "2026-01-14T14:43:12.423694",
+            "summary": null
         },
         "created_at": "2026-01-05T14:20:44.774757",
-        "updated_at": "2026-01-14T10:34:32.745258"
+        "updated_at": "2026-01-14T14:43:12.427354"
     },
     {
         "id": "buergerbuero_termin",

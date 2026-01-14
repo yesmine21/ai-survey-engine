@@ -1,6 +1,7 @@
 export { HomePage } from './HomePage';
 export { PersonasPage } from './PersonasPage';
 export { PersonaDetailPage } from './PersonaDetailPage';
+export { PersonaFeedbackHistoryPage } from './PersonaFeedbackHistoryPage';
 export { CreatePersonaPage } from './CreatePersonaPage';
 export { EditPersonaPage } from './EditPersonaPage';
 export { GeneratePersonaPage } from './GeneratePersonaPage';

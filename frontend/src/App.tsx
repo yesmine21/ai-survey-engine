@@ -6,6 +6,7 @@ import {
   HomePage,
   PersonasPage,
   PersonaDetailPage,
+  PersonaFeedbackHistoryPage,
   CreatePersonaPage,
   EditPersonaPage,
   GeneratePersonaPage,
@@ -55,6 +56,7 @@ function App() {
             <Route path="/personas/generate" element={<GeneratePersonaPage />} />
             <Route path="/personas/:id" element={<PersonaDetailPage />} />
             <Route path="/personas/:id/edit" element={<EditPersonaPage />} />
+            <Route path="/personas/:personaId/feedback" element={<PersonaFeedbackHistoryPage />} />
 
             {/* Services */}
             <Route path="/services" element={<ServicesPage />} />
