@@ -5,6 +5,7 @@ import { personasApi } from '../api';
 import { getAllConversations, deleteConversation } from '../hooks';
 import type { StoredConversation } from '../hooks';
 import { ConfirmDialog } from '../components/ui';
+import { PersonaAvatar } from '../components/personas';
 import type { Persona } from '../types';
 
 export function MessengerPage() {
@@ -159,17 +160,24 @@ export function MessengerPage() {
             ) : (
               filteredPersonas.map((persona) => {
                 const existingConvo = getExistingConversation(persona.id);
+                const displayName = persona.name.includes(' - ') ? persona.name.split(' - ')[0] : persona.name;
                 return (
                   <button
                     key={persona.id}
                     onClick={() => handlePersonaSelect(persona)}
                     className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors text-left"
                   >
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-semibold flex-shrink-0">
-                      {persona.name.charAt(0).toUpperCase()}
-                    </div>
+                    <PersonaAvatar
+                      personaId={persona.id}
+                      personaName={displayName}
+                      size="md"
+                      ageRange={persona.demographics.age_range || undefined}
+                      occupation={persona.demographics.occupation || undefined}
+                      techSavviness={persona.technology.tech_savviness || undefined}
+                      traits={persona.personality.traits || undefined}
+                    />
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-gray-900">{persona.name}</p>
+                      <p className="font-medium text-gray-900">{displayName}</p>
                       <p className="text-xs text-gray-500 truncate">
                         {existingConvo
                           ? `${existingConvo.messages.length} messages`
@@ -231,7 +239,14 @@ export function MessengerPage() {
         </div>
       ) : (
         <div className="space-y-2">
-          {conversations.map((conversation) => (
+          {conversations.map((conversation) => {
+            // Find persona to get full details
+            const persona = personas.find(p => p.id === conversation.personaId);
+            const displayName = conversation.personaName.includes(' - ')
+              ? conversation.personaName.split(' - ')[0]
+              : conversation.personaName;
+
+            return (
             <Link
               key={conversation.personaId}
               to={`/chat/${conversation.personaId}`}
@@ -239,15 +254,27 @@ export function MessengerPage() {
             >
               <div className="flex items-center gap-4">
                 {/* Avatar */}
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-semibold flex-shrink-0">
-                  {conversation.personaName.charAt(0).toUpperCase()}
-                </div>
+                {persona ? (
+                  <PersonaAvatar
+                    personaId={persona.id}
+                    personaName={displayName}
+                    size="md"
+                    ageRange={persona.demographics.age_range || undefined}
+                    occupation={persona.demographics.occupation || undefined}
+                    techSavviness={persona.technology.tech_savviness || undefined}
+                    traits={persona.personality.traits || undefined}
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-semibold flex-shrink-0">
+                    {displayName.charAt(0).toUpperCase()}
+                  </div>
+                )}
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="font-semibold text-gray-900 truncate">
-                      {conversation.personaName}
+                      {displayName}
                     </h3>
                     <span className="text-xs text-gray-400 flex-shrink-0">
                       {formatDate(conversation.updatedAt)}
@@ -280,7 +307,8 @@ export function MessengerPage() {
                 </div>
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
       )}
 

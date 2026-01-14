@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { personasApi, servicesApi } from '../api';
+import { PersonaAvatar } from '../components/personas';
 import type { Persona, Service } from '../types';
 
 export function HomePage() {
@@ -219,25 +220,34 @@ export function HomePage() {
           </div>
         ) : (
           <div className="flex flex-wrap gap-2">
-            {personas.slice(0, 6).map((persona) => (
+            {personas.slice(0, 6).map((persona) => {
+              const displayName = persona.name.includes(' - ') ? persona.name.split(' - ')[0] : persona.name;
+              return (
               <Link
                 key={persona.id}
                 to={`/chat/${persona.id}`}
                 className="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <div className="w-8 h-8 rounded-full bg-purple-500 flex items-center justify-center text-white text-sm font-medium">
-                  {persona.name.charAt(0).toUpperCase()}
-                </div>
+                <PersonaAvatar
+                  personaId={persona.id}
+                  personaName={displayName}
+                  size="sm"
+                  ageRange={persona.demographics.age_range || undefined}
+                  occupation={persona.demographics.occupation || undefined}
+                  techSavviness={persona.technology.tech_savviness || undefined}
+                  traits={persona.personality.traits || undefined}
+                />
                 <div>
                   <p className="text-sm font-medium text-gray-900">
-                    {persona.name.split(' - ')[0]}
+                    {displayName}
                   </p>
                   <p className="text-xs text-gray-500">
                     {persona.demographics.occupation || 'Persona'}
                   </p>
                 </div>
               </Link>
-            ))}
+              );
+            })}
             {personas.length > 6 && (
               <Link
                 to="/personas"

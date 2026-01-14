@@ -16,27 +16,52 @@ interface PersonaAvatarConfig {
   occupation?: string;
   techSavviness?: string;
   name?: string;
+  traits?: string[];
+}
+
+/**
+ * Detect likely gender from name (for avatar style selection)
+ */
+function detectGenderFromName(name: string): 'male' | 'female' | 'neutral' {
+  const femaleIndicators = ['anna', 'maria', 'emma', 'sophie', 'lisa', 'julia', 'sarah', 'laura', 'elena', 'nina'];
+  const maleIndicators = ['michael', 'thomas', 'andreas', 'stefan', 'peter', 'alexander', 'markus', 'franz', 'hans', 'klaus'];
+
+  const lowerName = name.toLowerCase();
+
+  if (femaleIndicators.some(indicator => lowerName.includes(indicator))) {
+    return 'female';
+  }
+  if (maleIndicators.some(indicator => lowerName.includes(indicator))) {
+    return 'male';
+  }
+  return 'neutral';
 }
 
 /**
  * Select the best avatar style based on persona characteristics
  */
 function selectAvatarStyle(config: PersonaAvatarConfig): AvatarStyle {
-  const { ageRange, occupation, techSavviness } = config;
+  const { ageRange, occupation, techSavviness, name } = config;
+
+  // Female personas get lorelei style (illustrated female avatars)
+  if (name && detectGenderFromName(name) === 'female') {
+    return 'lorelei';
+  }
 
   // Young tech-savvy personas get modern avatars
   if (techSavviness === 'High' || techSavviness === 'Advanced') {
     return 'avataaars';
   }
 
-  // Professional occupations get professional avatars
+  // Professional occupations get professional 3D avatars
   if (occupation?.toLowerCase().includes('engineer') ||
       occupation?.toLowerCase().includes('manager') ||
-      occupation?.toLowerCase().includes('director')) {
+      occupation?.toLowerCase().includes('director') ||
+      occupation?.toLowerCase().includes('consultant')) {
     return 'personas';
   }
 
-  // Older personas get more classic illustrated style
+  // Older personas get classic illustrated style
   if (ageRange && parseInt(ageRange) >= 60) {
     return 'micah';
   }

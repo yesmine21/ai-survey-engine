@@ -10,6 +10,7 @@ interface PersonaAvatarProps {
   ageRange?: string;
   occupation?: string;
   techSavviness?: string;
+  traits?: string[];
 }
 
 // Size mapping
@@ -37,6 +38,7 @@ export function PersonaAvatar({
   ageRange,
   occupation,
   techSavviness,
+  traits,
 }: PersonaAvatarProps) {
   const [imageError, setImageError] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -47,6 +49,7 @@ export function PersonaAvatar({
     occupation,
     techSavviness,
     name: personaName,
+    traits,
   });
   const gradient = getAvatarGradient(personaId);
   const initials = getInitials(personaName);

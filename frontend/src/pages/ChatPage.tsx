@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { personasApi, chatApi, ApiClientError } from '../api';
 import { ChatMessage, ChatInput } from '../components/chat';
 import { ConfirmDialog, ProviderSelector } from '../components/ui';
+import { PersonaAvatar } from '../components/personas';
 import { useConversationStorage } from '../hooks';
 import type { Persona, ChatMessage as ChatMessageType, Attachment, AttachmentData } from '../types';
 
@@ -243,9 +244,15 @@ export function ChatPage() {
 
           {persona && (
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-medium">
-                {initials}
-              </div>
+              <PersonaAvatar
+                personaId={persona.id}
+                personaName={displayName}
+                size="md"
+                ageRange={persona.demographics.age_range || undefined}
+                occupation={persona.demographics.occupation || undefined}
+                techSavviness={persona.technology.tech_savviness || undefined}
+                traits={persona.personality.traits || undefined}
+              />
               <div>
                 <h1 className="text-lg font-semibold text-gray-900">{displayName}</h1>
                 <p className="text-sm text-gray-500">
@@ -319,14 +326,27 @@ export function ChatPage() {
                   message={message}
                   personaName={displayName}
                   personaInitials={initials}
+                  personaId={persona?.id}
+                  ageRange={persona?.demographics.age_range || undefined}
+                  occupation={persona?.demographics.occupation || undefined}
+                  techSavviness={persona?.technology.tech_savviness || undefined}
+                  traits={persona?.personality.traits || undefined}
                   onAudioGenerated={handleAudioGenerated}
                 />
               ))}
               {sending && (
                 <div className="flex gap-3">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-sm font-medium">
-                    {initials}
-                  </div>
+                  {persona && (
+                    <PersonaAvatar
+                      personaId={persona.id}
+                      personaName={displayName}
+                      size="sm"
+                      ageRange={persona.demographics.age_range || undefined}
+                      occupation={persona.demographics.occupation || undefined}
+                      techSavviness={persona.technology.tech_savviness || undefined}
+                      traits={persona.personality.traits || undefined}
+                    />
+                  )}
                   <div className="flex flex-col items-start">
                     <span className="text-xs text-gray-500 mb-1 px-1">{displayName}</span>
                     <div className="bg-gray-100 rounded-2xl rounded-bl-md px-4 py-3">
