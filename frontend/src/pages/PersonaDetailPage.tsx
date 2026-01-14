@@ -321,6 +321,91 @@ export function PersonaDetailPage() {
         </div>
       )}
 
+      {/* New Profile Sections */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Accessibility & Identity */}
+        {(persona.accessibility?.accessibility_needs || persona.accessibility?.assistive_technology ||
+          persona.identity?.sexual_orientation || persona.identity?.gender_identity) && (
+          <div className="card">
+            <h2 className="font-semibold text-gray-900 mb-3">Identity & Accessibility</h2>
+            <dl className="space-y-2">
+              {persona.identity?.sexual_orientation && (
+                <div>
+                  <dt className="text-sm text-gray-500">Sexual Orientation</dt>
+                  <dd className="text-gray-900">{persona.identity.sexual_orientation}</dd>
+                </div>
+              )}
+              {persona.identity?.gender_identity && (
+                <div>
+                  <dt className="text-sm text-gray-500">Gender Identity</dt>
+                  <dd className="text-gray-900">{persona.identity.gender_identity}</dd>
+                </div>
+              )}
+              {persona.accessibility?.accessibility_needs && (
+                <div>
+                  <dt className="text-sm text-gray-500">Accessibility Needs</dt>
+                  <dd className="text-gray-900">{persona.accessibility.accessibility_needs}</dd>
+                </div>
+              )}
+              {persona.accessibility?.assistive_technology && (
+                <div>
+                  <dt className="text-sm text-gray-500">Assistive Technology</dt>
+                  <dd className="text-gray-900">{persona.accessibility.assistive_technology}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        )}
+
+        {/* Family & Household */}
+        {(persona.family?.household_type || persona.family?.dependents) && (
+          <div className="card">
+            <h2 className="font-semibold text-gray-900 mb-3">Family & Household</h2>
+            <dl className="space-y-2">
+              {persona.family?.household_type && (
+                <div>
+                  <dt className="text-sm text-gray-500">Household Type</dt>
+                  <dd className="text-gray-900">{persona.family.household_type}</dd>
+                </div>
+              )}
+              {persona.family?.dependents && (
+                <div>
+                  <dt className="text-sm text-gray-500">Dependents</dt>
+                  <dd className="text-gray-900">{persona.family.dependents}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        )}
+      </div>
+
+      {/* Socioeconomic Context */}
+      {(persona.socioeconomic?.employment_status || persona.socioeconomic?.housing_situation || persona.socioeconomic?.income_level) && (
+        <div className="card">
+          <h2 className="font-semibold text-gray-900 mb-3">Socioeconomic Context</h2>
+          <dl className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {persona.socioeconomic?.employment_status && (
+              <div>
+                <dt className="text-sm text-gray-500">Employment Status</dt>
+                <dd className="text-gray-900">{persona.socioeconomic.employment_status}</dd>
+              </div>
+            )}
+            {persona.socioeconomic?.housing_situation && (
+              <div>
+                <dt className="text-sm text-gray-500">Housing Situation</dt>
+                <dd className="text-gray-900">{persona.socioeconomic.housing_situation}</dd>
+              </div>
+            )}
+            {persona.socioeconomic?.income_level && (
+              <div>
+                <dt className="text-sm text-gray-500">Income Level</dt>
+                <dd className="text-gray-900">{persona.socioeconomic.income_level}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
+      )}
+
       {/* Action Buttons */}
       <div className="flex gap-4">
         <Link to={`/chat/${persona.id}`} className="btn btn-primary">

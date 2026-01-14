@@ -32,6 +32,27 @@ export interface BehavioralProfile {
   risk_tolerance: string | null;
 }
 
+export interface AccessibilityProfile {
+  accessibility_needs: string | null;
+  assistive_technology: string | null;
+}
+
+export interface IdentityProfile {
+  sexual_orientation: string | null;
+  gender_identity: string | null;
+}
+
+export interface FamilyProfile {
+  household_type: string | null;
+  dependents: string | null;
+}
+
+export interface SocioeconomicProfile {
+  employment_status: string | null;
+  housing_situation: string | null;
+  income_level: string | null;
+}
+
 export interface Persona {
   id: string;
   name: string;
@@ -42,6 +63,10 @@ export interface Persona {
   technology: TechnologyProfile;
   values_and_goals: ValuesAndGoals;
   behavior: BehavioralProfile;
+  accessibility: AccessibilityProfile;
+  identity: IdentityProfile;
+  family: FamilyProfile;
+  socioeconomic: SocioeconomicProfile;
 }
 
 // For creating/updating personas (all fields optional except required ones)
@@ -55,6 +80,10 @@ export interface PersonaCreate {
   technology?: Partial<TechnologyProfile>;
   values_and_goals?: Partial<ValuesAndGoals>;
   behavior?: Partial<BehavioralProfile>;
+  accessibility?: Partial<AccessibilityProfile>;
+  identity?: Partial<IdentityProfile>;
+  family?: Partial<FamilyProfile>;
+  socioeconomic?: Partial<SocioeconomicProfile>;
 }
 
 export type PersonaUpdate = Partial<PersonaCreate>;

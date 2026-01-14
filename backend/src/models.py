@@ -44,6 +44,27 @@ class BehavioralProfile(BaseModel):
     attention_span: str | None = Field(default=None, description="Focus duration")
     risk_tolerance: str | None = Field(default=None, description="Comfort with new things")
 
+class AccessibilityProfile(BaseModel):
+    """Accessibility needs and assistive technology"""
+    accessibility_needs: str | None = Field(default=None, description="Physical accessibility requirements (e.g., 'Wheelchair user', 'Visual impairment', 'None')")
+    assistive_technology: str | None = Field(default=None, description="Assistive technology used (e.g., 'Screen reader', 'None')")
+
+class IdentityProfile(BaseModel):
+    """Sexual orientation and gender identity"""
+    sexual_orientation: str | None = Field(default=None, description="Sexual orientation")
+    gender_identity: str | None = Field(default=None, description="Gender identity")
+
+class FamilyProfile(BaseModel):
+    """Family and household context"""
+    household_type: str | None = Field(default=None, description="Type of household (e.g., 'Single', 'Couple', 'Family with children', 'Multi-generational')")
+    dependents: str | None = Field(default=None, description="Dependents (e.g., '2 children under 10', 'Elderly parent', 'None')")
+
+class SocioeconomicProfile(BaseModel):
+    """Socioeconomic context"""
+    employment_status: str | None = Field(default=None, description="Employment status (e.g., 'Employed full-time', 'Retired', 'Student', 'Unemployed')")
+    housing_situation: str | None = Field(default=None, description="Housing situation (e.g., 'Owner', 'Renter')")
+    income_level: str | None = Field(default=None, description="Income level (e.g., 'Low', 'Middle', 'High')")
+
 class Persona(BaseModel):
     """A synthetic persona who will answer the survey"""
     # Core Identity
@@ -51,13 +72,17 @@ class Persona(BaseModel):
     name: str = Field(..., description="Display name")
     system_prompt: str = Field(..., description="Description of the persona")
     temperature_offset: float = Field(default=0.0, description="Adjust response randomness")
-    
+
     # Categorized Information
     demographics: Demographics = Field(default_factory=Demographics)
     personality: PersonalityInfo = Field(default_factory=PersonalityInfo)
     technology: TechnologyProfile = Field(default_factory=TechnologyProfile)
     values_and_goals: ValuesAndGoals = Field(default_factory=ValuesAndGoals)
     behavior: BehavioralProfile = Field(default_factory=BehavioralProfile)
+    accessibility: AccessibilityProfile = Field(default_factory=AccessibilityProfile)
+    identity: IdentityProfile = Field(default_factory=IdentityProfile)
+    family: FamilyProfile = Field(default_factory=FamilyProfile)
+    socioeconomic: SocioeconomicProfile = Field(default_factory=SocioeconomicProfile)
 
 class StoredPersonaFeedback(BaseModel):
     """Stored feedback from a single persona."""
