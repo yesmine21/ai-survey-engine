@@ -13,6 +13,7 @@ export function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string>('all');
 
   useEffect(() => {
     async function fetchServices() {
@@ -36,6 +37,12 @@ export function ServicesPage() {
     fetchServices();
   }, []);
 
+  // Filter services based on status
+  const filteredServices = services.filter((service) => {
+    if (statusFilter === 'all') return true;
+    return service.status === statusFilter;
+  });
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -50,6 +57,40 @@ export function ServicesPage() {
           + New Service
         </Link>
       </div>
+
+      {/* Filters */}
+      {!loading && !error && services.length > 0 && (
+        <div className="flex items-center gap-4 bg-gray-50 rounded-lg p-4 border border-gray-200">
+          <div className="flex items-center gap-2">
+            <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+            <span className="text-sm font-medium text-gray-700">Filter by:</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="status-filter" className="text-sm text-gray-600">Status:</label>
+            <select
+              id="status-filter"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="all">All ({services.length})</option>
+              <option value="draft">Draft ({services.filter(s => s.status === 'draft').length})</option>
+              <option value="active">Active ({services.filter(s => s.status === 'active').length})</option>
+              <option value="completed">Completed ({services.filter(s => s.status === 'completed').length})</option>
+            </select>
+          </div>
+          {statusFilter !== 'all' && (
+            <button
+              onClick={() => setStatusFilter('all')}
+              className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Loading State */}
       {loading && (
@@ -105,7 +146,7 @@ export function ServicesPage() {
         </div>
       )}
 
-      {/* Empty State */}
+      {/* Empty State - No services at all */}
       {!loading && !error && services.length === 0 && (
         <div className="card text-center py-12">
           <div className="text-gray-400 mb-4">
@@ -135,8 +176,29 @@ export function ServicesPage() {
         </div>
       )}
 
+      {/* Empty State - No results after filtering */}
+      {!loading && !error && services.length > 0 && filteredServices.length === 0 && (
+        <div className="card text-center py-12">
+          <div className="text-gray-400 mb-4">
+            <svg className="w-12 h-12 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 className="text-lg font-medium text-gray-900 mb-1">No services found</h3>
+          <p className="text-gray-500 mb-4">
+            No services match the selected filters.
+          </p>
+          <button
+            onClick={() => setStatusFilter('all')}
+            className="btn btn-secondary inline-flex"
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
+
       {/* Services List */}
-      {!loading && !error && services.length > 0 && (
+      {!loading && !error && filteredServices.length > 0 && (
         <div className="card p-0 overflow-hidden">
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
@@ -159,7 +221,7 @@ export function ServicesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {services.map((service) => (
+              {filteredServices.map((service) => (
                 <tr
                   key={service.id}
                   className="hover:bg-gray-50 transition-colors"
@@ -208,9 +270,9 @@ export function ServicesPage() {
       )}
 
       {/* Stats Footer */}
-      {!loading && !error && services.length > 0 && (
+      {!loading && !error && filteredServices.length > 0 && (
         <div className="text-sm text-gray-500 text-center pt-4 border-t border-gray-100">
-          {services.length} service{services.length !== 1 ? 's' : ''} available
+          Showing {filteredServices.length} of {services.length} service{services.length !== 1 ? 's' : ''}
         </div>
       )}
     </div>

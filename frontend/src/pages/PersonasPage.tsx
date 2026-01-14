@@ -32,6 +32,10 @@ export function PersonasPage() {
   const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'card' | 'list'>('card');
 
+  // Filter states
+  const [ageFilter, setAgeFilter] = useState<string>('all');
+  const [techFilter, setTechFilter] = useState<string>('all');
+
   useEffect(() => {
     async function fetchPersonas() {
       try {
@@ -53,6 +57,24 @@ export function PersonasPage() {
 
     fetchPersonas();
   }, []);
+
+  // Get unique values for filters
+  const uniqueAges = Array.from(new Set(personas.map(p => p.demographics.age_range).filter(Boolean)));
+  const uniqueTechLevels = Array.from(new Set(personas.map(p => p.technology.tech_savviness).filter(Boolean)));
+
+  // Filter personas
+  const filteredPersonas = personas.filter((persona) => {
+    if (ageFilter !== 'all' && persona.demographics.age_range !== ageFilter) return false;
+    if (techFilter !== 'all' && persona.technology.tech_savviness !== techFilter) return false;
+    return true;
+  });
+
+  const clearFilters = () => {
+    setAgeFilter('all');
+    setTechFilter('all');
+  };
+
+  const hasActiveFilters = ageFilter !== 'all' || techFilter !== 'all';
 
   return (
     <div className="space-y-6">
@@ -106,6 +128,65 @@ export function PersonasPage() {
           </Link>
         </div>
       </div>
+
+      {/* Filters */}
+      {!loading && !error && personas.length > 0 && (
+        <div className="bg-gray-50 rounded-lg p-4 border border-gray-200 space-y-3">
+          <div className="flex items-center gap-2">
+            <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+            <span className="text-sm font-medium text-gray-700">Filter by:</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            {/* Age Filter */}
+            <div className="flex items-center gap-2">
+              <label htmlFor="age-filter" className="text-sm text-gray-600">Age:</label>
+              <select
+                id="age-filter"
+                value={ageFilter}
+                onChange={(e) => setAgeFilter(e.target.value)}
+                className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="all">All</option>
+                {uniqueAges.sort().map((age) => (
+                  <option key={age} value={age}>
+                    {age}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Tech Level Filter */}
+            <div className="flex items-center gap-2">
+              <label htmlFor="tech-filter" className="text-sm text-gray-600">Tech Level:</label>
+              <select
+                id="tech-filter"
+                value={techFilter}
+                onChange={(e) => setTechFilter(e.target.value)}
+                className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="all">All</option>
+                {uniqueTechLevels.map((tech) => (
+                  <option key={tech} value={tech}>
+                    {tech}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Clear Filters */}
+            {hasActiveFilters && (
+              <button
+                onClick={clearFilters}
+                className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Loading State */}
       {loading && (
@@ -161,7 +242,7 @@ export function PersonasPage() {
         </div>
       )}
 
-      {/* Empty State */}
+      {/* Empty State - No personas at all */}
       {!loading && !error && personas.length === 0 && (
         <div className="card text-center py-12">
           <div className="text-gray-400 mb-4">
@@ -191,13 +272,34 @@ export function PersonasPage() {
         </div>
       )}
 
+      {/* Empty State - No results after filtering */}
+      {!loading && !error && personas.length > 0 && filteredPersonas.length === 0 && (
+        <div className="card text-center py-12">
+          <div className="text-gray-400 mb-4">
+            <svg className="w-12 h-12 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 className="text-lg font-medium text-gray-900 mb-1">No personas found</h3>
+          <p className="text-gray-500 mb-4">
+            No personas match the selected filters.
+          </p>
+          <button
+            onClick={clearFilters}
+            className="btn btn-secondary inline-flex"
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
+
       {/* Personas Display */}
-      {!loading && !error && personas.length > 0 && (
+      {!loading && !error && filteredPersonas.length > 0 && (
         <>
           {viewMode === 'card' ? (
             /* Card View */
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {personas.map((persona) => (
+              {filteredPersonas.map((persona) => (
                 <PersonaCard key={persona.id} persona={persona} />
               ))}
             </div>
@@ -225,7 +327,7 @@ export function PersonasPage() {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {personas.map((persona) => {
+                  {filteredPersonas.map((persona) => {
                     const displayName = getDisplayName(persona.name);
                     return (
                     <tr key={persona.id} className="hover:bg-gray-50 transition-colors">
@@ -306,9 +408,9 @@ export function PersonasPage() {
       )}
 
       {/* Stats Footer */}
-      {!loading && !error && personas.length > 0 && (
+      {!loading && !error && filteredPersonas.length > 0 && (
         <div className="text-sm text-gray-500 text-center pt-4 border-t border-gray-100">
-          {personas.length} persona{personas.length !== 1 ? 's' : ''} available
+          Showing {filteredPersonas.length} of {personas.length} persona{personas.length !== 1 ? 's' : ''}
         </div>
       )}
     </div>
