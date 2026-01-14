@@ -58,8 +58,11 @@ def calculate_similarity(persona1: Persona, persona2: Persona) -> float:
     )
 
 def is_duplicate(new_persona: Persona, existing_personas: list[Persona], threshold: float = 0.85):
+    # Only check for exact name matches now (relaxed from similarity check)
+    new_name = new_persona.name.lower().strip()
     for existing in existing_personas:
-        if calculate_similarity(new_persona, existing) >= threshold:
+        existing_name = existing.name.lower().strip()
+        if new_name == existing_name:
             return True, existing.name
     return False, None
 

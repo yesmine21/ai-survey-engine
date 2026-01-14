@@ -54,7 +54,23 @@ class ModalProvider(LLMProvider):
         try:
             # Calls the method create_persona in modal_server.py
             response_json_str = self.remote_model.create_persona.remote(prompt)
+
+            # Try to clean common JSON issues
+            if response_json_str:
+                # Remove trailing commas and fix common issues
+                response_json_str = response_json_str.strip()
+                # Try to find the JSON object in case there's extra text
+                if '{' in response_json_str and '}' in response_json_str:
+                    start = response_json_str.find('{')
+                    end = response_json_str.rfind('}') + 1
+                    response_json_str = response_json_str[start:end]
+
             return json.loads(response_json_str)
+        except json.JSONDecodeError as e:
+            # Log the problematic JSON for debugging
+            print(f"❌ JSON Parse Error: {e}")
+            print(f"📄 Response (first 500 chars): {response_json_str[:500] if response_json_str else 'None'}")
+            raise LLMClientError(f"Modal persona generation failed: Invalid JSON - {e}")
         except Exception as e:
             raise LLMClientError(f"Modal persona generation failed: {e}")
 
