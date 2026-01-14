@@ -80,7 +80,7 @@ def generate_persona(
     age_range: Optional[str] = None,
     occupation: Optional[str] = None,
     tech_savviness: Optional[str] = None,
-    max_retries: int = 3,
+    max_retries: int = 10,  # Increased from 3 to 10
     similarity_threshold: float = 0.85
 ) -> Optional[Persona]:
     """
@@ -99,6 +99,7 @@ def generate_persona(
         f"Create a detailed, realistic user persona for a Munich city services app.\n"
         f"Context: {MUNICH_CONTEXT}\n"
         f"Requirements:\n{constraint_str}\n\n"
+        "IMPORTANT: Use diverse German surnames (not just Müller - try Schmidt, Weber, Wagner, Becker, etc.).\n"
         "Generate a JSON object with: name, system_prompt, age_range, occupation, "
         "education, tech_savviness, traits (list), values (list), frustrations (list), "
         "sexual_orientation, gender_identity, household_type, employment_status, housing_situation, income_level."
