@@ -1,33 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { personasApi, ApiClientError } from '../api';
-import { PersonaCard } from '../components/personas';
+import { PersonaCard, PersonaAvatar } from '../components/personas';
 import type { Persona } from '../types';
-
-// Generate avatar color based on persona id (matching PersonaCard)
-function getAvatarColor(id: string): string {
-  const colors = [
-    'bg-blue-500',
-    'bg-emerald-500',
-    'bg-purple-500',
-    'bg-amber-500',
-    'bg-rose-500',
-    'bg-cyan-500',
-    'bg-indigo-500',
-    'bg-teal-500',
-  ];
-  const index = id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  return colors[index % colors.length];
-}
-
-// Get initials from name (matching PersonaCard)
-function getInitials(name: string): string {
-  const parts = name.split(' ').filter(p => p.length > 0);
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
-  return name.slice(0, 2).toUpperCase();
-}
 
 // Tech savviness badge color (matching PersonaCard)
 function getTechBadgeStyle(level: string | null): string {
@@ -256,9 +231,14 @@ export function PersonasPage() {
                     <tr key={persona.id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className={`w-10 h-10 rounded-full ${getAvatarColor(persona.id)} flex items-center justify-center text-white font-semibold flex-shrink-0`}>
-                            {getInitials(displayName)}
-                          </div>
+                          <PersonaAvatar
+                            personaId={persona.id}
+                            personaName={displayName}
+                            size="md"
+                            ageRange={persona.demographics.age_range || undefined}
+                            occupation={persona.demographics.occupation || undefined}
+                            techSavviness={persona.technology.tech_savviness || undefined}
+                          />
                           <div className="min-w-0">
                             <div className="font-medium text-gray-900 truncate">{displayName}</div>
                             <div className="text-sm text-gray-500 truncate">{persona.id}</div>
