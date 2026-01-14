@@ -104,14 +104,110 @@ class ModalProvider(LLMProvider):
         except Exception as e:
             raise LLMClientError(f"Modal chat failed: {e}")
 
-    def get_multimodal_feedback(self, *args, **kwargs):
-        raise NotImplementedError("Multimodal feedback not implemented for Modal yet.")
+    def get_multimodal_feedback(self, persona: Persona, messages: List[Dict]) -> str:
+        """Get feedback with support for multimodal content (text + documents).
 
-    def analyze_image(self, *args, **kwargs):
-        raise NotImplementedError("Image analysis not implemented for Modal yet.")
+        Args:
+            persona: The persona providing feedback
+            messages: List of messages (OpenAI format with content arrays)
 
-    def transcribe_audio(self, *args, **kwargs):
-        raise NotImplementedError("Audio transcription not implemented for Modal yet.")
+        Returns:
+            Natural language response from persona
 
-    def text_to_speech(self, *args, **kwargs):
-        raise NotImplementedError("TTS not implemented for Modal yet.")
+        Raises:
+            LLMClientError: If API call fails or images are provided (not supported)
+
+        Note:
+            Modal/Sauerkraut only supports text. Document text is supported,
+            but images will raise an error.
+        """
+        try:
+            from src.utils import PromptBuilder
+
+            # Build persona system prompt
+            system_prompt = PromptBuilder.build_system_prompt(persona)
+
+            # Extract text from messages
+            prompt_parts = [f"System: {system_prompt}"]
+
+            for msg in messages:
+                role = msg.get("role", "user")
+                content = msg.get("content")
+
+                # Handle content arrays (multimodal messages)
+                if isinstance(content, list):
+                    text_parts = []
+                    has_images = False
+
+                    for item in content:
+                        if item.get("type") == "text":
+                            text_parts.append(item.get("text", ""))
+                        elif item.get("type") == "image_url":
+                            has_images = True
+
+                    # Modal/Sauerkraut doesn't support vision
+                    if has_images:
+                        raise LLMClientError(
+                            "Image analysis is not supported by Modal/Sauerkraut. "
+                            "Please use OpenAI provider for image analysis, or Ollama with LLaVA model."
+                        )
+
+                    # Combine text parts
+                    combined_text = " ".join(text_parts)
+                    if role == "user":
+                        prompt_parts.append(f"User: {combined_text}")
+                    elif role == "assistant":
+                        prompt_parts.append(f"Assistant: {combined_text}")
+
+                # Handle simple text content
+                elif isinstance(content, str):
+                    if role == "user":
+                        prompt_parts.append(f"User: {content}")
+                    elif role == "assistant":
+                        prompt_parts.append(f"Assistant: {content}")
+
+            # Add assistant prefix to get response
+            prompt_parts.append("Assistant:")
+            full_prompt = "\n".join(prompt_parts)
+
+            # Call Modal chat endpoint
+            response_text = self.remote_model.chat.remote(full_prompt)
+            return response_text.strip()
+
+        except LLMClientError:
+            raise
+        except Exception as e:
+            raise LLMClientError(f"Modal multimodal chat failed: {e}")
+
+    def analyze_image(self, image_data: str, prompt: str, persona: Persona) -> str:
+        """Modal/Sauerkraut does not support image analysis.
+
+        Raises:
+            LLMClientError: Always - Modal doesn't have vision support
+        """
+        raise LLMClientError(
+            "Image analysis is not supported by Modal/Sauerkraut. "
+            "Please use OpenAI provider (GPT-4 Vision) or Ollama provider (LLaVA model) for image analysis."
+        )
+
+    def transcribe_audio(self, audio_path: str, language: str = None) -> Dict:
+        """Modal does not support audio transcription.
+
+        Raises:
+            LLMClientError: Always - Modal doesn't have Whisper equivalent
+        """
+        raise LLMClientError(
+            "Audio transcription is not supported by Modal. "
+            "Please use OpenAI provider for Whisper transcription."
+        )
+
+    def text_to_speech(self, text: str, voice: str = "alloy", speed: float = 1.0) -> Dict:
+        """Modal does not support text-to-speech.
+
+        Raises:
+            LLMClientError: Always - Modal doesn't have TTS
+        """
+        raise LLMClientError(
+            "Text-to-speech is not supported by Modal. "
+            "Please use OpenAI provider for TTS generation."
+        )
