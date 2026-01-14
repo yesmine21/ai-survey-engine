@@ -11,6 +11,10 @@ export function GeneratePersonaPage() {
   const [ageRange, setAgeRange] = useState<string>('');
   const [occupation, setOccupation] = useState<string>('');
   const [techSavviness, setTechSavviness] = useState<string>('');
+  const [sexualOrientation, setSexualOrientation] = useState<string>('');
+  const [customOrientation, setCustomOrientation] = useState<string>('');
+  const [genderIdentity, setGenderIdentity] = useState<string>('');
+  const [customGender, setCustomGender] = useState<string>('');
   const [batchMode, setBatchMode] = useState(false);
   const [batchCount, setBatchCount] = useState(3);
   const [provider, setProvider] = useState('openai');
@@ -39,6 +43,8 @@ export function GeneratePersonaPage() {
         age_range: ageRange || null,
         occupation: occupation || null,
         tech_savviness: techSavviness || null,
+        sexual_orientation: sexualOrientation === 'Other' ? customOrientation : sexualOrientation || null,
+        gender_identity: genderIdentity === 'Other' ? customGender : genderIdentity || null,
         provider: provider as any,
         model: model,
       });
@@ -246,6 +252,75 @@ export function GeneratePersonaPage() {
                 <option value="Tech-savvy">Tech-savvy</option>
                 <option value="Advanced">Advanced</option>
               </select>
+            </div>
+
+            {/* Sexual Orientation */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Sexual Orientation
+              </label>
+              <select
+                value={sexualOrientation}
+                onChange={(e) => setSexualOrientation(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="">Any Orientation</option>
+                <option value="Heterosexual">Heterosexual</option>
+                <option value="Gay">Gay</option>
+                <option value="Lesbian">Lesbian</option>
+                <option value="Bisexual">Bisexual</option>
+                <option value="Pansexual">Pansexual</option>
+                <option value="Asexual">Asexual</option>
+                <option value="Queer">Queer</option>
+                <option value="Questioning">Questioning</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+                <option value="Other">Other</option>
+              </select>
+
+              {/* Custom orientation input - shows when "Other" is selected */}
+              {sexualOrientation === 'Other' && (
+                <input
+                  type="text"
+                  value={customOrientation}
+                  onChange={(e) => setCustomOrientation(e.target.value)}
+                  placeholder="Please specify..."
+                  className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              )}
+            </div>
+
+            {/* Gender Identity */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Gender Identity
+              </label>
+              <select
+                value={genderIdentity}
+                onChange={(e) => setGenderIdentity(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="">Any Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Non-binary">Non-binary</option>
+                <option value="Genderfluid">Genderfluid</option>
+                <option value="Genderqueer">Genderqueer</option>
+                <option value="Agender">Agender</option>
+                <option value="Transgender">Transgender</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+                <option value="Other">Other</option>
+              </select>
+
+              {/* Custom gender input - shows when "Other" is selected */}
+              {genderIdentity === 'Other' && (
+                <input
+                  type="text"
+                  value={customGender}
+                  onChange={(e) => setCustomGender(e.target.value)}
+                  placeholder="Please specify..."
+                  className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              )}
             </div>
           </div>
         )}

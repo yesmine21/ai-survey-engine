@@ -310,6 +310,8 @@ export interface GeneratePersonaRequest {
   age_range?: string | null;
   occupation?: string | null;
   tech_savviness?: string | null;
+  sexual_orientation?: string | null;
+  gender_identity?: string | null;
 }
 
 export interface GenerateBatchRequest {

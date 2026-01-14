@@ -65,7 +65,11 @@ class ModalProvider(LLMProvider):
                     end = response_json_str.rfind('}') + 1
                     response_json_str = response_json_str[start:end]
 
-            return json.loads(response_json_str)
+            parsed_data = json.loads(response_json_str)
+            # Debug: Print what fields we got
+            print(f"📊 Generated fields: {list(parsed_data.keys())}")
+            print(f"📊 New fields present: sexual_orientation={parsed_data.get('sexual_orientation')}, gender_identity={parsed_data.get('gender_identity')}, household_type={parsed_data.get('household_type')}")
+            return parsed_data
         except json.JSONDecodeError as e:
             # Log the problematic JSON for debugging
             print(f"❌ JSON Parse Error: {e}")
@@ -98,7 +102,16 @@ class ModalProvider(LLMProvider):
         if service_context and service_context.strip():
             scene = f"SCENE: You are evaluating '{service_context}'. Critique it based on your frustrations."
         else:
-            scene = "SCENE: You are having a casual conversation. Be natural."
+            scene = (
+                "SCENE: You are having a conversation.\n\n"
+                "CRITICAL INSTRUCTIONS:\n"
+                "- Stay true to YOUR character - your traits, communication style, and values\n"
+                "- Express genuine opinions and emotions\n"
+                "- Disagree when something doesn't align with your perspective\n"
+                "- Show impatience, skepticism, or frustration if that matches your personality\n"
+                "- DO NOT default to being agreeable or overly polite\n"
+                "- React authentically based on YOUR frustrations and personality\n"
+            )
 
         history_str = ""
         if conversation_history:

@@ -2,7 +2,8 @@ import json
 from datetime import datetime
 from src.models import (
     Persona, Demographics, PersonalityInfo, TechnologyProfile,
-    ValuesAndGoals, BehavioralProfile
+    ValuesAndGoals, BehavioralProfile, AccessibilityProfile,
+    IdentityProfile, FamilyProfile, SocioeconomicProfile
 )
 from src.exceptions import LLMClientError
 from src.database import get_db_connection
@@ -23,7 +24,11 @@ class PersonaManager:
             personality=PersonalityInfo(**json.loads(row['personality_json'])) if row['personality_json'] else PersonalityInfo(),
             technology=TechnologyProfile(**json.loads(row['technology_json'])) if row['technology_json'] else TechnologyProfile(),
             values_and_goals=ValuesAndGoals(**json.loads(row['values_goals_json'])) if row['values_goals_json'] else ValuesAndGoals(),
-            behavior=BehavioralProfile(**json.loads(row['behavior_json'])) if row['behavior_json'] else BehavioralProfile()
+            behavior=BehavioralProfile(**json.loads(row['behavior_json'])) if row['behavior_json'] else BehavioralProfile(),
+            accessibility=AccessibilityProfile(**json.loads(row['accessibility_json'])) if row['accessibility_json'] else AccessibilityProfile(),
+            identity=IdentityProfile(**json.loads(row['identity_json'])) if row['identity_json'] else IdentityProfile(),
+            family=FamilyProfile(**json.loads(row['family_json'])) if row['family_json'] else FamilyProfile(),
+            socioeconomic=SocioeconomicProfile(**json.loads(row['socioeconomic_json'])) if row['socioeconomic_json'] else SocioeconomicProfile()
         )
 
     def get_all(self) -> list[Persona]:
@@ -78,8 +83,9 @@ class PersonaManager:
                         is_ai_generated, generation_model,
                         demographics_json, personality_json, technology_json,
                         values_goals_json, behavior_json,
+                        accessibility_json, identity_json, family_json, socioeconomic_json,
                         created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     persona.id,
                     persona.name,
@@ -92,6 +98,10 @@ class PersonaManager:
                     json.dumps(persona.technology.model_dump()),
                     json.dumps(persona.values_and_goals.model_dump()),
                     json.dumps(persona.behavior.model_dump()),
+                    json.dumps(persona.accessibility.model_dump()) if persona.accessibility else None,
+                    json.dumps(persona.identity.model_dump()) if persona.identity else None,
+                    json.dumps(persona.family.model_dump()) if persona.family else None,
+                    json.dumps(persona.socioeconomic.model_dump()) if persona.socioeconomic else None,
                     datetime.now().isoformat(),
                     datetime.now().isoformat()
                 ))
@@ -125,6 +135,10 @@ class PersonaManager:
                         technology_json = ?,
                         values_goals_json = ?,
                         behavior_json = ?,
+                        accessibility_json = ?,
+                        identity_json = ?,
+                        family_json = ?,
+                        socioeconomic_json = ?,
                         updated_at = ?
                     WHERE id = ?
                 """, (
@@ -136,6 +150,10 @@ class PersonaManager:
                     json.dumps(updated_persona.technology.model_dump()),
                     json.dumps(updated_persona.values_and_goals.model_dump()),
                     json.dumps(updated_persona.behavior.model_dump()),
+                    json.dumps(updated_persona.accessibility.model_dump()) if updated_persona.accessibility else None,
+                    json.dumps(updated_persona.identity.model_dump()) if updated_persona.identity else None,
+                    json.dumps(updated_persona.family.model_dump()) if updated_persona.family else None,
+                    json.dumps(updated_persona.socioeconomic.model_dump()) if updated_persona.socioeconomic else None,
                     datetime.now().isoformat(),
                     persona_id
                 ))

@@ -83,6 +83,8 @@ def generate_persona(
     age_range: Optional[str] = None,
     occupation: Optional[str] = None,
     tech_savviness: Optional[str] = None,
+    sexual_orientation: Optional[str] = None,
+    gender_identity: Optional[str] = None,
     max_retries: int = 10,  # Increased from 3 to 10
     similarity_threshold: float = 0.85
 ) -> Optional[Persona]:
@@ -94,6 +96,8 @@ def generate_persona(
     if age_range: constraints.append(f"- Age range: {age_range}")
     if occupation: constraints.append(f"- Occupation: {occupation}")
     if tech_savviness: constraints.append(f"- Tech savviness: {tech_savviness}")
+    if sexual_orientation: constraints.append(f"- Sexual orientation: {sexual_orientation}")
+    if gender_identity: constraints.append(f"- Gender identity: {gender_identity}")
 
     constraint_str = "\n".join(constraints) if constraints else "No specific constraints."
 
@@ -123,6 +127,15 @@ def generate_persona(
             # Generate a random ID since the model doesn't provide one
             safe_name = data.get("name", "unknown").split(" - ")[0].lower().replace(" ", "_")
             random_id = f"gen_{safe_name}_{random.randint(1000, 9999)}"
+
+            # Debug: Check what we got from Modal
+            print(f"🔍 Received from Modal:")
+            print(f"  - sexual_orientation: {data.get('sexual_orientation')}")
+            print(f"  - gender_identity: {data.get('gender_identity')}")
+            print(f"  - household_type: {data.get('household_type')}")
+            print(f"  - employment_status: {data.get('employment_status')}")
+            print(f"  - housing_situation: {data.get('housing_situation')}")
+            print(f"  - income_level: {data.get('income_level')}")
 
             new_persona = Persona(
                 id=random_id,

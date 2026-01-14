@@ -77,6 +77,49 @@ const RISK_TOLERANCE = [
   { value: 'Adventurous', label: 'Adventurous - Eager to try new things' },
 ];
 
+const ACCESSIBILITY_NEEDS = [
+  { value: 'None', label: 'None' },
+  { value: 'Wheelchair user', label: 'Wheelchair user' },
+  { value: 'Visual impairment', label: 'Visual impairment' },
+  { value: 'Hearing impairment', label: 'Hearing impairment' },
+  { value: 'Cognitive disability', label: 'Cognitive disability' },
+];
+
+const ASSISTIVE_TECHNOLOGY = [
+  { value: 'None', label: 'None' },
+  { value: 'Screen reader', label: 'Screen reader' },
+  { value: 'Voice control', label: 'Voice control' },
+  { value: 'Hearing aids', label: 'Hearing aids' },
+];
+
+const HOUSEHOLD_TYPES = [
+  { value: 'Single', label: 'Single' },
+  { value: 'Couple', label: 'Couple' },
+  { value: 'Family with children', label: 'Family with children' },
+  { value: 'Multi-generational', label: 'Multi-generational' },
+  { value: 'Shared housing', label: 'Shared housing' },
+];
+
+const EMPLOYMENT_STATUS = [
+  { value: 'Employed full-time', label: 'Employed full-time' },
+  { value: 'Employed part-time', label: 'Employed part-time' },
+  { value: 'Self-employed', label: 'Self-employed' },
+  { value: 'Student', label: 'Student' },
+  { value: 'Retired', label: 'Retired' },
+  { value: 'Unemployed', label: 'Unemployed' },
+];
+
+const HOUSING_SITUATION = [
+  { value: 'Owner', label: 'Owner' },
+  { value: 'Renter', label: 'Renter' },
+];
+
+const INCOME_LEVEL = [
+  { value: 'Low', label: 'Low' },
+  { value: 'Middle', label: 'Middle' },
+  { value: 'High', label: 'High' },
+];
+
 interface FormData {
   id: string;
   name: string;
@@ -96,6 +139,16 @@ interface FormData {
   usage_frequency: string;
   attention_span: string;
   risk_tolerance: string;
+  // New categories
+  accessibility_needs: string;
+  assistive_technology: string;
+  sexual_orientation: string;
+  gender_identity: string;
+  household_type: string;
+  dependents: string;
+  employment_status: string;
+  housing_situation: string;
+  income_level: string;
 }
 
 export function EditPersonaPage() {
@@ -136,6 +189,16 @@ export function EditPersonaPage() {
           usage_frequency: persona.behavior.usage_frequency || '',
           attention_span: persona.behavior.attention_span || '',
           risk_tolerance: persona.behavior.risk_tolerance || '',
+          // New categories
+          accessibility_needs: persona.accessibility?.accessibility_needs || '',
+          assistive_technology: persona.accessibility?.assistive_technology || '',
+          sexual_orientation: persona.identity?.sexual_orientation || '',
+          gender_identity: persona.identity?.gender_identity || '',
+          household_type: persona.family?.household_type || '',
+          dependents: persona.family?.dependents || '',
+          employment_status: persona.socioeconomic?.employment_status || '',
+          housing_situation: persona.socioeconomic?.housing_situation || '',
+          income_level: persona.socioeconomic?.income_level || '',
         });
       } catch (err) {
         if (err instanceof ApiClientError) {
@@ -230,6 +293,23 @@ export function EditPersonaPage() {
         usage_frequency: formData.usage_frequency || null,
         attention_span: formData.attention_span || null,
         risk_tolerance: formData.risk_tolerance || null,
+      },
+      accessibility: {
+        accessibility_needs: formData.accessibility_needs || null,
+        assistive_technology: formData.assistive_technology || null,
+      },
+      identity: {
+        sexual_orientation: formData.sexual_orientation || null,
+        gender_identity: formData.gender_identity || null,
+      },
+      family: {
+        household_type: formData.household_type || null,
+        dependents: formData.dependents || null,
+      },
+      socioeconomic: {
+        employment_status: formData.employment_status || null,
+        housing_situation: formData.housing_situation || null,
+        income_level: formData.income_level || null,
       },
     };
 
@@ -371,6 +451,114 @@ export function EditPersonaPage() {
                 placeholder="Select education level"
               />
             </FormField>
+
+            {/* Identity & Accessibility Section */}
+            <div className="pt-6 border-t border-gray-200">
+              <h3 className="text-md font-semibold text-gray-900 mb-4">Identity & Accessibility</h3>
+
+              <div className="space-y-4">
+                <FormField label="Sexual Orientation" htmlFor="sexual_orientation">
+                  <TextInput
+                    id="sexual_orientation"
+                    value={formData.sexual_orientation}
+                    onChange={(v) => updateField('sexual_orientation', v)}
+                    placeholder="e.g., Heterosexual, LGBTQ+, Prefer not to say"
+                  />
+                </FormField>
+
+                <FormField label="Gender Identity" htmlFor="gender_identity">
+                  <TextInput
+                    id="gender_identity"
+                    value={formData.gender_identity}
+                    onChange={(v) => updateField('gender_identity', v)}
+                    placeholder="e.g., Male, Female, Non-binary, Prefer not to say"
+                  />
+                </FormField>
+
+                <FormField label="Accessibility Needs" htmlFor="accessibility_needs">
+                  <Select
+                    id="accessibility_needs"
+                    value={formData.accessibility_needs}
+                    onChange={(v) => updateField('accessibility_needs', v)}
+                    options={ACCESSIBILITY_NEEDS}
+                    placeholder="Select accessibility needs"
+                  />
+                </FormField>
+
+                <FormField label="Assistive Technology" htmlFor="assistive_technology">
+                  <Select
+                    id="assistive_technology"
+                    value={formData.assistive_technology}
+                    onChange={(v) => updateField('assistive_technology', v)}
+                    options={ASSISTIVE_TECHNOLOGY}
+                    placeholder="Select assistive technology"
+                  />
+                </FormField>
+              </div>
+            </div>
+
+            {/* Family & Household Section */}
+            <div className="pt-6 border-t border-gray-200">
+              <h3 className="text-md font-semibold text-gray-900 mb-4">Family & Household</h3>
+
+              <div className="space-y-4">
+                <FormField label="Household Type" htmlFor="household_type">
+                  <Select
+                    id="household_type"
+                    value={formData.household_type}
+                    onChange={(v) => updateField('household_type', v)}
+                    options={HOUSEHOLD_TYPES}
+                    placeholder="Select household type"
+                  />
+                </FormField>
+
+                <FormField label="Dependents" htmlFor="dependents">
+                  <TextInput
+                    id="dependents"
+                    value={formData.dependents}
+                    onChange={(v) => updateField('dependents', v)}
+                    placeholder="e.g., 2 children under 5, Elderly parent"
+                  />
+                </FormField>
+              </div>
+            </div>
+
+            {/* Socioeconomic Context Section */}
+            <div className="pt-6 border-t border-gray-200">
+              <h3 className="text-md font-semibold text-gray-900 mb-4">Socioeconomic Context</h3>
+
+              <div className="space-y-4">
+                <FormField label="Employment Status" htmlFor="employment_status">
+                  <Select
+                    id="employment_status"
+                    value={formData.employment_status}
+                    onChange={(v) => updateField('employment_status', v)}
+                    options={EMPLOYMENT_STATUS}
+                    placeholder="Select employment status"
+                  />
+                </FormField>
+
+                <FormField label="Housing Situation" htmlFor="housing_situation">
+                  <Select
+                    id="housing_situation"
+                    value={formData.housing_situation}
+                    onChange={(v) => updateField('housing_situation', v)}
+                    options={HOUSING_SITUATION}
+                    placeholder="Select housing situation"
+                  />
+                </FormField>
+
+                <FormField label="Income Level" htmlFor="income_level">
+                  <Select
+                    id="income_level"
+                    value={formData.income_level}
+                    onChange={(v) => updateField('income_level', v)}
+                    options={INCOME_LEVEL}
+                    placeholder="Select income level"
+                  />
+                </FormField>
+              </div>
+            </div>
           </div>
         )}
 
