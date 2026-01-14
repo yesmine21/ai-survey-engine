@@ -50,50 +50,9 @@ function selectAvatarStyle(config: PersonaAvatarConfig): AvatarStyle {
  * Build avatar customization parameters based on persona data
  */
 function buildAvatarParams(config: PersonaAvatarConfig, style: AvatarStyle): string {
-  const params = new URLSearchParams();
-  const { ageRange, name } = config;
-
-  // Customization for avataaars style based on persona characteristics
-  if (style === 'avataaars') {
-    // Detect gender for appropriate features
-    const gender = name ? detectGenderFromName(name) : 'neutral';
-
-    // Age-based features
-    if (ageRange) {
-      const age = parseInt(ageRange);
-
-      if (age >= 60) {
-        // Seniors: glasses, short hair, gray
-        if (gender === 'male') {
-          params.set('facialHairType', 'BeardLight,BeardMedium');
-          params.set('facialHairColor', 'Platinum,Gray01');
-        }
-        params.set('accessoriesType', 'Prescription01,Prescription02,Round');
-        params.set('topType', 'ShortHairShortFlat,ShortHairShortWaved,Eyepatch');
-        params.set('hairColor', 'Platinum,Gray01,SilverGray');
-      } else if (age >= 45) {
-        // Middle-aged: professional look
-        if (gender === 'male') {
-          params.set('facialHairType', 'BeardLight,Blank');
-        }
-        params.set('accessoriesType', 'Prescription02,Sunglasses,Blank');
-        params.set('topType', 'ShortHairShortFlat,ShortHairShortWaved');
-        params.set('hairColor', 'Brown,Black,BrownDark,Gray01');
-      } else if (age >= 25) {
-        // Adults: varied styles
-        params.set('accessoriesType', 'Sunglasses,Wayfarers,Blank');
-        params.set('topType', 'ShortHairShortFlat,LongHairBigHair,LongHairBob');
-        params.set('hairColor', 'Auburn,Black,Blonde,Brown,BrownDark');
-      } else {
-        // Young adults: modern styles
-        params.set('accessoriesType', 'Sunglasses,Wayfarers,Blank');
-        params.set('topType', 'LongHairBigHair,LongHairBob,ShortHairShortFlat,Hat');
-        params.set('hairColor', 'Auburn,Black,Blonde,Brown,Red,PastelPink');
-      }
-    }
-  }
-
-  return params.toString();
+  // Return empty string for now - DiceBear will use defaults
+  // This ensures avatars work without customization issues
+  return '';
 }
 
 /**
@@ -110,7 +69,12 @@ export function getAvatarUrl(seed: string, config: PersonaAvatarConfig = {}): st
   const style = selectAvatarStyle(config);
   const params = buildAvatarParams(config, style);
 
-  return `${baseUrl}/${style}/svg?seed=${encodedSeed}&${params}`;
+  // Build URL with params only if they exist
+  const url = params
+    ? `${baseUrl}/${style}/svg?seed=${encodedSeed}&${params}`
+    : `${baseUrl}/${style}/svg?seed=${encodedSeed}`;
+
+  return url;
 }
 
 /**
