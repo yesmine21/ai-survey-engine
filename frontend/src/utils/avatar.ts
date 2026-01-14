@@ -41,17 +41,18 @@ function detectGenderFromName(name: string): 'male' | 'female' | 'neutral' {
  * Select the best avatar style based on persona characteristics
  */
 function selectAvatarStyle(config: PersonaAvatarConfig): AvatarStyle {
-  // Use avataaars for all personas for consistency
-  // This style is the most versatile and works well for all demographics
-  return 'avataaars';
+  // Use personas style - professional 3D avatars without funny expressions
+  // More serious and professional than avataaars
+  return 'personas';
 }
 
 /**
  * Build avatar customization parameters based on persona data
  */
 function buildAvatarParams(config: PersonaAvatarConfig, style: AvatarStyle): string {
-  // Return empty string for now - DiceBear will use defaults
-  // This ensures avatars work without customization issues
+  // DiceBear v7 API doesn't support custom parameters the way we're trying to use them
+  // The seed (persona ID) will create consistent, unique avatars for each persona
+  // Future: could explore DiceBear's newer API versions or premium features for customization
   return '';
 }
 
@@ -63,18 +64,39 @@ function buildAvatarParams(config: PersonaAvatarConfig, style: AvatarStyle): str
  * @returns URL to the generated avatar image
  */
 export function getAvatarUrl(seed: string, config: PersonaAvatarConfig = {}): string {
-  const baseUrl = 'https://api.dicebear.com/7.x';
-  const encodedSeed = encodeURIComponent(seed);
+  // Use UI Avatars for simple, clean, professional initials-based avatars
+  const baseUrl = 'https://ui-avatars.com/api';
 
-  const style = selectAvatarStyle(config);
-  const params = buildAvatarParams(config, style);
+  // Get initials from name
+  const name = config.name || seed;
+  const displayName = name.includes(' - ') ? name.split(' - ')[0] : name;
 
-  // Build URL with params only if they exist
-  const url = params
-    ? `${baseUrl}/${style}/svg?seed=${encodedSeed}&${params}`
-    : `${baseUrl}/${style}/svg?seed=${encodedSeed}`;
+  // Get background color based on age
+  let backgroundColor = '3B82F6'; // default blue
+  if (config.ageRange) {
+    const age = parseInt(config.ageRange);
+    if (age >= 60) {
+      backgroundColor = '6B7280'; // gray for seniors
+    } else if (age >= 45) {
+      backgroundColor = '8B5CF6'; // purple for middle-aged
+    } else if (age >= 25) {
+      backgroundColor = '10B981'; // green for adults
+    } else {
+      backgroundColor = 'F59E0B'; // orange for young adults
+    }
+  }
 
-  return url;
+  // Build URL with parameters
+  const params = new URLSearchParams({
+    name: displayName,
+    background: backgroundColor,
+    color: 'ffffff',
+    size: '128',
+    bold: 'true',
+    format: 'svg'
+  });
+
+  return `${baseUrl}/?${params.toString()}`;
 }
 
 /**
