@@ -41,32 +41,8 @@ function detectGenderFromName(name: string): 'male' | 'female' | 'neutral' {
  * Select the best avatar style based on persona characteristics
  */
 function selectAvatarStyle(config: PersonaAvatarConfig): AvatarStyle {
-  const { ageRange, occupation, techSavviness, name } = config;
-
-  // Female personas get lorelei style (illustrated female avatars)
-  if (name && detectGenderFromName(name) === 'female') {
-    return 'lorelei';
-  }
-
-  // Young tech-savvy personas get modern avatars
-  if (techSavviness === 'High' || techSavviness === 'Advanced') {
-    return 'avataaars';
-  }
-
-  // Professional occupations get professional 3D avatars
-  if (occupation?.toLowerCase().includes('engineer') ||
-      occupation?.toLowerCase().includes('manager') ||
-      occupation?.toLowerCase().includes('director') ||
-      occupation?.toLowerCase().includes('consultant')) {
-    return 'personas';
-  }
-
-  // Older personas get classic illustrated style
-  if (ageRange && parseInt(ageRange) >= 60) {
-    return 'micah';
-  }
-
-  // Default to avataaars (most versatile)
+  // Use avataaars for all personas for consistency
+  // This style is the most versatile and works well for all demographics
   return 'avataaars';
 }
 
@@ -75,22 +51,57 @@ function selectAvatarStyle(config: PersonaAvatarConfig): AvatarStyle {
  */
 function buildAvatarParams(config: PersonaAvatarConfig, style: AvatarStyle): string {
   const params = new URLSearchParams();
-  const { ageRange } = config;
+  const { ageRange, name, techSavviness } = config;
 
   // Set background based on personality (light colors)
   params.set('backgroundColor', 'b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf');
 
-  // Age-based customization ONLY for avataaars style
-  // Other styles don't support these parameters and will return 400 errors
-  if (style === 'avataaars' && ageRange) {
-    const age = parseInt(ageRange);
-    if (age >= 60) {
-      params.set('accessories', 'eyepatch,prescription01,prescription02');
-      params.set('facialHair', 'beardMedium,beardLight');
-    } else if (age >= 40) {
-      params.set('accessories', 'prescription01,prescription02,sunglasses');
+  // Customization for avataaars style based on persona characteristics
+  if (style === 'avataaars') {
+    // Detect gender for appropriate features
+    const gender = name ? detectGenderFromName(name) : 'neutral';
+
+    // Age-based features
+    if (ageRange) {
+      const age = parseInt(ageRange);
+
+      if (age >= 60) {
+        // Seniors: glasses, gray/white hair
+        params.set('accessories', 'prescription01,prescription02');
+        params.set('top', 'shortHair,eyepatch');
+        params.set('hairColor', 'silverGray');
+        if (gender === 'male') {
+          params.set('facialHair', 'beardLight,beardMedium');
+          params.set('facialHairColor', 'silverGray');
+        }
+      } else if (age >= 45) {
+        // Middle-aged: professional look
+        params.set('accessories', 'prescription02,sunglasses');
+        params.set('top', 'shortHair,shortHairShortFlat');
+        params.set('hairColor', 'brown,black,silverGray');
+        if (gender === 'male') {
+          params.set('facialHair', 'beardLight');
+        }
+      } else if (age >= 25) {
+        // Adults: varied styles
+        params.set('accessories', 'sunglasses,prescription01');
+        params.set('top', 'shortHair,longHair');
+        params.set('hairColor', 'auburn,black,blonde,brown');
+      } else {
+        // Young adults: modern styles
+        params.set('accessories', 'sunglasses');
+        params.set('top', 'longHair,shortHair,hat');
+        params.set('hairColor', 'auburn,black,blonde,brown,red');
+      }
+    }
+
+    // Tech savviness affects clothing
+    if (techSavviness === 'High' || techSavviness === 'Advanced') {
+      params.set('clothe', 'hoodie,shirtCrewNeck,collarSweater');
+    } else if (techSavviness === 'Low' || techSavviness === 'Beginner') {
+      params.set('clothe', 'blazerShirt,blazerSweater');
     } else {
-      params.set('accessories', 'sunglasses,wayfarers');
+      params.set('clothe', 'shirtCrewNeck,collarSweater,overall');
     }
   }
 
