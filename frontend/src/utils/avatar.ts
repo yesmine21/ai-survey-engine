@@ -73,15 +73,16 @@ function selectAvatarStyle(config: PersonaAvatarConfig): AvatarStyle {
 /**
  * Build avatar customization parameters based on persona data
  */
-function buildAvatarParams(config: PersonaAvatarConfig): string {
+function buildAvatarParams(config: PersonaAvatarConfig, style: AvatarStyle): string {
   const params = new URLSearchParams();
   const { ageRange } = config;
 
   // Set background based on personality (light colors)
   params.set('backgroundColor', 'b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf');
 
-  // Age-based customization for avataaars style
-  if (ageRange) {
+  // Age-based customization ONLY for avataaars style
+  // Other styles don't support these parameters and will return 400 errors
+  if (style === 'avataaars' && ageRange) {
     const age = parseInt(ageRange);
     if (age >= 60) {
       params.set('accessories', 'eyepatch,prescription01,prescription02');
@@ -108,7 +109,7 @@ export function getAvatarUrl(seed: string, config: PersonaAvatarConfig = {}): st
   const encodedSeed = encodeURIComponent(seed);
 
   const style = selectAvatarStyle(config);
-  const params = buildAvatarParams(config);
+  const params = buildAvatarParams(config, style);
 
   return `${baseUrl}/${style}/svg?seed=${encodedSeed}&${params}`;
 }
