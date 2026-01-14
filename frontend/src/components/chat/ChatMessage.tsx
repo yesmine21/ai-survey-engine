@@ -2,29 +2,55 @@ import { useState } from 'react';
 import type { ChatMessage as ChatMessageType } from '../../types';
 import { MessageAttachments } from './MessageAttachments';
 import { AudioPlayer } from './AudioPlayer';
+import { PersonaAvatar } from '../personas';
 
 interface ChatMessageProps {
   message: ChatMessageType;
   personaName?: string;
   personaInitials?: string;
+  personaId?: string;
+  ageRange?: string;
+  occupation?: string;
+  techSavviness?: string;
+  traits?: string[];
   onAudioGenerated?: (messageId: string, audioUrl: string) => void;
 }
 
-export function ChatMessage({ message, personaName, personaInitials, onAudioGenerated }: ChatMessageProps) {
+export function ChatMessage({
+  message,
+  personaName,
+  personaInitials,
+  personaId,
+  ageRange,
+  occupation,
+  techSavviness,
+  traits,
+  onAudioGenerated
+}: ChatMessageProps) {
   const isUser = message.sender === 'user';
 
   return (
     <div className={`flex gap-3 ${isUser ? 'flex-row-reverse' : ''}`}>
       {/* Avatar */}
-      <div
-        className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-medium flex-shrink-0 ${
-          isUser
-            ? 'bg-blue-500 text-white'
-            : 'bg-purple-500 text-white'
-        }`}
-      >
-        {isUser ? 'You' : personaInitials || 'AI'}
-      </div>
+      {isUser ? (
+        <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-medium flex-shrink-0 bg-blue-500 text-white">
+          You
+        </div>
+      ) : personaId && personaName ? (
+        <PersonaAvatar
+          personaId={personaId}
+          personaName={personaName}
+          size="sm"
+          ageRange={ageRange}
+          occupation={occupation}
+          techSavviness={techSavviness}
+          traits={traits}
+        />
+      ) : (
+        <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-medium flex-shrink-0 bg-purple-500 text-white">
+          {personaInitials || 'AI'}
+        </div>
+      )}
 
       {/* Message Bubble */}
       <div className={`flex flex-col max-w-[75%] ${isUser ? 'items-end' : 'items-start'}`}>

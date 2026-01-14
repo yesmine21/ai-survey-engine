@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { personasApi, ApiClientError } from '../api';
 import { ConfirmDialog } from '../components/ui';
+import { PersonaAvatar } from '../components/personas';
 import type { Persona } from '../types';
 
 export function PersonaDetailPage() {
@@ -108,9 +109,15 @@ export function PersonaDetailPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
           </Link>
-          <div className="w-14 h-14 rounded-full bg-purple-500 flex items-center justify-center text-white text-xl font-medium">
-            {initials}
-          </div>
+          <PersonaAvatar
+            personaId={persona.id}
+            personaName={displayName}
+            size="lg"
+            ageRange={persona.demographics.age_range || undefined}
+            occupation={persona.demographics.occupation || undefined}
+            techSavviness={persona.technology.tech_savviness || undefined}
+            traits={persona.personality.traits || undefined}
+          />
           <div>
             <h1 className="text-2xl font-bold text-gray-900">{persona.name}</h1>
             <p className="text-gray-500">{persona.demographics.occupation || 'AI Persona'}</p>

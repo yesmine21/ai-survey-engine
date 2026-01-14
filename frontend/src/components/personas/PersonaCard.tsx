@@ -1,33 +1,9 @@
 import { Link } from 'react-router-dom';
+import { PersonaAvatar } from './PersonaAvatar';
 import type { Persona } from '../../types';
 
 interface PersonaCardProps {
   persona: Persona;
-}
-
-// Generate avatar color based on persona id
-function getAvatarColor(id: string): string {
-  const colors = [
-    'bg-blue-500',
-    'bg-emerald-500',
-    'bg-purple-500',
-    'bg-amber-500',
-    'bg-rose-500',
-    'bg-cyan-500',
-    'bg-indigo-500',
-    'bg-teal-500',
-  ];
-  const index = id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  return colors[index % colors.length];
-}
-
-// Get initials from name
-function getInitials(name: string): string {
-  const parts = name.split(' ').filter(p => p.length > 0);
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
-  return name.slice(0, 2).toUpperCase();
 }
 
 // Tech savviness badge color
@@ -70,11 +46,14 @@ export function PersonaCard({ persona }: PersonaCardProps) {
         {/* Header with Avatar */}
         <div className="flex items-start gap-4 mb-4">
           {/* Avatar */}
-          <div
-            className={`w-14 h-14 rounded-full ${getAvatarColor(id)} flex items-center justify-center text-white font-semibold text-lg flex-shrink-0`}
-          >
-            {getInitials(displayName)}
-          </div>
+          <PersonaAvatar
+            personaId={id}
+            personaName={displayName}
+            size="lg"
+            ageRange={demographics.age_range || undefined}
+            occupation={demographics.occupation || undefined}
+            techSavviness={technology.tech_savviness || undefined}
+          />
 
           {/* Name and Role */}
           <div className="flex-1 min-w-0">
