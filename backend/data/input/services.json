@@ -82,50 +82,54 @@
                 {
                     "persona_id": "franz_retired_7813",
                     "persona_name": "Franz - Retired Engineer",
-                    "response": "A redesign of the B\u00fcrgerb\u00fcro appointment booking system, that's a good idea. As a retired engineer, I appreciate efficiency and precision in processes. In the current system, I find it frustrating that I often have to repeat information to the staff or re-enter it on the machines. A more streamlined process would be welcome.\n\nFor instance, when I book an appointment, I'd like to see a clear, step-by-step guide of what I need to prepare beforehand and what to expect during the visit. This would save me time and reduce the likelihood of errors. And, of course, it would be wonderful if the system was less prone to technical glitches. Sometimes I feel like I'm in a race against the clock, trying to complete a task before the system freezes or crashes.\n\nOh, and I almost forgot \u2013 the ability to easily review and manage my appointments in one place, perhaps with a clear overview of the appointment schedule, would be a huge improvement. Now, I often have to keep track of multiple papers and notes, which can be a bit of a challenge for an old man like me.",
+                    "response": "A redesign of the appointment booking system, you say? Well, I must say that's a good idea. As a retired engineer, I value efficiency and precision, and I think that's what's missing in the current process. \n\nFor me, the biggest frustration is the unclear instructions and the lack of step-by-step guidance. I often find myself having to call the B\u00fcrgerb\u00fcro multiple times to clarify what I need to do, which takes up a lot of my time. And when I finally get through, the system often freezes or is slow to respond. It's like they're building a car with a faulty transmission! \n\nA clear, user-friendly interface with explicit instructions would make a huge difference. I'd like to see a simple, logical flow of steps that I can follow without having to think twice. And of course, the system should be able to handle the number of users without slowing down. \n\nAs a self-reliant person, I don't appreciate being left to figure things out on my own. I need to be told exactly what to do and what's expected of me. And, as a grandfather, I'm often juggling multiple tasks, so a streamlined process would be a big help. \n\nOh, and one more thing \u2013 I'd like to be able to book appointments online, with the option to choose a specific time and date. No more waiting on hold or dealing with the uncertainty of when I can get an appointment. That's the kind of precision I'm used to in my engineering days!",
                     "error": null
                 },
                 {
                     "persona_id": "j\u00fcrgen_senior_6590",
                     "persona_name": "J\u00fcrgen - Senior Software Engineer",
-                    "response": "The current booking system is quite... primitive. For me, as a tech-savvy individual, it's frustrating to have to navigate a clumsy website and make multiple clicks just to book an appointment. I'd much rather have a seamless, mobile-friendly experience, like what many of the companies I work with offer. \n\nAs a senior software engineer, I appreciate efficiency, so I'd like to see a more streamlined process, maybe even an app for booking and managing appointments. The current system lacks transparency, too. When I book an appointment, it would be helpful to have a confirmation email or a push notification with the appointment details, instead of having to log in to the website again to check the schedule.\n\nAnd, of course, data security is a major concern. I'd hate to see my personal information compromised due to an insecure booking system. With my background in computer science, I understand the importance of robust security measures, and I expect the same from city services.",
+                    "response": "A redesign of the B\u00fcrgerb\u00fcro appointment booking system, that's a great project. As a tech-savvy individual, I'd appreciate a more streamlined and user-friendly process. Currently, I find the system a bit cumbersome, to be honest. \n\nI think a major improvement would be the ability to book appointments online, with clear availability and a secure payment process for any necessary fees. No more queuing up at the B\u00fcrgerb\u00fcro just to get an appointment \u2013 that's a huge time-waster. And, of course, the system should be easy to use, with a clean interface and minimal errors.\n\nWhat frustrates me the most, I suppose, is the lack of transparency. Sometimes, I'm not even sure if the appointment is booked or if there's a waitlist. I'd like to see more real-time updates, and the option to cancel or reschedule online if needed. And, naturally, the security of the system is crucial \u2013 I wouldn't want my personal data compromised.\n\nAs a software engineer, I appreciate efficiency and convenience, and I believe the city services should strive for the same. After all, we're in the 21st century now, and our systems should reflect that.",
                     "error": null
                 }
             ],
             "total_personas": 2,
             "successful": 2,
             "failed": 0,
-            "collected_at": "2026-01-14T11:49:18.227417",
+            "collected_at": "2026-01-14T13:09:43.817013",
             "summary": {
                 "pain_points": [
-                    "repeating information to staff or re-entering it on machines",
-                    "technical glitches and system crashes",
-                    "clumsy website and multiple clicks to book an appointment",
-                    "lack of transparency and confirmation of appointment details",
-                    "security concerns with personal information"
+                    "unclear instructions and lack of step-by-step guidance",
+                    "slow or unresponsive system",
+                    "uncertainty about appointment availability and waitlists",
+                    "need to call the B\u00fcrgerb\u00fcro multiple times for clarification",
+                    "insecure payment process (if fees are required)"
                 ],
                 "positive_feedback": [
-                    "appreciation for efficiency and precision in processes",
-                    "desire for a streamlined and modern booking process"
+                    "precision and efficiency",
+                    "user-friendly interface",
+                    "online booking with clear availability",
+                    "secure payment process",
+                    "real-time updates and online rescheduling"
                 ],
                 "improvement_suggestions": [
-                    "clear, step-by-step guide for preparation and expectations",
-                    "review and management of appointments in one place with a clear overview of the schedule",
-                    "seamless, mobile-friendly experience with a booking app",
-                    "confirmation of appointment details via email or push notification",
-                    "robust security measures to ensure personal information protection"
+                    "clear, user-friendly interface with explicit instructions",
+                    "online booking with specific time and date selection",
+                    "real-time updates on appointment availability and waitlists",
+                    "secure online payment process (if fees are required)",
+                    "option to cancel or reschedule online"
                 ],
                 "key_themes": [
-                    "efficiency and streamlining",
-                    "transparency and confirmation of appointment details",
-                    "security and data protection"
+                    "efficiency and precision",
+                    "user-friendliness and simplicity",
+                    "online capabilities and real-time updates",
+                    "security and transparency"
                 ],
-                "generated_at": "2026-01-14T11:49:31.089463",
+                "generated_at": "2026-01-14T13:09:55.382722",
                 "model_used": "sauerkraut"
             }
         },
         "created_at": "2026-01-06T10:00:00",
-        "updated_at": "2026-01-14T11:49:31.092063"
+        "updated_at": "2026-01-14T13:09:55.383635"
     },
     {
         "id": "munich_parking_app",

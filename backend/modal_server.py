@@ -27,18 +27,18 @@ class ModelServer:
         model_path = f"/models/{model_filename}"
 
         if not os.path.exists(model_path):
-            print(f"❌ Model missing. Files found: {os.listdir('/models')}")
+            print(f" Model missing. Files found: {os.listdir('/models')}")
             raise FileNotFoundError(f"Model not found: {model_path}")
 
-        print(f"🚀 Loading model with GPU support...")
+        print(f" Loading model with GPU support...")
 
         # Verify GPU visibility
         try:
             import subprocess
             subprocess.run(["nvidia-smi"], check=True)
-            print("✅ GPU detected by OS")
+            print(" GPU detected by OS")
         except:
-            print("⚠️ nvidia-smi failed (Might just be a build-time warning)")
+            print(" nvidia-smi failed (Might just be a build-time warning)")
 
         self.llm = Llama(
             model_path=model_path,
