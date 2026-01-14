@@ -8,7 +8,8 @@ from typing import Optional
 from difflib import SequenceMatcher
 from src.models import (
     Persona, Demographics, PersonalityInfo, TechnologyProfile,
-    ValuesAndGoals, BehavioralProfile
+    ValuesAndGoals, BehavioralProfile, AccessibilityProfile,
+    IdentityProfile, FamilyProfile, SocioeconomicProfile
 )
 # SWITCH: Use your custom Modal client
 from src.llm_providers.modal_client import ModalProvider
@@ -99,7 +100,8 @@ def generate_persona(
         f"Context: {MUNICH_CONTEXT}\n"
         f"Requirements:\n{constraint_str}\n\n"
         "Generate a JSON object with: name, system_prompt, age_range, occupation, "
-        "education, tech_savviness, traits (list), values (list), frustrations (list)."
+        "education, tech_savviness, traits (list), values (list), frustrations (list), "
+        "sexual_orientation, gender_identity, household_type, employment_status, housing_situation, income_level."
     )
 
     # 3. Use your Modal Client
@@ -124,10 +126,6 @@ def generate_persona(
                 system_prompt=data.get("system_prompt", "You are a Munich resident."),
                 temperature_offset=random.uniform(-0.1, 0.1),
 
-                # Flag as AI Generated (Database needs to support this!)
-                is_ai_generated=True,
-                generation_model="sauerkraut-v1",
-
                 demographics=Demographics(
                     age_range=data.get("age_range", age_range),
                     occupation=data.get("occupation", occupation),
@@ -151,6 +149,23 @@ def generate_persona(
                     usage_frequency="Weekly",
                     attention_span="Medium",
                     risk_tolerance="Medium"
+                ),
+                accessibility=AccessibilityProfile(
+                    accessibility_needs=data.get("accessibility_needs", "None"),
+                    assistive_technology=data.get("assistive_technology", "None")
+                ),
+                identity=IdentityProfile(
+                    sexual_orientation=data.get("sexual_orientation"),
+                    gender_identity=data.get("gender_identity")
+                ),
+                family=FamilyProfile(
+                    household_type=data.get("household_type"),
+                    dependents=data.get("dependents")
+                ),
+                socioeconomic=SocioeconomicProfile(
+                    employment_status=data.get("employment_status"),
+                    housing_situation=data.get("housing_situation"),
+                    income_level=data.get("income_level")
                 )
             )
 
