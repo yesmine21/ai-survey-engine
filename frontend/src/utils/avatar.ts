@@ -41,59 +41,19 @@ function detectGenderFromName(name: string): 'male' | 'female' | 'neutral' {
  * Select the best avatar style based on persona characteristics
  */
 function selectAvatarStyle(config: PersonaAvatarConfig): AvatarStyle {
-  const { ageRange, occupation, techSavviness, name } = config;
-
-  // Female personas get lorelei style (illustrated female avatars)
-  if (name && detectGenderFromName(name) === 'female') {
-    return 'lorelei';
-  }
-
-  // Young tech-savvy personas get modern avatars
-  if (techSavviness === 'High' || techSavviness === 'Advanced') {
-    return 'avataaars';
-  }
-
-  // Professional occupations get professional 3D avatars
-  if (occupation?.toLowerCase().includes('engineer') ||
-      occupation?.toLowerCase().includes('manager') ||
-      occupation?.toLowerCase().includes('director') ||
-      occupation?.toLowerCase().includes('consultant')) {
-    return 'personas';
-  }
-
-  // Older personas get classic illustrated style
-  if (ageRange && parseInt(ageRange) >= 60) {
-    return 'micah';
-  }
-
-  // Default to avataaars (most versatile)
-  return 'avataaars';
+  // Use personas style - professional 3D avatars without funny expressions
+  // More serious and professional than avataaars
+  return 'personas';
 }
 
 /**
  * Build avatar customization parameters based on persona data
  */
-function buildAvatarParams(config: PersonaAvatarConfig): string {
-  const params = new URLSearchParams();
-  const { ageRange } = config;
-
-  // Set background based on personality (light colors)
-  params.set('backgroundColor', 'b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf');
-
-  // Age-based customization for avataaars style
-  if (ageRange) {
-    const age = parseInt(ageRange);
-    if (age >= 60) {
-      params.set('accessories', 'eyepatch,prescription01,prescription02');
-      params.set('facialHair', 'beardMedium,beardLight');
-    } else if (age >= 40) {
-      params.set('accessories', 'prescription01,prescription02,sunglasses');
-    } else {
-      params.set('accessories', 'sunglasses,wayfarers');
-    }
-  }
-
-  return params.toString();
+function buildAvatarParams(config: PersonaAvatarConfig, style: AvatarStyle): string {
+  // DiceBear v7 API doesn't support custom parameters the way we're trying to use them
+  // The seed (persona ID) will create consistent, unique avatars for each persona
+  // Future: could explore DiceBear's newer API versions or premium features for customization
+  return '';
 }
 
 /**
@@ -104,13 +64,36 @@ function buildAvatarParams(config: PersonaAvatarConfig): string {
  * @returns URL to the generated avatar image
  */
 export function getAvatarUrl(seed: string, config: PersonaAvatarConfig = {}): string {
-  const baseUrl = 'https://api.dicebear.com/7.x';
-  const encodedSeed = encodeURIComponent(seed);
+  // Use DiceBear with adventurer-neutral style
+  // This style is professional, diverse, and works well without complex parameters
+  const baseUrl = 'https://api.dicebear.com/9.x';
+  const style = 'adventurer-neutral'; // Gender-neutral, professional illustrated avatars
 
-  const style = selectAvatarStyle(config);
-  const params = buildAvatarParams(config);
+  // Create a consistent seed that includes persona characteristics
+  // This creates natural variation based on the persona's attributes
+  let enhancedSeed = seed;
 
-  return `${baseUrl}/${style}/svg?seed=${encodedSeed}&${params}`;
+  // Add age to seed for variation
+  if (config.ageRange) {
+    const age = parseInt(config.ageRange);
+    enhancedSeed = `${seed}-${age}`;
+  }
+
+  // Add gender hint to seed (helps with natural variation)
+  if (config.name) {
+    const gender = detectGenderFromName(config.name);
+    enhancedSeed = `${enhancedSeed}-${gender}`;
+  }
+
+  const encodedSeed = encodeURIComponent(enhancedSeed);
+
+  // Use simple, reliable parameters that work with adventurer-neutral
+  const params = new URLSearchParams({
+    seed: encodedSeed,
+    backgroundColor: 'b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf', // Soft pastel backgrounds
+  });
+
+  return `${baseUrl}/${style}/svg?${params.toString()}`;
 }
 
 /**

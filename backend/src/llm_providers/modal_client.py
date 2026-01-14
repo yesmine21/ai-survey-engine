@@ -1,213 +1,125 @@
 # backend/src/llm_providers/modal_client.py
 import json
 import modal
-from typing import List, Dict
 from .base import LLMProvider
-from src.models import LLMResponse, Persona, Question, StoredPersonaFeedback
+from src.models import LLMResponse, Persona, Question
 from src.exceptions import LLMClientError
 
 
 class ModalProvider(LLMProvider):
     def __init__(self, model="sauerkraut", **kwargs):
         self.model = model
-        # FIXED: Use from_name instead of lookup
-        self.remote_model = modal.Cls.from_name("sauerkraut-survey-engine", "ModelServer")()
-
-    def ask_question(self, persona: Persona, question: Question) -> LLMResponse:
-        full_prompt = (
-            f"System: {persona.system_prompt}\n"
-            f"Task: You are taking a survey. Answer the following question.\n"
-            f"Question: {question.text}\n"
-            f"Options: {json.dumps(question.options)}\n\n"
-            "You must respond in valid JSON with 'choice_id' (the option key) and 'reasoning'."
-        )
-
+        print(f"🔌 [ModalClient] Connecting to cloud app: sauerkraut-survey-engine...")
         try:
-            # Call the GPU function
+            # Connect to the deployed class
+            self.remote_model = modal.Cls.from_name("sauerkraut-survey-engine", "ModelServer")()
+            print(f"✅ [ModalClient] Connection successful!")
+        except Exception as e:
+            print(f"❌ [ModalClient] Connection FAILED: {e}")
+            raise LLMClientError(f"Could not connect to Modal: {e}")
+
+    def _build_rich_profile(self, persona: Persona) -> str:
+        """Helper: Extracts EVERY detail from the persona to build a 'Deep Identity'."""
+        profile = [f"IDENTITY: You are {persona.name}."]
+        profile.append(f"CORE TRAITS: {persona.system_prompt}")
+
+        if persona.demographics:
+            d = persona.demographics
+            details = []
+            if d.age_range: details.append(f"Age: {d.age_range}")
+            if d.occupation: details.append(f"Job: {d.occupation}")
+            if d.education: details.append(f"Education: {d.education}")
+            if details:
+                profile.append(f"DEMOGRAPHICS: {', '.join(details)}")
+
+        if persona.personality:
+            p = persona.personality
+            if p.traits: profile.append(f"PERSONALITY: {', '.join(p.traits)}")
+            if p.communication_style: profile.append(f"STYLE: {p.communication_style}")
+
+        if persona.values_and_goals:
+            vg = persona.values_and_goals
+            if vg.values: profile.append(f"VALUES: {', '.join(vg.values)}")
+            if vg.frustrations: profile.append(f"FRUSTRATIONS: {', '.join(vg.frustrations)}")
+            if vg.background: profile.append(f"BACKGROUND: {vg.background}")
+
+        if persona.technology and persona.technology.tech_savviness:
+            profile.append(f"TECH SKILL: {persona.technology.tech_savviness}")
+
+        return "\n".join(profile)
+
+    # --- 1. PERSONA GENERATION (This is the missing part!) ---
+    def generate_persona_data(self, prompt: str) -> dict:
+        """Call the specific persona generation endpoint on the GPU."""
+        try:
+            # Calls the method create_persona in modal_server.py
+            response_json_str = self.remote_model.create_persona.remote(prompt)
+            return json.loads(response_json_str)
+        except Exception as e:
+            raise LLMClientError(f"Modal persona generation failed: {e}")
+
+    # --- 2. SURVEY MODE ---
+    def ask_question(self, persona: Persona, question: Question) -> LLMResponse:
+        rich_profile = self._build_rich_profile(persona)
+        full_prompt = (
+            f"SYSTEM INSTRUCTIONS:\n{rich_profile}\n\n"
+            f"TASK: You are taking a survey. Select the option that matches your profile.\n"
+            f"QUESTION: {question.text}\n"
+            f"OPTIONS: {json.dumps(question.options)}\n\n"
+            "OUTPUT: Valid JSON with 'choice_id' and 'reasoning'."
+        )
+        try:
             response_json_str = self.remote_model.generate.remote(full_prompt)
             data = json.loads(response_json_str)
-
-            return LLMResponse(
-                choice_id=data["choice_id"],
-                reasoning=data["reasoning"]
-            )
+            return LLMResponse(choice_id=data["choice_id"], reasoning=data["reasoning"])
         except Exception as e:
-            raise LLMClientError(f"Modal generation failed: {e}")
+            raise LLMClientError(f"Modal survey failed: {e}")
 
-    # --- REQUIRED STUBS ---
-    def validate_connection(self) -> bool:
-        return True  # Assumed true if deployment exists
-
-    def chat(self, messages: List[Dict[str, str]]) -> str:
-        """Simple chat completion for persona generation and other tasks.
-
-        Args:
-            messages: List of message dicts with 'role' and 'content'
-
-        Returns:
-            Response text from the model
-
-        Raises:
-            LLMClientError: If chat call fails
-        """
-        try:
-            # Build a simple prompt from messages
-            prompt_parts = []
-            for msg in messages:
-                role = msg.get('role', 'user')
-                content = msg.get('content', '')
-                if role == 'system':
-                    prompt_parts.append(f"System: {content}")
-                elif role == 'user':
-                    prompt_parts.append(f"User: {content}")
-                elif role == 'assistant':
-                    prompt_parts.append(f"Assistant: {content}")
-
-            full_prompt = "\n".join(prompt_parts)
-
-            # Call the chat method on the server
-            response_text = self.remote_model.chat.remote(full_prompt)
-            return response_text
-        except Exception as e:
-            raise LLMClientError(f"Modal chat failed: {e}")
-
+    # --- 3. CHAT MODE ---
     def get_service_feedback(self, persona, question, service_context, response_length, conversation_history=None):
-        """Handle 1:1 chat with a persona."""
+        rich_profile = self._build_rich_profile(persona)
 
-        # 1. Build the Persona's Context
-        system_msg = (
-            f"System: {persona.system_prompt}\n"
-            f"Context: You are evaluating the service '{service_context}'.\n"
-            f"Constraint: Keep your response {response_length}."
-        )
+        if service_context and service_context.strip():
+            scene = f"SCENE: You are evaluating '{service_context}'. Critique it based on your frustrations."
+        else:
+            scene = "SCENE: You are having a casual conversation. Be natural."
 
-        # 2. Add History (if any)
         history_str = ""
         if conversation_history:
             for msg in conversation_history:
-                # msg is a dict like {'role': 'user', 'content': '...'}
                 role = "User" if msg['role'] == "user" else "Assistant"
                 history_str += f"\n{role}: {msg['content']}"
 
-        # 3. Combine into one prompt
         full_prompt = (
-            f"{system_msg}\n"
-            f"{history_str}\n"
+            f"{rich_profile}\n\n{scene}\n"
+            f"HISTORY:{history_str}\n"
             f"User: {question}\n"
             "Assistant:"
         )
-
         try:
-            # 4. Call the NEW chat method on the server
-            response_text = self.remote_model.chat.remote(full_prompt)
-            return response_text
+            return self.remote_model.chat.remote(full_prompt)
         except Exception as e:
             raise LLMClientError(f"Modal chat failed: {e}")
 
-    def get_multimodal_feedback(self, persona: Persona, messages: List[Dict]) -> str:
-        """Get feedback with support for multimodal content (text + documents).
+    # --- REQUIRED STUBS ---
+    def validate_connection(self) -> bool:
+        return True
 
-        Args:
-            persona: The persona providing feedback
-            messages: List of messages (OpenAI format with content arrays)
-
-        Returns:
-            Natural language response from persona
-
-        Raises:
-            LLMClientError: If API call fails or images are provided (not supported)
-
-        Note:
-            Modal/Sauerkraut only supports text. Document text is supported,
-            but images will raise an error.
-        """
+    def summarize(self, prompt: str) -> dict:
         try:
-            from src.utils import PromptBuilder
-
-            # Build persona system prompt
-            system_prompt = PromptBuilder.build_system_prompt(persona)
-
-            # Extract text from messages
-            prompt_parts = [f"System: {system_prompt}"]
-
-            for msg in messages:
-                role = msg.get("role", "user")
-                content = msg.get("content")
-
-                # Handle content arrays (multimodal messages)
-                if isinstance(content, list):
-                    text_parts = []
-                    has_images = False
-
-                    for item in content:
-                        if item.get("type") == "text":
-                            text_parts.append(item.get("text", ""))
-                        elif item.get("type") == "image_url":
-                            has_images = True
-
-                    # Modal/Sauerkraut doesn't support vision
-                    if has_images:
-                        raise LLMClientError(
-                            "Image analysis is not supported by Modal/Sauerkraut. "
-                            "Please use OpenAI provider for image analysis, or Ollama with LLaVA model."
-                        )
-
-                    # Combine text parts
-                    combined_text = " ".join(text_parts)
-                    if role == "user":
-                        prompt_parts.append(f"User: {combined_text}")
-                    elif role == "assistant":
-                        prompt_parts.append(f"Assistant: {combined_text}")
-
-                # Handle simple text content
-                elif isinstance(content, str):
-                    if role == "user":
-                        prompt_parts.append(f"User: {content}")
-                    elif role == "assistant":
-                        prompt_parts.append(f"Assistant: {content}")
-
-            # Add assistant prefix to get response
-            prompt_parts.append("Assistant:")
-            full_prompt = "\n".join(prompt_parts)
-
-            # Call Modal chat endpoint
-            response_text = self.remote_model.chat.remote(full_prompt)
-            return response_text.strip()
-
-        except LLMClientError:
-            raise
+            response_json_str = self.remote_model.summarize.remote(prompt)
+            return json.loads(response_json_str)
         except Exception as e:
-            raise LLMClientError(f"Modal multimodal chat failed: {e}")
+            raise LLMClientError(f"Summary failed: {e}")
 
-    def analyze_image(self, image_data: str, prompt: str, persona: Persona) -> str:
-        """Modal/Sauerkraut does not support image analysis.
+    def get_multimodal_feedback(self, *args, **kwargs):
+        raise NotImplementedError()
 
-        Raises:
-            LLMClientError: Always - Modal doesn't have vision support
-        """
-        raise LLMClientError(
-            "Image analysis is not supported by Modal/Sauerkraut. "
-            "Please use OpenAI provider (GPT-4 Vision) or Ollama provider (LLaVA model) for image analysis."
-        )
+    def analyze_image(self, *args, **kwargs):
+        raise NotImplementedError()
 
-    def transcribe_audio(self, audio_path: str, language: str = None) -> Dict:
-        """Modal does not support audio transcription.
+    def transcribe_audio(self, *args, **kwargs):
+        raise NotImplementedError()
 
-        Raises:
-            LLMClientError: Always - Modal doesn't have Whisper equivalent
-        """
-        raise LLMClientError(
-            "Audio transcription is not supported by Modal. "
-            "Please use OpenAI provider for Whisper transcription."
-        )
-
-    def text_to_speech(self, text: str, voice: str = "alloy", speed: float = 1.0) -> Dict:
-        """Modal does not support text-to-speech.
-
-        Raises:
-            LLMClientError: Always - Modal doesn't have TTS
-        """
-        raise LLMClientError(
-            "Text-to-speech is not supported by Modal. "
-            "Please use OpenAI provider for TTS generation."
-        )
+    def text_to_speech(self, *args, **kwargs):
+        raise NotImplementedError()
