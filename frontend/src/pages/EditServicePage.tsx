@@ -163,7 +163,7 @@ export function EditServicePage() {
   }
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6 max-w-2xl mx-auto">
       {/* Header */}
       <div className="flex items-center gap-4">
         <Link to={`/services/${id}`} className="text-gray-500 hover:text-gray-700">
