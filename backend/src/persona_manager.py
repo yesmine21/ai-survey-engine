@@ -65,6 +65,12 @@ class PersonaManager:
                 if cursor.fetchone():
                     raise LLMClientError(f"Persona {persona.id} already exists")
 
+                # --- FIX: Read flags dynamically instead of hardcoding False ---
+                # This supports both Manual (False) and AI (True) personas
+                is_ai = getattr(persona, "is_ai_generated", False)
+                gen_model = getattr(persona, "generation_model", None)
+                # -------------------------------------------------------------
+
                 # Insert new persona
                 cursor.execute("""
                     INSERT INTO personas (
@@ -79,8 +85,8 @@ class PersonaManager:
                     persona.name,
                     persona.system_prompt,
                     persona.temperature_offset,
-                    False,  # Default to not AI-generated
-                    None,
+                    is_ai,  # Now uses the real value
+                    gen_model,  # Now saves 'sauerkraut-v1' if present
                     json.dumps(persona.demographics.model_dump()),
                     json.dumps(persona.personality.model_dump()),
                     json.dumps(persona.technology.model_dump()),
