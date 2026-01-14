@@ -119,11 +119,19 @@ class ModelServer:
                         "tech_savviness": {"type": "string", "enum": ["Low", "Medium", "High"]},
                         "traits": {"type": "array", "items": {"type": "string"}},
                         "values": {"type": "array", "items": {"type": "string"}},
-                        "frustrations": {"type": "array", "items": {"type": "string"}}
+                        "frustrations": {"type": "array", "items": {"type": "string"}},
+                        "sexual_orientation": {"type": "string"},
+                        "gender_identity": {"type": "string"},
+                        "household_type": {"type": "string"},
+                        "dependents": {"type": "string"},
+                        "employment_status": {"type": "string"},
+                        "housing_situation": {"type": "string"},
+                        "income_level": {"type": "string"}
                     },
                     "required": ["name", "system_prompt", "age_range", "occupation", "traits", "frustrations"]
                 }
             },
-            temperature=0.9  # High creativity for unique personas
+            temperature=0.9,  # High creativity for unique personas
+            max_tokens=2048  # Increased for more detailed personas
         )
         return output["choices"][0]["message"]["content"]
