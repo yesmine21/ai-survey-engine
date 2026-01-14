@@ -51,10 +51,7 @@ function selectAvatarStyle(config: PersonaAvatarConfig): AvatarStyle {
  */
 function buildAvatarParams(config: PersonaAvatarConfig, style: AvatarStyle): string {
   const params = new URLSearchParams();
-  const { ageRange, name, techSavviness } = config;
-
-  // Set background based on personality (light colors)
-  params.set('backgroundColor', 'b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf');
+  const { ageRange, name } = config;
 
   // Customization for avataaars style based on persona characteristics
   if (style === 'avataaars') {
@@ -66,42 +63,33 @@ function buildAvatarParams(config: PersonaAvatarConfig, style: AvatarStyle): str
       const age = parseInt(ageRange);
 
       if (age >= 60) {
-        // Seniors: glasses, gray/white hair
-        params.set('accessories', 'prescription01,prescription02');
-        params.set('top', 'shortHair,eyepatch');
-        params.set('hairColor', 'silverGray');
+        // Seniors: glasses, short hair, gray
         if (gender === 'male') {
-          params.set('facialHair', 'beardLight,beardMedium');
-          params.set('facialHairColor', 'silverGray');
+          params.set('facialHairType', 'BeardLight,BeardMedium');
+          params.set('facialHairColor', 'Platinum,Gray01');
         }
+        params.set('accessoriesType', 'Prescription01,Prescription02,Round');
+        params.set('topType', 'ShortHairShortFlat,ShortHairShortWaved,Eyepatch');
+        params.set('hairColor', 'Platinum,Gray01,SilverGray');
       } else if (age >= 45) {
         // Middle-aged: professional look
-        params.set('accessories', 'prescription02,sunglasses');
-        params.set('top', 'shortHair,shortHairShortFlat');
-        params.set('hairColor', 'brown,black,silverGray');
         if (gender === 'male') {
-          params.set('facialHair', 'beardLight');
+          params.set('facialHairType', 'BeardLight,Blank');
         }
+        params.set('accessoriesType', 'Prescription02,Sunglasses,Blank');
+        params.set('topType', 'ShortHairShortFlat,ShortHairShortWaved');
+        params.set('hairColor', 'Brown,Black,BrownDark,Gray01');
       } else if (age >= 25) {
         // Adults: varied styles
-        params.set('accessories', 'sunglasses,prescription01');
-        params.set('top', 'shortHair,longHair');
-        params.set('hairColor', 'auburn,black,blonde,brown');
+        params.set('accessoriesType', 'Sunglasses,Wayfarers,Blank');
+        params.set('topType', 'ShortHairShortFlat,LongHairBigHair,LongHairBob');
+        params.set('hairColor', 'Auburn,Black,Blonde,Brown,BrownDark');
       } else {
         // Young adults: modern styles
-        params.set('accessories', 'sunglasses');
-        params.set('top', 'longHair,shortHair,hat');
-        params.set('hairColor', 'auburn,black,blonde,brown,red');
+        params.set('accessoriesType', 'Sunglasses,Wayfarers,Blank');
+        params.set('topType', 'LongHairBigHair,LongHairBob,ShortHairShortFlat,Hat');
+        params.set('hairColor', 'Auburn,Black,Blonde,Brown,Red,PastelPink');
       }
-    }
-
-    // Tech savviness affects clothing
-    if (techSavviness === 'High' || techSavviness === 'Advanced') {
-      params.set('clothe', 'hoodie,shirtCrewNeck,collarSweater');
-    } else if (techSavviness === 'Low' || techSavviness === 'Beginner') {
-      params.set('clothe', 'blazerShirt,blazerSweater');
-    } else {
-      params.set('clothe', 'shirtCrewNeck,collarSweater,overall');
     }
   }
 
