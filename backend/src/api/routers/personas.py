@@ -102,8 +102,6 @@ def generate_multiple_personas(request: GenerateBatchRequest) -> GenerateBatchRe
         # Generate personas
         personas = generate_batch(
             count=request.count,
-            provider=request.provider,
-            model=request.model,
             diverse=request.diverse
         )
 

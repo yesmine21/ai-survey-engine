@@ -50,9 +50,10 @@ class AccessibilityProfile(BaseModel):
     assistive_technology: str | None = Field(default=None, description="Assistive technology used (e.g., 'Screen reader', 'None')")
 
 class IdentityProfile(BaseModel):
-    """Sexual orientation and gender identity"""
+    """Sexual orientation, gender identity, and ethnicity"""
     sexual_orientation: str | None = Field(default=None, description="Sexual orientation")
     gender_identity: str | None = Field(default=None, description="Gender identity")
+    ethnicity: str | None = Field(default=None, description="Ethnicity/cultural background (e.g., 'German', 'Turkish-German', 'Greek', 'Italian', 'Middle Eastern', 'Asian', 'Mixed')")
 
 class FamilyProfile(BaseModel):
     """Family and household context"""

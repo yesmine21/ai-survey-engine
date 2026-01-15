@@ -116,11 +116,18 @@ def generate_persona(
         try:
             # 2. Build the Prompt with dynamic diversity instructions
             diversity_note = (
-                "CRITICAL: Use DIVERSE and UNIQUE German names. "
-                "Common surnames to use: Schmidt, Weber, Wagner, Becker, Schulz, Hoffmann, "
-                "Koch, Richter, Klein, Wolf, Schröder, Neumann, Schwarz, Zimmermann, Braun, "
-                "Krüger, Hofmann, Hartmann, Lange, Schmitt, Werner, Krause, Meier, Lehmann, "
-                "Huber, Mayer, Herrmann, Walter, König, Bauer, Peters."
+                "CRITICAL: Use DIVERSE names reflecting Munich's multicultural population. "
+                "Munich has large Turkish, Greek, Italian, Balkan, Middle Eastern, Asian, and Eastern European communities. "
+                "Mix of backgrounds:\n"
+                "- German names: Schmidt, Weber, Wagner, Müller, Becker, Fischer\n"
+                "- Turkish names: Yılmaz, Öztürk, Demir, Kaya, Çelik, Arslan, Aydın\n"
+                "- Greek names: Papadopoulos, Dimitriou, Georgiou, Konstantinou\n"
+                "- Italian names: Rossi, Bianchi, Romano, Colombo, Ricci\n"
+                "- Balkan names: Petrović, Jovanović, Stojanović, Kovačević\n"
+                "- Middle Eastern: Hassan, Ahmed, Ali, Khalil, Mansour, Nasser\n"
+                "- Eastern European: Kowalski, Novak, Ivanov, Popescu\n"
+                "- Asian: Chen, Wang, Patel, Kumar, Nguyen, Kim\n"
+                "Choose a name that matches the persona's background and context."
             )
 
             if rejected_names:
@@ -156,11 +163,14 @@ def generate_persona(
                 "- Education: Range from basic to PhD, vocational training, self-taught, international degrees\n"
                 "- Traits: Mix of 3-5 specific personality traits (avoid generic ones like 'friendly' or 'nice')\n"
                 "- Values: Deeply personal values, not just 'family' and 'honesty' - be specific!\n"
-                "- Frustrations: Real, concrete frustrations with city services (long wait times, confusing forms, lack of translation, etc.)\n\n"
+                "- Frustrations: Real, concrete frustrations with city services (long wait times, confusing forms, lack of translation, etc.)\n"
+                "- Ethnicity: Choose from Munich's diverse population: German, Turkish-German, Greek, Italian, Balkan (Serbian/Croatian), "
+                "Middle Eastern (Arab/Persian), Asian (Chinese/Indian/Vietnamese/Korean), Eastern European (Polish/Romanian/Russian), Mixed heritage, or other. "
+                "Ensure the NAME matches the ethnicity.\n\n"
                 "Generate a JSON object with: name, system_prompt, age_range, occupation, "
                 "education, tech_savviness, traits (list of 3-5 specific traits), values (list of 3-4 specific values), "
                 "frustrations (list of 2-3 concrete frustrations), "
-                "sexual_orientation, gender_identity, household_type, employment_status, housing_situation, income_level."
+                "sexual_orientation, gender_identity, ethnicity, household_type, employment_status, housing_situation, income_level."
             )
 
             print(f"🧬 [Generator] Requesting persona from Sauerkraut (Attempt {attempt+1})...")
@@ -219,7 +229,8 @@ def generate_persona(
                 ),
                 identity=IdentityProfile(
                     sexual_orientation=data.get("sexual_orientation"),
-                    gender_identity=data.get("gender_identity")
+                    gender_identity=data.get("gender_identity"),
+                    ethnicity=data.get("ethnicity")
                 ),
                 family=FamilyProfile(
                     household_type=data.get("household_type"),

@@ -122,6 +122,7 @@ class ModelServer:
                         "frustrations": {"type": "array", "items": {"type": "string"}},
                         "sexual_orientation": {"type": "string"},
                         "gender_identity": {"type": "string"},
+                        "ethnicity": {"type": "string"},
                         "household_type": {"type": "string"},
                         "dependents": {"type": "string"},
                         "employment_status": {"type": "string"},
@@ -130,7 +131,7 @@ class ModelServer:
                     },
                     "required": [
                         "name", "system_prompt", "age_range", "occupation", "traits", "frustrations",
-                        "sexual_orientation", "gender_identity", "household_type",
+                        "sexual_orientation", "gender_identity", "ethnicity", "household_type",
                         "employment_status", "housing_situation", "income_level"
                     ]
                 }
