@@ -42,6 +42,11 @@ export function PersonasPage() {
   const [ageFilter, setAgeFilter] = useState<string>('all');
   const [techFilter, setTechFilter] = useState<string>('all');
 
+  // Selection states for bulk delete
+  const [selectedPersonas, setSelectedPersonas] = useState<Set<string>>(new Set());
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   // Save view mode to localStorage when it changes
   useEffect(() => {
     localStorage.setItem('personasViewMode', viewMode);
@@ -106,6 +111,46 @@ export function PersonasPage() {
 
   const hasActiveFilters = searchQuery !== '' || ageFilter !== 'all' || techFilter !== 'all';
 
+  // Selection handlers
+  const toggleSelectAll = () => {
+    if (selectedPersonas.size === filteredPersonas.length) {
+      setSelectedPersonas(new Set());
+    } else {
+      setSelectedPersonas(new Set(filteredPersonas.map(p => p.id)));
+    }
+  };
+
+  const toggleSelectPersona = (personaId: string) => {
+    const newSelected = new Set(selectedPersonas);
+    if (newSelected.has(personaId)) {
+      newSelected.delete(personaId);
+    } else {
+      newSelected.add(personaId);
+    }
+    setSelectedPersonas(newSelected);
+  };
+
+  const handleBulkDelete = async () => {
+    setIsDeleting(true);
+    try {
+      // Delete all selected personas
+      await Promise.all(
+        Array.from(selectedPersonas).map(id => personasApi.delete(id))
+      );
+
+      // Refresh personas list
+      const data = await personasApi.getAll();
+      setPersonas(data);
+      setSelectedPersonas(new Set());
+      setShowDeleteConfirm(false);
+    } catch (err) {
+      console.error('Error deleting personas:', err);
+      alert('Failed to delete some personas. Please try again.');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -158,6 +203,32 @@ export function PersonasPage() {
           </Link>
         </div>
       </div>
+
+      {/* Bulk Actions Bar */}
+      {selectedPersonas.size > 0 && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-medium text-blue-900">
+              {selectedPersonas.size} persona{selectedPersonas.size !== 1 ? 's' : ''} selected
+            </span>
+            <button
+              onClick={() => setSelectedPersonas(new Set())}
+              className="text-sm text-blue-600 hover:text-blue-700"
+            >
+              Clear selection
+            </button>
+          </div>
+          <button
+            onClick={() => setShowDeleteConfirm(true)}
+            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Delete Selected
+          </button>
+        </div>
+      )}
 
       {/* Search and Filters */}
       {!loading && !error && personas.length > 0 && (
@@ -364,6 +435,14 @@ export function PersonasPage() {
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
+                    <th className="px-6 py-3 text-left">
+                      <input
+                        type="checkbox"
+                        checked={selectedPersonas.size === filteredPersonas.length && filteredPersonas.length > 0}
+                        onChange={toggleSelectAll}
+                        className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                      />
+                    </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Persona
                     </th>
@@ -384,8 +463,18 @@ export function PersonasPage() {
                 <tbody className="bg-white divide-y divide-gray-200">
                   {filteredPersonas.map((persona) => {
                     const displayName = getDisplayName(persona.name);
+                    const isSelected = selectedPersonas.has(persona.id);
                     return (
                     <tr key={persona.id} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-6 py-4">
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => toggleSelectPersona(persona.id)}
+                          className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                      </td>
                       <td className="px-6 py-4">
                         <Link to={`/personas/${persona.id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                           <PersonaAvatar
@@ -466,6 +555,55 @@ export function PersonasPage() {
       {!loading && !error && filteredPersonas.length > 0 && (
         <div className="text-sm text-gray-500 text-center pt-4 border-t border-gray-100">
           Showing {filteredPersonas.length} of {personas.length} persona{personas.length !== 1 ? 's' : ''}
+        </div>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <div className="flex items-start gap-4">
+              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                <svg className="w-6 h-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  Delete {selectedPersonas.size} persona{selectedPersonas.size !== 1 ? 's' : ''}?
+                </h3>
+                <p className="text-gray-600 text-sm mb-4">
+                  This action cannot be undone. All feedback and conversation history for these personas will be permanently deleted.
+                </p>
+                <div className="flex gap-3 justify-end">
+                  <button
+                    onClick={() => setShowDeleteConfirm(false)}
+                    disabled={isDeleting}
+                    className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleBulkDelete}
+                    disabled={isDeleting}
+                    className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {isDeleting ? (
+                      <>
+                        <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                        </svg>
+                        Deleting...
+                      </>
+                    ) : (
+                      'Delete'
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
