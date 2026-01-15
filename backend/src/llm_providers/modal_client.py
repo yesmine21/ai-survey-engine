@@ -141,8 +141,65 @@ class ModalProvider(LLMProvider):
         except Exception as e:
             raise LLMClientError(f"Summary failed: {e}")
 
-    def get_multimodal_feedback(self, *args, **kwargs):
-        raise NotImplementedError()
+    def get_multimodal_feedback(self, persona: Persona, messages: list):
+        """
+        Handle multimodal chat with images and documents.
+
+        Args:
+            persona: The persona providing feedback
+            messages: List of message dicts with role and content
+                     Content can be string or array of content parts (text/images)
+
+        Returns:
+            Response text from the persona
+        """
+        rich_profile = self._build_rich_profile(persona)
+
+        # Convert messages to a format the modal server can understand
+        # For now, we'll extract text from all messages and concatenate
+        # Images will be described in text, documents already included as text
+
+        history_str = ""
+        for msg in messages:
+            role = "User" if msg['role'] == "user" else "Assistant"
+
+            # Handle content that might be a list of parts (multimodal)
+            if isinstance(msg['content'], list):
+                # Extract text parts
+                text_parts = []
+                for part in msg['content']:
+                    if part['type'] == 'text':
+                        text_parts.append(part['text'])
+                    elif part['type'] == 'image_url':
+                        # Note: Modal's sauerkraut model doesn't support vision
+                        # We'll add a placeholder
+                        text_parts.append("[User attached an image]")
+
+                content = " ".join(text_parts)
+            else:
+                content = msg['content']
+
+            history_str += f"\n{role}: {content}"
+
+        # Build prompt
+        full_prompt = (
+            f"{rich_profile}\n\n"
+            f"SCENE: You are having a conversation.\n\n"
+            f"CRITICAL INSTRUCTIONS:\n"
+            "- Stay true to YOUR character - your traits, communication style, and values\n"
+            "- Express genuine opinions and emotions\n"
+            "- Disagree when something doesn't align with your perspective\n"
+            "- Show impatience, skepticism, or frustration if that matches your personality\n"
+            "- DO NOT default to being agreeable or overly polite\n"
+            "- React authentically based on YOUR frustrations and personality\n"
+            f"CONVERSATION:{history_str}\n"
+            "Assistant:"
+        )
+
+        try:
+            return self.remote_model.chat.remote(full_prompt)
+        except Exception as e:
+            raise LLMClientError(f"Modal multimodal chat failed: {e}")
 
     def analyze_image(self, *args, **kwargs):
         raise NotImplementedError()
