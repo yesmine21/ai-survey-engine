@@ -330,7 +330,7 @@ def export_feedback_pdf(service_id: str):
         pdf_buffer = pdf_generator.generate(
             service=service,
             feedback=service.last_feedback,
-            summary=service.feedback_summary
+            summary=service.last_feedback.summary
         )
 
         # Create filename

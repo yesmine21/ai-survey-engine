@@ -24,68 +24,75 @@ class FeedbackPDFGenerator:
 
     def _setup_custom_styles(self):
         """Create custom paragraph styles."""
-        # Title style
-        self.styles.add(ParagraphStyle(
-            name='CustomTitle',
-            parent=self.styles['Heading1'],
-            fontSize=24,
-            textColor=colors.HexColor('#1f2937'),
-            spaceAfter=6,
-            alignment=TA_LEFT,
-            fontName='Helvetica-Bold'
-        ))
+        # Only add styles if they don't exist
+        if 'CustomTitle' not in self.styles:
+            # Title style
+            self.styles.add(ParagraphStyle(
+                name='CustomTitle',
+                parent=self.styles['Heading1'],
+                fontSize=24,
+                textColor=colors.HexColor('#1f2937'),
+                spaceAfter=6,
+                alignment=TA_LEFT,
+                fontName='Helvetica-Bold'
+            ))
 
-        # Subtitle style
-        self.styles.add(ParagraphStyle(
-            name='CustomSubtitle',
-            parent=self.styles['Normal'],
-            fontSize=11,
-            textColor=colors.HexColor('#6b7280'),
-            spaceAfter=20,
-        ))
+        if 'CustomSubtitle' not in self.styles:
+            # Subtitle style
+            self.styles.add(ParagraphStyle(
+                name='CustomSubtitle',
+                parent=self.styles['Normal'],
+                fontSize=11,
+                textColor=colors.HexColor('#6b7280'),
+                spaceAfter=20,
+            ))
 
-        # Section heading style
-        self.styles.add(ParagraphStyle(
-            name='SectionHeading',
-            parent=self.styles['Heading2'],
-            fontSize=16,
-            textColor=colors.HexColor('#1f2937'),
-            spaceAfter=10,
-            spaceBefore=20,
-            fontName='Helvetica-Bold'
-        ))
+        if 'SectionHeading' not in self.styles:
+            # Section heading style
+            self.styles.add(ParagraphStyle(
+                name='SectionHeading',
+                parent=self.styles['Heading2'],
+                fontSize=16,
+                textColor=colors.HexColor('#1f2937'),
+                spaceAfter=10,
+                spaceBefore=20,
+                fontName='Helvetica-Bold'
+            ))
 
-        # Subsection heading
-        self.styles.add(ParagraphStyle(
-            name='SubsectionHeading',
-            parent=self.styles['Heading3'],
-            fontSize=13,
-            textColor=colors.HexColor('#374151'),
-            spaceAfter=8,
-            spaceBefore=12,
-            fontName='Helvetica-Bold'
-        ))
+        if 'SubsectionHeading' not in self.styles:
+            # Subsection heading
+            self.styles.add(ParagraphStyle(
+                name='SubsectionHeading',
+                parent=self.styles['Heading3'],
+                fontSize=13,
+                textColor=colors.HexColor('#374151'),
+                spaceAfter=8,
+                spaceBefore=12,
+                fontName='Helvetica-Bold'
+            ))
 
-        # Body text
-        self.styles.add(ParagraphStyle(
-            name='BodyText',
-            parent=self.styles['Normal'],
-            fontSize=10,
-            textColor=colors.HexColor('#374151'),
-            spaceAfter=6,
-            alignment=TA_JUSTIFY,
-        ))
+        if 'BodyText' not in self.styles:
+            # Body text
+            self.styles.add(ParagraphStyle(
+                name='BodyText',
+                parent=self.styles['Normal'],
+                fontSize=10,
+                textColor=colors.HexColor('#374151'),
+                spaceAfter=6,
+                alignment=TA_JUSTIFY,
+            ))
 
-        # Bullet point
-        self.styles.add(ParagraphStyle(
-            name='BulletPoint',
-            parent=self.styles['Normal'],
-            fontSize=10,
-            textColor=colors.HexColor('#374151'),
-            leftIndent=20,
-            spaceAfter=6,
-            bulletIndent=10,
-        ))
+        if 'BulletPoint' not in self.styles:
+            # Bullet point
+            self.styles.add(ParagraphStyle(
+                name='BulletPoint',
+                parent=self.styles['Normal'],
+                fontSize=10,
+                textColor=colors.HexColor('#374151'),
+                leftIndent=20,
+                spaceAfter=6,
+                bulletIndent=10,
+            ))
 
     def _escape_html(self, text: str) -> str:
         """Escape special characters for reportlab."""
