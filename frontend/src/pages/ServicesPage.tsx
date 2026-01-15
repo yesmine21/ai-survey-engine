@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { servicesApi, ApiClientError } from '../api';
 import type { Service } from '../types';
 
@@ -14,6 +15,10 @@ export function ServicesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     async function fetchServices() {
@@ -43,6 +48,101 @@ export function ServicesPage() {
     return service.status === statusFilter;
   });
 
+  // Handle file import
+  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.name.endsWith('.csv')) {
+      toast.error('Please upload a CSV file');
+      return;
+    }
+
+    try {
+      setImporting(true);
+
+      // Create form data
+      const formData = new FormData();
+      formData.append('file', file);
+
+      // Upload to backend
+      const response = await fetch('http://localhost:8000/api/services/import', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Import failed');
+      }
+
+      const result = await response.json();
+
+      // Show results
+      if (result.imported > 0) {
+        toast.success(`Successfully imported ${result.imported} service(s)`);
+
+        // Refresh services list
+        const data = await servicesApi.getAll();
+        setServices(data);
+      }
+
+      if (result.skipped > 0) {
+        toast.error(`Skipped ${result.skipped} service(s). Check console for details.`);
+        console.error('Import errors:', result.errors);
+      }
+
+      if (result.errors.length > 0) {
+        console.error('Import errors:', result.errors);
+      }
+
+      setShowImportModal(false);
+
+    } catch (err) {
+      console.error('Import error:', err);
+      toast.error(err instanceof Error ? err.message : 'Import failed');
+    } finally {
+      setImporting(false);
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  // Handle export
+  const handleExport = async () => {
+    try {
+      setExporting(true);
+
+      const response = await fetch('http://localhost:8000/api/services/export/csv');
+
+      if (!response.ok) {
+        throw new Error('Export failed');
+      }
+
+      // Download the file
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'services_export.csv';
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      toast.success('Services exported successfully');
+
+    } catch (err) {
+      console.error('Export error:', err);
+      toast.error('Export failed');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -53,9 +153,30 @@ export function ServicesPage() {
             Munich city services for feedback collection
           </p>
         </div>
-        <Link to="/services/new" className="btn btn-primary">
-          + New Service
-        </Link>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleExport}
+            disabled={exporting || services.length === 0}
+            className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            {exporting ? 'Exporting...' : 'Export CSV'}
+          </button>
+          <button
+            onClick={() => setShowImportModal(true)}
+            className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Import CSV
+          </button>
+          <Link to="/services/new" className="btn btn-primary">
+            + New Service
+          </Link>
+        </div>
       </div>
 
       {/* Filters */}
@@ -273,6 +394,83 @@ export function ServicesPage() {
       {!loading && !error && filteredServices.length > 0 && (
         <div className="text-sm text-gray-500 text-center pt-4 border-t border-gray-100">
           Showing {filteredServices.length} of {services.length} service{services.length !== 1 ? 's' : ''}
+        </div>
+      )}
+
+      {/* Import Modal */}
+      {showImportModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold text-gray-900">Import Services from CSV</h2>
+              <button
+                onClick={() => setShowImportModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+                disabled={importing}
+              >
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {/* Instructions */}
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h3 className="font-medium text-blue-900 mb-2">CSV Format</h3>
+                <p className="text-sm text-blue-800 mb-2">Your CSV file should have these columns:</p>
+                <code className="text-xs bg-white px-2 py-1 rounded border border-blue-200 block">
+                  Service Name,Description,Prompt
+                </code>
+                <p className="text-xs text-blue-700 mt-2">
+                  • All services will be imported as <strong>"draft"</strong><br />
+                  • <strong>All personas will be automatically assigned</strong> to imported services<br />
+                  • You can edit each service after import to adjust settings
+                </p>
+              </div>
+
+              {/* File Input */}
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-400 transition-colors">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".csv"
+                  onChange={handleFileSelect}
+                  className="hidden"
+                  id="csv-upload"
+                  disabled={importing}
+                />
+                <label
+                  htmlFor="csv-upload"
+                  className="cursor-pointer flex flex-col items-center gap-2"
+                >
+                  <svg className="w-12 h-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                  <div className="text-sm text-gray-600">
+                    {importing ? (
+                      <span className="text-blue-600">Importing...</span>
+                    ) : (
+                      <>
+                        <span className="text-blue-600 font-medium">Click to upload</span> or drag and drop
+                      </>
+                    )}
+                  </div>
+                  <div className="text-xs text-gray-500">CSV files only</div>
+                </label>
+              </div>
+
+              {/* Download Template */}
+              <div className="flex items-center justify-center gap-2 pt-2">
+                <svg className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span className="text-sm text-gray-600">
+                  Need a template? Use the <button onClick={handleExport} className="text-blue-600 hover:underline">Export CSV</button> button to download existing services as a template
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
