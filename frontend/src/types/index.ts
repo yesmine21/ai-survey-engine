@@ -38,6 +38,7 @@ export interface AccessibilityProfile {
 }
 
 export interface IdentityProfile {
+  ethnicity: string | null;
   sexual_orientation: string | null;
   gender_identity: string | null;
 }

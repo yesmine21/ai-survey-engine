@@ -120,6 +120,19 @@ const INCOME_LEVEL = [
   { value: 'High', label: 'High' },
 ];
 
+const ETHNICITY_OPTIONS = [
+  { value: 'German', label: 'German' },
+  { value: 'Turkish-German', label: 'Turkish-German' },
+  { value: 'Greek', label: 'Greek' },
+  { value: 'Italian', label: 'Italian' },
+  { value: 'Balkan (Serbian/Croatian)', label: 'Balkan (Serbian/Croatian)' },
+  { value: 'Middle Eastern (Arab/Persian)', label: 'Middle Eastern (Arab/Persian)' },
+  { value: 'Asian (Chinese/Indian/Vietnamese/Korean)', label: 'Asian (Chinese/Indian/Vietnamese/Korean)' },
+  { value: 'Eastern European (Polish/Romanian/Russian)', label: 'Eastern European (Polish/Romanian/Russian)' },
+  { value: 'Mixed heritage', label: 'Mixed heritage' },
+  { value: 'Other', label: 'Other' },
+];
+
 interface FormData {
   id: string;
   name: string;
@@ -142,6 +155,7 @@ interface FormData {
   // New categories
   accessibility_needs: string;
   assistive_technology: string;
+  ethnicity: string;
   sexual_orientation: string;
   gender_identity: string;
   household_type: string;
@@ -192,6 +206,7 @@ export function EditPersonaPage() {
           // New categories
           accessibility_needs: persona.accessibility?.accessibility_needs || '',
           assistive_technology: persona.accessibility?.assistive_technology || '',
+          ethnicity: persona.identity?.ethnicity || '',
           sexual_orientation: persona.identity?.sexual_orientation || '',
           gender_identity: persona.identity?.gender_identity || '',
           household_type: persona.family?.household_type || '',
@@ -299,6 +314,7 @@ export function EditPersonaPage() {
         assistive_technology: formData.assistive_technology || null,
       },
       identity: {
+        ethnicity: formData.ethnicity || null,
         sexual_orientation: formData.sexual_orientation || null,
         gender_identity: formData.gender_identity || null,
       },
@@ -457,6 +473,16 @@ export function EditPersonaPage() {
               <h3 className="text-md font-semibold text-gray-900 mb-4">Identity & Accessibility</h3>
 
               <div className="space-y-4">
+                <FormField label="Ethnicity / Cultural Background" htmlFor="ethnicity">
+                  <Select
+                    id="ethnicity"
+                    value={formData.ethnicity}
+                    onChange={(v) => updateField('ethnicity', v)}
+                    options={ETHNICITY_OPTIONS}
+                    placeholder="Select ethnicity"
+                  />
+                </FormField>
+
                 <FormField label="Sexual Orientation" htmlFor="sexual_orientation">
                   <TextInput
                     id="sexual_orientation"

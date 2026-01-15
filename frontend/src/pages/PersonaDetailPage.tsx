@@ -333,10 +333,16 @@ export function PersonaDetailPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Accessibility & Identity */}
         {(persona.accessibility?.accessibility_needs || persona.accessibility?.assistive_technology ||
-          persona.identity?.sexual_orientation || persona.identity?.gender_identity) && (
+          persona.identity?.ethnicity || persona.identity?.sexual_orientation || persona.identity?.gender_identity) && (
           <div className="card">
             <h2 className="font-semibold text-gray-900 mb-3">Identity & Accessibility</h2>
             <dl className="space-y-2">
+              {persona.identity?.ethnicity && (
+                <div>
+                  <dt className="text-sm text-gray-500">Ethnicity / Cultural Background</dt>
+                  <dd className="text-gray-900">{persona.identity.ethnicity}</dd>
+                </div>
+              )}
               {persona.identity?.sexual_orientation && (
                 <div>
                   <dt className="text-sm text-gray-500">Sexual Orientation</dt>
