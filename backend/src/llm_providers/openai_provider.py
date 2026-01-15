@@ -478,3 +478,92 @@ CONVERSATION GUIDELINES:
 
         except Exception as e:
             raise LLMClientError(f"Multimodal chat failed: {str(e)}")
+
+    def summarize(self, prompt: str) -> dict:
+        """Generate a summary of feedback data.
+
+        Args:
+            prompt: Prompt with feedback data to summarize
+
+        Returns:
+            Dictionary with pain_points, positive_feedback, improvement_suggestions, key_themes
+
+        Raises:
+            LLMClientError: If summarization fails
+        """
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=[
+                    {"role": "user", "content": prompt}
+                ],
+                response_format={"type": "json_object"},
+                temperature=0.3  # Lower temperature for consistent summaries
+            )
+
+            content = response.choices[0].message.content
+            if not content:
+                raise LLMClientError("Empty response from OpenAI")
+
+            return json.loads(content)
+
+        except json.JSONDecodeError as e:
+            raise LLMClientError(f"Invalid JSON from OpenAI: {e}")
+        except Exception as e:
+            raise LLMClientError(f"OpenAI summarization failed: {e}")
+
+    # ========================================================================
+    # PERSONA GENERATION (Phase 11)
+    # ========================================================================
+
+    def generate_persona_data(self, prompt: str) -> dict:
+        """Generate persona data using GPT-4 with structured JSON output.
+
+        Args:
+            prompt: Detailed prompt with constraints and requirements
+
+        Returns:
+            Dictionary with all persona fields
+
+        Raises:
+            LLMClientError: If persona generation fails
+        """
+        try:
+            # Use GPT-4 for best quality persona generation
+            model = "gpt-4o" if "gpt-4o" not in self.model else self.model
+
+            response = self.client.chat.completions.create(
+                model=model,
+                messages=[
+                    {"role": "user", "content": prompt}
+                ],
+                response_format={"type": "json_object"},
+                temperature=1.0,  # High creativity for diverse personas
+                max_tokens=2048
+            )
+
+            # Parse JSON response
+            content = response.choices[0].message.content
+            if not content:
+                raise LLMClientError("Empty response from OpenAI")
+
+            data = json.loads(content)
+
+            # Validate required fields
+            required_fields = [
+                "name", "system_prompt", "age_range", "occupation",
+                "traits", "frustrations", "ethnicity", "sexual_orientation",
+                "gender_identity", "household_type", "employment_status",
+                "housing_situation", "income_level"
+            ]
+
+            for field in required_fields:
+                if field not in data:
+                    raise LLMClientError(f"Missing required field: {field}")
+
+            return data
+
+        except json.JSONDecodeError as e:
+            raise LLMClientError(f"Invalid JSON from OpenAI: {e}")
+        except Exception as e:
+            raise LLMClientError(f"OpenAI persona generation failed: {e}")

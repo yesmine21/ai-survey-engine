@@ -11,8 +11,9 @@ from src.models import (
     ValuesAndGoals, BehavioralProfile, AccessibilityProfile,
     IdentityProfile, FamilyProfile, SocioeconomicProfile
 )
-# SWITCH: Use your custom Modal client
+# Import both providers
 from src.llm_providers.modal_client import ModalProvider
+from src.llm_providers.openai_provider import OpenAIProvider
 from src.persona_manager import PersonaManager
 
 # Munich-specific context (Kept same as before)
@@ -111,8 +112,11 @@ def generate_persona(
 
     constraint_str = "\n".join(constraints) if constraints else "No specific constraints."
 
-    # 3. Use your Modal Client
-    client = ModalProvider()
+    # 3. Initialize the appropriate provider
+    if provider.lower() == "openai":
+        client = OpenAIProvider(model=model)
+    else:  # Default to modal/sauerkraut
+        client = ModalProvider(model=model)
 
     for attempt in range(max_retries):
         try:
