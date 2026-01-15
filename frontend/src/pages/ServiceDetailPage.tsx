@@ -503,7 +503,7 @@ export function ServiceDetailPage() {
             )}
           </button>
         )}
-        {service.status === 'active' && (
+        {(service.status === 'active' || service.status === 'draft') && (
           <button
             onClick={handleMarkCompleted}
             className="btn btn-secondary"
