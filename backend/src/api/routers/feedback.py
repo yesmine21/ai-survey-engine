@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
 from src.models import (
     FeedbackRequest, FeedbackResponse, PersonaFeedback,
     StoredFeedback, StoredPersonaFeedback, ServiceUpdate,
@@ -11,6 +12,7 @@ from src.persona_manager import PersonaManager
 from src.service_manager import ServiceManager
 from src.llm_providers.factory import LLMProviderFactory
 from src.feedback_summarizer import FeedbackSummarizer
+from src.pdf_generator import FeedbackPDFGenerator
 
 router = APIRouter()
 persona_manager = PersonaManager()
@@ -298,3 +300,54 @@ def generate_feedback_summary(service_id: str, request: GenerateSummaryRequest =
         if "not found" in str(e):
             raise HTTPException(status_code=404, detail=str(e))
         raise HTTPException(status_code=500, detail=f"Summary generation failed: {str(e)}")
+
+
+@router.get("/feedback/{service_id}/export-pdf")
+def export_feedback_pdf(service_id: str):
+    """
+    Export service feedback as a PDF report.
+
+    Includes:
+    - Service overview
+    - Feedback statistics
+    - AI-generated summary (if available)
+    - Individual persona responses
+
+    Returns a PDF file for download.
+    """
+    try:
+        # Get service and validate feedback exists
+        service = service_manager.get_by_id(service_id)
+
+        if not service.last_feedback:
+            raise HTTPException(
+                status_code=400,
+                detail="No feedback available to export. Collect feedback first."
+            )
+
+        # Generate PDF
+        pdf_generator = FeedbackPDFGenerator()
+        pdf_buffer = pdf_generator.generate(
+            service=service,
+            feedback=service.last_feedback,
+            summary=service.feedback_summary
+        )
+
+        # Create filename
+        filename = f"{service.name.lower().replace(' ', '_')}_feedback_report.pdf"
+
+        # Return as streaming response
+        return StreamingResponse(
+            pdf_buffer,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"'
+            }
+        )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        if "not found" in str(e):
+            raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"PDF export failed: {str(e)}")

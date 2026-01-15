@@ -63,6 +63,40 @@ function exportFeedbackToCSV(
   URL.revokeObjectURL(url);
 }
 
+// PDF export utility
+async function exportFeedbackToPDF(serviceId: string) {
+  try {
+    const response = await fetch(`http://localhost:8000/api/feedback/${serviceId}/export-pdf`);
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || 'Failed to export PDF');
+    }
+
+    // Get filename from header or use default
+    const contentDisposition = response.headers.get('Content-Disposition');
+    let filename = 'feedback_report.pdf';
+    if (contentDisposition) {
+      const match = contentDisposition.match(/filename="(.+)"/);
+      if (match) filename = match[1];
+    }
+
+    // Download the PDF
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error('PDF export failed:', error);
+    throw error;
+  }
+}
+
 export function ServiceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -79,6 +113,7 @@ export function ServiceDetailPage() {
   const [showClearFeedbackConfirm, setShowClearFeedbackConfirm] = useState(false);
   const [clearingFeedback, setClearingFeedback] = useState(false);
   const [generatingSummary, setGeneratingSummary] = useState(false);
+  const [exportingPDF, setExportingPDF] = useState(false);
   const [showIndividualResponses, setShowIndividualResponses] = useState(false);
   const [provider, setProvider] = useState('modal');
   const [model, setModel] = useState('sauerkraut');
@@ -307,6 +342,24 @@ export function ServiceDetailPage() {
       }
     } finally {
       setGeneratingSummary(false);
+    }
+  };
+
+  const handleExportPDF = async () => {
+    if (!service?.id) return;
+
+    try {
+      setExportingPDF(true);
+      toast.loading('Generating PDF report...', { id: 'pdf-export' });
+
+      await exportFeedbackToPDF(service.id);
+
+      toast.success('PDF downloaded successfully', { id: 'pdf-export' });
+    } catch (err) {
+      console.error('PDF export error:', err);
+      toast.error('Failed to export PDF. Please try again.', { id: 'pdf-export' });
+    } finally {
+      setExportingPDF(false);
     }
   };
 
@@ -624,7 +677,18 @@ export function ServiceDetailPage() {
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                   </svg>
-                  Export
+                  CSV
+                </button>
+                <button
+                  onClick={handleExportPDF}
+                  disabled={exportingPDF}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  title="Export feedback report as PDF (includes AI summary)"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                  {exportingPDF ? 'Exporting...' : 'PDF'}
                 </button>
                 <button
                   onClick={() => setShowClearFeedbackConfirm(true)}
