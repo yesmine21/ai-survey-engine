@@ -123,13 +123,21 @@ export function PersonaDetailPage() {
             <p className="text-gray-500">{persona.demographics.occupation || 'AI Persona'}</p>
           </div>
         </div>
-        <button
-          onClick={handleDeleteClick}
-          disabled={deleting}
-          className="text-red-600 hover:text-red-800 text-sm"
-        >
-          {deleting ? 'Deleting...' : 'Delete'}
-        </button>
+        <div className="flex gap-3">
+          <Link
+            to={`/personas/${persona.id}/edit`}
+            className="text-blue-600 hover:text-blue-800 text-sm"
+          >
+            Edit
+          </Link>
+          <button
+            onClick={handleDeleteClick}
+            disabled={deleting}
+            className="text-red-600 hover:text-red-800 text-sm"
+          >
+            {deleting ? 'Deleting...' : 'Delete'}
+          </button>
+        </div>
       </div>
 
       {/* Error Banner */}
@@ -410,9 +418,6 @@ export function PersonaDetailPage() {
       <div className="flex gap-4">
         <Link to={`/chat/${persona.id}`} className="btn btn-primary">
           Start Chat
-        </Link>
-        <Link to={`/personas/${persona.id}/edit`} className="btn btn-secondary">
-          Edit Persona
         </Link>
         <Link to={`/personas/${persona.id}/feedback`} className="btn btn-secondary">
           View Feedback History
