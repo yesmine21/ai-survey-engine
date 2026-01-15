@@ -242,9 +242,11 @@ export function MessengerPage() {
           {conversations.map((conversation) => {
             // Find persona to get full details
             const persona = personas.find(p => p.id === conversation.personaId);
-            const displayName = conversation.personaName.includes(' - ')
-              ? conversation.personaName.split(' - ')[0]
-              : conversation.personaName;
+            // Use actual persona name if found, otherwise fall back to stored name
+            const personaName = persona ? persona.name : conversation.personaName;
+            const displayName = personaName.includes(' - ')
+              ? personaName.split(' - ')[0]
+              : personaName;
 
             return (
             <Link
