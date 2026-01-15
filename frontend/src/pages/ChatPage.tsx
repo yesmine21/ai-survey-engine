@@ -38,9 +38,19 @@ export function ChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const contextSentForPersonaRef = useRef<string | null>(null); // Track which persona we sent context for
+  const hasScrolledToBottomRef = useRef(false); // Track if we've done initial scroll
 
   // Extract context from navigation state
   const context = (location.state as { context?: ChatContext })?.context;
+
+  // Callback ref that scrolls immediately when container is mounted
+  const setMessagesContainerRef = (element: HTMLDivElement | null) => {
+    messagesContainerRef.current = element;
+    if (element && !hasScrolledToBottomRef.current) {
+      element.scrollTop = element.scrollHeight;
+      hasScrolledToBottomRef.current = true;
+    }
+  };
 
   // State
   const [persona, setPersona] = useState<Persona | null>(null);
@@ -67,6 +77,11 @@ export function ChatPage() {
     isLoaded: conversationLoaded,
   } = useConversationStorage(personaId || '', displayName);
 
+  // Reset scroll flag when persona changes
+  useEffect(() => {
+    hasScrolledToBottomRef.current = false;
+  }, [personaId]);
+
   // Fetch persona on mount
   useEffect(() => {
     async function fetchPersona() {
@@ -91,16 +106,10 @@ export function ChatPage() {
     fetchPersona();
   }, [personaId]);
 
-  // Instantly scroll to bottom on initial load (before paint)
-  useLayoutEffect(() => {
-    if (conversationLoaded && messagesContainerRef.current) {
-      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
-    }
-  }, [conversationLoaded]);
-
   // Smooth scroll to bottom when new messages arrive
   useEffect(() => {
-    if (messages.length > 0) {
+    if (hasScrolledToBottomRef.current) {
+      // Only smooth scroll after initial load
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages]);
@@ -413,7 +422,7 @@ export function ChatPage() {
       {/* Chat Container */}
       <div className="flex-1 bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col min-h-0">
         {/* Messages Area */}
-        <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div ref={setMessagesContainerRef} className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-gray-400">
               <svg className="w-12 h-12 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
