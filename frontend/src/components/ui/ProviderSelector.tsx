@@ -35,15 +35,6 @@ const PROVIDER_OPTIONS: ProviderOption[] = [
       { id: 'sauerkraut', name: 'Sauerkraut' },
     ],
   },
-  {
-    id: 'ollama',
-    name: 'Ollama',
-    description: 'Local open-source models',
-    models: [
-      { id: 'llama2:7b', name: 'Llama 2 7B' },
-      { id: 'mistral:7b', name: 'Mistral 7B' },
-    ],
-  },
 ];
 
 export function ProviderSelector({

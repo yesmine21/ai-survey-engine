@@ -104,7 +104,7 @@ export interface ChatRequest {
   service_context: string;
   conversation_history?: ConversationMessage[];
   response_length?: 'auto' | 'short' | 'medium' | 'long';
-  provider?: 'openai' | 'ollama' | 'modal';
+  provider?: 'openai' | 'modal';
   model?: string;
 }
 
@@ -184,7 +184,7 @@ export interface MultimodalChatRequest {
   message: string;
   conversation_history: ConversationMessage[];
   attachments: AttachmentData[];
-  provider?: 'openai' | 'ollama';
+  provider?: 'openai' | 'modal';
   model?: string;
   enable_tts?: boolean;
 }
