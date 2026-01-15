@@ -481,7 +481,7 @@ export function PersonasPage() {
                 return (
                   <div key={persona.id} className="relative">
                     {selectionMode && (
-                      <div className="absolute top-3 right-3 z-10">
+                      <div className="absolute top-3 left-3 z-10 bg-white rounded shadow-sm p-1">
                         <input
                           type="checkbox"
                           checked={isSelected}
