@@ -85,12 +85,20 @@ def generate_persona(
     tech_savviness: Optional[str] = None,
     sexual_orientation: Optional[str] = None,
     gender_identity: Optional[str] = None,
-    max_retries: int = 10,  # Increased from 3 to 10
+    max_retries: int = 7,  # Reduced from 10 - we're less strict now
     similarity_threshold: float = 0.85
 ) -> Optional[Persona]:
     """
     Generates a single persona using the hosted Modal model.
     """
+    # Get existing personas to avoid name collisions
+    manager = PersonaManager()
+    existing_personas = manager.get_all()
+    existing_names = [p.name.lower().strip() for p in existing_personas]
+
+    # Track rejected names in this generation session
+    rejected_names = []
+
     # 1. Construct constraints for the prompt
     constraints = []
     if age_range: constraints.append(f"- Age range: {age_range}")
@@ -101,22 +109,33 @@ def generate_persona(
 
     constraint_str = "\n".join(constraints) if constraints else "No specific constraints."
 
-    # 2. Build the Prompt (Simplified for your model)
-    prompt = (
-        f"Create a detailed, realistic user persona for a Munich city services app.\n"
-        f"Context: {MUNICH_CONTEXT}\n"
-        f"Requirements:\n{constraint_str}\n\n"
-        "IMPORTANT: Use diverse German surnames (not just Müller - try Schmidt, Weber, Wagner, Becker, etc.).\n"
-        "Generate a JSON object with: name, system_prompt, age_range, occupation, "
-        "education, tech_savviness, traits (list), values (list), frustrations (list), "
-        "sexual_orientation, gender_identity, household_type, employment_status, housing_situation, income_level."
-    )
-
     # 3. Use your Modal Client
     client = ModalProvider()
 
     for attempt in range(max_retries):
         try:
+            # 2. Build the Prompt with dynamic diversity instructions
+            diversity_note = (
+                "CRITICAL: Use DIVERSE and UNIQUE German names. "
+                "Common surnames to use: Schmidt, Weber, Wagner, Becker, Schulz, Hoffmann, "
+                "Koch, Richter, Klein, Wolf, Schröder, Neumann, Schwarz, Zimmermann, Braun, "
+                "Krüger, Hofmann, Hartmann, Lange, Schmitt, Werner, Krause, Meier, Lehmann, "
+                "Huber, Mayer, Herrmann, Walter, König, Bauer, Peters."
+            )
+
+            if rejected_names:
+                diversity_note += f"\n\nDO NOT use these names (already tried): {', '.join(rejected_names)}"
+
+            prompt = (
+                f"Create a detailed, realistic user persona for a Munich city services app.\n"
+                f"Context: {MUNICH_CONTEXT}\n"
+                f"Requirements:\n{constraint_str}\n\n"
+                f"{diversity_note}\n\n"
+                "Generate a JSON object with: name, system_prompt, age_range, occupation, "
+                "education, tech_savviness, traits (list), values (list), frustrations (list), "
+                "sexual_orientation, gender_identity, household_type, employment_status, housing_situation, income_level."
+            )
+
             print(f"🧬 [Generator] Requesting persona from Sauerkraut (Attempt {attempt+1})...")
 
             # This calls the method we added to modal_client.py
@@ -186,19 +205,22 @@ def generate_persona(
                 )
             )
 
-            # 5. Check Uniqueness (only warn, don't reject)
-            is_unique, duplicate_name = check_uniqueness(new_persona, similarity_threshold)
-            if not is_unique:
-                print(f"⚠️ Similar to '{duplicate_name}', but accepting anyway (unique ID: {new_persona.id})")
+            # 5. Check for exact name duplicates
+            new_name = new_persona.name.lower().strip()
+            if new_name in existing_names:
+                print(f"⚠️ Duplicate name detected: '{new_persona.name}' - retrying...")
+                rejected_names.append(new_persona.name)
+                continue  # Retry with a different name
 
-            # Always accept the persona - having similar names is fine
+            # Name is unique - accept the persona
+            print(f"✅ Generated unique persona: {new_persona.name}")
             return new_persona
 
         except Exception as e:
             print(f"❌ Generation failed: {e}")
             continue
 
-    raise Exception(f"Failed to generate unique persona after {max_retries} attempts")
+    raise Exception(f"Failed to generate unique persona after {max_retries} attempts. Try adjusting constraints or try again.")
 
 def generate_batch(count: int, diverse: bool = True) -> list[Persona]:
     """Generate multiple personas using your model."""
@@ -206,7 +228,11 @@ def generate_batch(count: int, diverse: bool = True) -> list[Persona]:
     # Simplified diversity lists
     age_ranges = ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"]
     tech_levels = ["Beginner", "Moderate", "Tech-savvy", "Advanced"]
-    occupations = ["Engineer", "Student", "Nurse", "Accountant", "Artist", "Shop Owner"]
+    occupations = ["Engineer", "Student", "Nurse", "Accountant", "Artist", "Shop Owner",
+                   "Teacher", "Banker", "Lawyer", "Doctor", "Sales Manager", "Freelancer"]
+
+    # Track generated names in this batch
+    generated_names = set()
 
     for i in range(count):
         # Pick random traits if diverse=True
@@ -217,9 +243,15 @@ def generate_batch(count: int, diverse: bool = True) -> list[Persona]:
         try:
             p = generate_persona(age_range=age, tech_savviness=tech, occupation=job)
             if p:
+                # Double-check no duplicates within this batch
+                if p.name.lower().strip() in generated_names:
+                    print(f"⚠️ Duplicate in batch: {p.name}, skipping...")
+                    continue
+
                 personas.append(p)
-                print(f"✅ Created: {p.name}")
+                generated_names.add(p.name.lower().strip())
+                print(f"✅ Created {i+1}/{count}: {p.name}")
         except Exception as e:
-            print(f"Skipping failed persona: {e}")
+            print(f"⚠️ Skipping failed persona: {e}")
 
     return personas
