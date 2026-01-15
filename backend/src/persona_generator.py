@@ -126,13 +126,40 @@ def generate_persona(
             if rejected_names:
                 diversity_note += f"\n\nDO NOT use these names (already tried): {', '.join(rejected_names)}"
 
+            # Add randomized diversity prompts to break patterns
+            diversity_examples = [
+                "Create someone with unexpected hobbies and interests that contrast with stereotypes.",
+                "Think of a person whose background is complex - maybe an immigrant, career changer, or someone with unique life experiences.",
+                "Consider disabilities, neurodiversity, or unique perspectives that make this person stand out.",
+                "Create someone whose values and frustrations are specific and realistic, not generic.",
+                "Imagine someone with contradictory traits - like a tech-savvy elderly person or a risk-averse entrepreneur.",
+                "Think about real Munich residents - students, expats, blue-collar workers, artists, retirees with varied backgrounds."
+            ]
+            random_prompt = random.choice(diversity_examples)
+
+            # Randomize trait emphasis
+            trait_examples = random.sample([
+                "introverted", "extroverted", "analytical", "creative", "pragmatic", "idealistic",
+                "patient", "impatient", "detail-oriented", "big-picture thinker", "spontaneous",
+                "methodical", "skeptical", "trusting", "independent", "collaborative"
+            ], 3)
+
             prompt = (
                 f"Create a detailed, realistic user persona for a Munich city services app.\n"
                 f"Context: {MUNICH_CONTEXT}\n"
                 f"Requirements:\n{constraint_str}\n\n"
                 f"{diversity_note}\n\n"
+                f"DIVERSITY INSTRUCTION: {random_prompt}\n"
+                f"Consider these personality dimensions: {', '.join(trait_examples)}\n\n"
+                "IMPORTANT: BE CREATIVE AND AVOID STEREOTYPES.\n"
+                "- Occupations: Consider diverse fields (arts, trades, tech, healthcare, service industry, academia, freelance, retired, unemployed, student)\n"
+                "- Education: Range from basic to PhD, vocational training, self-taught, international degrees\n"
+                "- Traits: Mix of 3-5 specific personality traits (avoid generic ones like 'friendly' or 'nice')\n"
+                "- Values: Deeply personal values, not just 'family' and 'honesty' - be specific!\n"
+                "- Frustrations: Real, concrete frustrations with city services (long wait times, confusing forms, lack of translation, etc.)\n\n"
                 "Generate a JSON object with: name, system_prompt, age_range, occupation, "
-                "education, tech_savviness, traits (list), values (list), frustrations (list), "
+                "education, tech_savviness, traits (list of 3-5 specific traits), values (list of 3-4 specific values), "
+                "frustrations (list of 2-3 concrete frustrations), "
                 "sexual_orientation, gender_identity, household_type, employment_status, housing_situation, income_level."
             )
 
@@ -225,23 +252,59 @@ def generate_persona(
 def generate_batch(count: int, diverse: bool = True) -> list[Persona]:
     """Generate multiple personas using your model."""
     personas = []
-    # Simplified diversity lists
+
+    # Expanded diversity options
     age_ranges = ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"]
-    tech_levels = ["Beginner", "Moderate", "Tech-savvy", "Advanced"]
-    occupations = ["Engineer", "Student", "Nurse", "Accountant", "Artist", "Shop Owner",
-                   "Teacher", "Banker", "Lawyer", "Doctor", "Sales Manager", "Freelancer"]
+    tech_levels = ["Beginner", "Intermediate", "Advanced"]
+
+    # Much more diverse occupation pool
+    occupations = [
+        # Tech & Engineering
+        "Software Engineer", "Data Analyst", "UX Designer", "IT Support Specialist",
+        # Healthcare
+        "Nurse", "Doctor", "Physical Therapist", "Medical Receptionist",
+        # Education
+        "Teacher", "University Professor", "Kindergarten Educator", "Librarian",
+        # Business & Finance
+        "Accountant", "Marketing Manager", "Sales Representative", "Entrepreneur",
+        # Arts & Creative
+        "Graphic Designer", "Musician", "Photographer", "Writer",
+        # Trades & Services
+        "Electrician", "Plumber", "Chef", "Hair Stylist", "Shop Owner",
+        # Public & Social
+        "Social Worker", "Police Officer", "Firefighter", "Postal Worker",
+        # Other
+        "Student", "Freelancer", "Retired", "Unemployed (job seeking)", "Stay-at-home Parent"
+    ]
+
+    # Additional constraint options for more variety
+    sexual_orientations = ["Heterosexual", "Gay", "Lesbian", "Bisexual", "Pansexual", "Asexual", "Queer", None, None, None]  # More likely to be None
+    gender_identities = ["Male", "Female", "Non-binary", "Transgender", "Genderfluid", None, None, None, None, None]  # More likely to be None
 
     # Track generated names in this batch
     generated_names = set()
 
     for i in range(count):
-        # Pick random traits if diverse=True
-        age = random.choice(age_ranges) if diverse else None
-        tech = random.choice(tech_levels) if diverse else None
-        job = random.choice(occupations) if diverse else None
+        if diverse:
+            # Mix of constrained and unconstrained to encourage variety
+            use_constraints = random.random() > 0.3  # 70% chance to use constraints
+
+            age = random.choice(age_ranges) if use_constraints else None
+            tech = random.choice(tech_levels) if use_constraints and random.random() > 0.5 else None
+            job = random.choice(occupations) if use_constraints and random.random() > 0.4 else None
+            orientation = random.choice(sexual_orientations) if random.random() > 0.7 else None
+            gender = random.choice(gender_identities) if random.random() > 0.7 else None
+        else:
+            age = tech = job = orientation = gender = None
 
         try:
-            p = generate_persona(age_range=age, tech_savviness=tech, occupation=job)
+            p = generate_persona(
+                age_range=age,
+                tech_savviness=tech,
+                occupation=job,
+                sexual_orientation=orientation,
+                gender_identity=gender
+            )
             if p:
                 # Double-check no duplicates within this batch
                 if p.name.lower().strip() in generated_names:

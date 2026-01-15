@@ -135,7 +135,7 @@ class ModelServer:
                     ]
                 }
             },
-            temperature=0.9,  # High creativity for unique personas
+            temperature=1.0,  # Maximum creativity for diverse, unique personas
             max_tokens=2048  # Increased for more detailed personas
         )
         return output["choices"][0]["message"]["content"]
