@@ -74,6 +74,7 @@ def generate_single_persona(request: GeneratePersonaRequest) -> GeneratePersonaR
             age_range=request.age_range,
             occupation=request.occupation,
             tech_savviness=request.tech_savviness,
+            ethnicity=request.ethnicity,
             sexual_orientation=request.sexual_orientation,
             gender_identity=request.gender_identity
         )

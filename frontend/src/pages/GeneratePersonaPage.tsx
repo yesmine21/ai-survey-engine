@@ -11,6 +11,8 @@ export function GeneratePersonaPage() {
   const [ageRange, setAgeRange] = useState<string>('');
   const [occupation, setOccupation] = useState<string>('');
   const [techSavviness, setTechSavviness] = useState<string>('');
+  const [ethnicity, setEthnicity] = useState<string>('');
+  const [customEthnicity, setCustomEthnicity] = useState<string>('');
   const [sexualOrientation, setSexualOrientation] = useState<string>('');
   const [customOrientation, setCustomOrientation] = useState<string>('');
   const [genderIdentity, setGenderIdentity] = useState<string>('');
@@ -43,6 +45,7 @@ export function GeneratePersonaPage() {
         age_range: ageRange || null,
         occupation: occupation || null,
         tech_savviness: techSavviness || null,
+        ethnicity: ethnicity === 'Other' ? customEthnicity : ethnicity || null,
         sexual_orientation: sexualOrientation === 'Other' ? customOrientation : sexualOrientation || null,
         gender_identity: genderIdentity === 'Other' ? customGender : genderIdentity || null,
         provider: provider as any,
@@ -252,6 +255,41 @@ export function GeneratePersonaPage() {
                 <option value="Tech-savvy">Tech-savvy</option>
                 <option value="Advanced">Advanced</option>
               </select>
+            </div>
+
+            {/* Ethnicity */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Ethnicity / Cultural Background
+              </label>
+              <select
+                value={ethnicity}
+                onChange={(e) => setEthnicity(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="">Any Ethnicity</option>
+                <option value="German">German</option>
+                <option value="Turkish-German">Turkish-German</option>
+                <option value="Greek">Greek</option>
+                <option value="Italian">Italian</option>
+                <option value="Balkan (Serbian/Croatian)">Balkan (Serbian/Croatian)</option>
+                <option value="Middle Eastern (Arab/Persian)">Middle Eastern (Arab/Persian)</option>
+                <option value="Asian (Chinese/Indian/Vietnamese/Korean)">Asian (Chinese/Indian/Vietnamese/Korean)</option>
+                <option value="Eastern European (Polish/Romanian/Russian)">Eastern European (Polish/Romanian/Russian)</option>
+                <option value="Mixed heritage">Mixed heritage</option>
+                <option value="Other">Other</option>
+              </select>
+
+              {/* Custom ethnicity input - shows when "Other" is selected */}
+              {ethnicity === 'Other' && (
+                <input
+                  type="text"
+                  value={customEthnicity}
+                  onChange={(e) => setCustomEthnicity(e.target.value)}
+                  placeholder="Please specify..."
+                  className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              )}
             </div>
 
             {/* Sexual Orientation */}

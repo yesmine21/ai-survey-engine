@@ -352,6 +352,7 @@ class GeneratePersonaRequest(BaseModel):
     age_range: str | None = Field(default=None, description="Optional age range constraint")
     occupation: str | None = Field(default=None, description="Optional occupation constraint")
     tech_savviness: str | None = Field(default=None, description="Optional tech skill constraint")
+    ethnicity: str | None = Field(default=None, description="Optional ethnicity/cultural background constraint")
     sexual_orientation: str | None = Field(default=None, description="Optional sexual orientation constraint")
     gender_identity: str | None = Field(default=None, description="Optional gender identity constraint")
 

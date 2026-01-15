@@ -83,6 +83,7 @@ def generate_persona(
     age_range: Optional[str] = None,
     occupation: Optional[str] = None,
     tech_savviness: Optional[str] = None,
+    ethnicity: Optional[str] = None,
     sexual_orientation: Optional[str] = None,
     gender_identity: Optional[str] = None,
     max_retries: int = 7,  # Reduced from 10 - we're less strict now
@@ -104,6 +105,7 @@ def generate_persona(
     if age_range: constraints.append(f"- Age range: {age_range}")
     if occupation: constraints.append(f"- Occupation: {occupation}")
     if tech_savviness: constraints.append(f"- Tech savviness: {tech_savviness}")
+    if ethnicity: constraints.append(f"- Ethnicity: {ethnicity}")
     if sexual_orientation: constraints.append(f"- Sexual orientation: {sexual_orientation}")
     if gender_identity: constraints.append(f"- Gender identity: {gender_identity}")
 
