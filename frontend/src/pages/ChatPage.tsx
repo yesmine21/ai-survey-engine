@@ -1,11 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
 import { personasApi, chatApi, ApiClientError } from '../api';
 import { ChatMessage, ChatInput } from '../components/chat';
 import { ConfirmDialog, ProviderSelector } from '../components/ui';
 import { PersonaAvatar } from '../components/personas';
 import { useConversationStorage } from '../hooks';
 import type { Persona, ChatMessage as ChatMessageType, Attachment, AttachmentData } from '../types';
+
+interface ChatContext {
+  serviceName: string;
+  question: string;
+  previousResponse: string;
+}
 
 // Generate unique ID for messages
 function generateId(): string {
@@ -28,7 +34,12 @@ function getDisplayName(name: string): string {
 
 export function ChatPage() {
   const { personaId } = useParams<{ personaId: string }>();
+  const location = useLocation();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const contextSentForPersonaRef = useRef<string | null>(null); // Track which persona we sent context for
+
+  // Extract context from navigation state
+  const context = (location.state as { context?: ChatContext })?.context;
 
   // State
   const [persona, setPersona] = useState<Persona | null>(null);
@@ -83,6 +94,91 @@ export function ChatPage() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Auto-send context message when opening from feedback
+  useEffect(() => {
+    async function sendContextMessage() {
+      // Create unique key for this context send (personaId + service name)
+      const contextKey = context ? `${personaId}-${context.serviceName}` : null;
+
+      console.log('Context check:', {
+        hasContext: !!context,
+        conversationLoaded,
+        messageCount: messages.length,
+        contextSentForPersona: contextSentForPersonaRef.current,
+        currentKey: contextKey,
+        sending,
+        personaId
+      });
+
+      // Send context if:
+      // 1. We have context from navigation
+      // 2. Conversation is loaded
+      // 3. We haven't sent this exact context yet
+      // 4. Not currently sending
+      if (
+        context &&
+        contextKey &&
+        conversationLoaded &&
+        contextSentForPersonaRef.current !== contextKey &&
+        !sending &&
+        personaId
+      ) {
+        console.log('Sending context message:', context);
+        contextSentForPersonaRef.current = contextKey;
+
+        // Build context message (from worker to persona perspective)
+        const contextMessage = `You previously gave feedback on the "${context.serviceName}" service.\n\nThe question was: "${context.question}"\n\nYour response was: "${context.previousResponse}"\n\nI'd like to continue the discussion about this with you.`;
+
+        // Add user message
+        const userMessage: ChatMessageType = {
+          id: generateId(),
+          sender: 'user',
+          content: contextMessage,
+          timestamp: new Date(),
+        };
+        addMessage(userMessage);
+
+        // Send to API
+        try {
+          setSending(true);
+
+          const response = await chatApi.sendMessage({
+            persona_id: personaId,
+            question: contextMessage,
+            service_context: '',
+            provider: provider as any,
+            model: model,
+          });
+
+          // Add persona response
+          const personaMessage: ChatMessageType = {
+            id: generateId(),
+            sender: 'persona',
+            content: response.response,
+            timestamp: new Date(),
+          };
+          addMessage(personaMessage);
+        } catch (err) {
+          console.error('Error sending context message:', err);
+          // Add error message
+          const errorMessage: ChatMessageType = {
+            id: generateId(),
+            sender: 'persona',
+            content: err instanceof ApiClientError
+              ? `Error: ${err.detail || err.message}`
+              : 'Sorry, I encountered an error. Please try again.',
+            timestamp: new Date(),
+          };
+          addMessage(errorMessage);
+        } finally {
+          setSending(false);
+        }
+      }
+    }
+
+    sendContextMessage();
+  }, [context, conversationLoaded, sending, personaId, addMessage, provider, model]);
 
   // Send message handler (Phase 10: supports attachments)
   const handleSendMessage = async (content: string, attachments?: Attachment[]) => {

@@ -756,6 +756,13 @@ export function ServiceDetailPage() {
                           <h3 className="font-medium text-gray-900">{response.persona_name}</h3>
                           <Link
                             to={`/chat/${response.persona_id}`}
+                            state={{
+                              context: {
+                                serviceName: service.name,
+                                question: feedback.prompt,
+                                previousResponse: response.response
+                              }
+                            }}
                             className="text-xs text-blue-600 hover:underline"
                           >
                             Chat
