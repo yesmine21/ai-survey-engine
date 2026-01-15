@@ -33,6 +33,7 @@ export function PersonasPage() {
   const [viewMode, setViewMode] = useState<'card' | 'list'>('card');
 
   // Filter states
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [ageFilter, setAgeFilter] = useState<string>('all');
   const [techFilter, setTechFilter] = useState<string>('all');
 
@@ -64,17 +65,36 @@ export function PersonasPage() {
 
   // Filter personas
   const filteredPersonas = personas.filter((persona) => {
+    // Search filter
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      const matchesName = persona.name.toLowerCase().includes(query);
+      const matchesOccupation = persona.demographics.occupation?.toLowerCase().includes(query);
+      const matchesId = persona.id.toLowerCase().includes(query);
+      const matchesTraits = persona.personality.traits.some(trait => trait.toLowerCase().includes(query));
+      const matchesEducation = persona.demographics.education?.toLowerCase().includes(query);
+
+      if (!matchesName && !matchesOccupation && !matchesId && !matchesTraits && !matchesEducation) {
+        return false;
+      }
+    }
+
+    // Age filter
     if (ageFilter !== 'all' && persona.demographics.age_range !== ageFilter) return false;
+
+    // Tech filter
     if (techFilter !== 'all' && persona.technology.tech_savviness !== techFilter) return false;
+
     return true;
   });
 
   const clearFilters = () => {
+    setSearchQuery('');
     setAgeFilter('all');
     setTechFilter('all');
   };
 
-  const hasActiveFilters = ageFilter !== 'all' || techFilter !== 'all';
+  const hasActiveFilters = searchQuery !== '' || ageFilter !== 'all' || techFilter !== 'all';
 
   return (
     <div className="space-y-6">
@@ -129,9 +149,34 @@ export function PersonasPage() {
         </div>
       </div>
 
-      {/* Filters */}
+      {/* Search and Filters */}
       {!loading && !error && personas.length > 0 && (
         <div className="bg-gray-50 rounded-lg p-4 border border-gray-200 space-y-3">
+          {/* Search Bar */}
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Search by name, occupation, ID, traits, or education..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+            <svg
+              className="absolute left-3 top-3 h-5 w-5 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+
+          {/* Filters Row */}
           <div className="flex items-center gap-2">
             <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
