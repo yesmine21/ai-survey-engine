@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { useParams, Link, useLocation } from 'react-router-dom';
 import { personasApi, chatApi, ApiClientError } from '../api';
 import { ChatMessage, ChatInput } from '../components/chat';
@@ -36,6 +36,7 @@ export function ChatPage() {
   const { personaId } = useParams<{ personaId: string }>();
   const location = useLocation();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const contextSentForPersonaRef = useRef<string | null>(null); // Track which persona we sent context for
 
   // Extract context from navigation state
@@ -90,9 +91,18 @@ export function ChatPage() {
     fetchPersona();
   }, [personaId]);
 
-  // Scroll to bottom when new messages arrive
+  // Instantly scroll to bottom on initial load (before paint)
+  useLayoutEffect(() => {
+    if (conversationLoaded && messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+    }
+  }, [conversationLoaded]);
+
+  // Smooth scroll to bottom when new messages arrive
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messages.length > 0) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
   }, [messages]);
 
   // Auto-send context message when opening from feedback
@@ -293,8 +303,8 @@ export function ChatPage() {
     setShowClearConfirm(false);
   };
 
-  // Loading state
-  if (loading || !conversationLoaded) {
+  // Loading state - wait for both persona and conversation to load
+  if (loading || !persona || !conversationLoaded) {
     return (
       <div className="h-full flex items-center justify-center">
         <div className="flex items-center gap-3 text-gray-500">
@@ -403,7 +413,7 @@ export function ChatPage() {
       {/* Chat Container */}
       <div className="flex-1 bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col min-h-0">
         {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-gray-400">
               <svg className="w-12 h-12 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
