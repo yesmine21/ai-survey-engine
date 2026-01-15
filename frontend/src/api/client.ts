@@ -1,3 +1,34 @@
+/**
+ * API Client
+ *
+ * Type-safe API client for communicating with the FastAPI backend.
+ * Provides methods for all API endpoints with proper TypeScript typing.
+ *
+ * Architecture:
+ * - Base fetch wrapper with error handling
+ * - Organized by domain (personas, services, feedback, chat, voice)
+ * - Consistent error types (ApiClientError)
+ * - Automatic JSON serialization/deserialization
+ *
+ * Endpoints:
+ * - personasApi: CRUD operations + AI generation
+ * - servicesApi: Service management + CSV import/export
+ * - feedbackApi: Feedback collection + summarization + PDF export
+ * - chatApi: 1:1 conversations (text and multimodal)
+ * - voiceApi: Voice transcription and text-to-speech
+ * - attachmentsApi: File upload and processing
+ *
+ * Error Handling:
+ * - All errors are thrown as ApiClientError with status code
+ * - Frontend components should catch and display user-friendly messages
+ * - Network errors are handled gracefully
+ *
+ * Usage:
+ *   const personas = await personasApi.getAll();
+ *   const service = await servicesApi.create(newService);
+ *   const feedback = await feedbackApi.broadcast(request);
+ */
+
 import type {
   Persona,
   PersonaCreate,
@@ -28,8 +59,16 @@ import type {
 // Base Configuration
 // ============================================
 
+/**
+ * Base URL for all API requests.
+ * Uses relative path for automatic proxy in development (Vite proxy config).
+ */
 const API_BASE = '/api';
 
+/**
+ * Custom error class for API errors.
+ * Includes HTTP status code and backend error details.
+ */
 class ApiClientError extends Error {
   status: number;
   detail?: string;

@@ -1,3 +1,20 @@
+"""
+Chat API Router
+
+This module handles 1:1 conversations with individual AI personas.
+Supports:
+- Text-based chat with conversation history
+- Multimodal chat (images, documents, voice)
+- Response length control (short, medium, long, auto)
+- Context-aware conversations that remember previous messages
+
+Use Cases:
+- Deep dive interviews with specific personas
+- Follow-up questions based on feedback
+- Testing conversational interfaces
+- Gathering detailed insights
+"""
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import List, Optional
@@ -6,7 +23,10 @@ from src.llm_providers.factory import LLMProviderFactory
 from src.models import MultimodalChatRequest, MultimodalChatResponse
 from src.exceptions import LLMClientError
 
+# Initialize FastAPI router for /api/chat endpoints
 router = APIRouter()
+
+# Initialize persona manager for database operations
 manager = PersonaManager()
 
 class ChatMessage(BaseModel):

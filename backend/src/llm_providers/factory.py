@@ -1,4 +1,18 @@
-"""Factory for creating LLM provider instances."""
+"""
+LLM Provider Factory
+
+This module provides a factory pattern for creating LLM provider instances.
+Supports multiple AI providers with automatic configuration and validation.
+
+Supported Providers:
+- OpenAI: GPT-3.5, GPT-4, GPT-4o (requires OPENAI_API_KEY)
+- Modal: Sauerkraut German LLM (requires Modal token and deployed server)
+- Ollama: Local models (kept for backward compatibility, not used in UI)
+
+Usage:
+    provider = LLMProviderFactory.create("openai", model="gpt-4o")
+    response = provider.get_service_feedback(persona, question, context)
+"""
 
 from typing import Optional
 from src.llm_providers.base import LLMProvider
@@ -8,14 +22,18 @@ from src.exceptions import LLMClientError
 from src.llm_providers.modal_client import ModalProvider
 
 
-
 class LLMProviderFactory:
-    """Factory for creating and managing LLM providers."""
-    
-    
+    """
+    Factory for creating and managing LLM providers.
+
+    Provides a unified interface for instantiating different LLM providers
+    with consistent error handling and default configurations.
+    """
+
+    # Registry of available providers (maps provider name to class)
     _providers = {
         "openai": OpenAIProvider,
-        "ollama": OllamaProvider,
+        "ollama": OllamaProvider,  # Not used in UI (removed from dropdown)
         "modal": ModalProvider,
     }
     

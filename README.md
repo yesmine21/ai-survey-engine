@@ -43,19 +43,32 @@ This tool allows Munich IT staff to:
 
 ### ✅ Phase 11: AI Persona Generation
 - GPT-4 powered persona generation
-- Munich-specific demographic modeling
+- Modal (Sauerkraut) support for German-language model
+- Munich-specific demographic modeling with ethnicity support
 - Batch persona generation (up to 50 at once)
 - Automatic deduplication (85% similarity threshold)
 - SQLite database migration for better performance
-- Optional constraint-based generation (age, occupation, tech level)
+- Optional constraint-based generation (age, occupation, tech level, ethnicity)
+- Bulk delete personas (card and list view)
+
+### ✅ Additional Features
+- **PDF Export**: Download feedback reports with color-coded summaries
+- **CSV Import/Export**: Bulk import/export services via CSV files
+- **View Persistence**: List/card view preferences saved across sessions
+- **Selection Mode**: Multi-select personas for bulk operations
+- **Clickable Names**: Navigate to persona details from list view
+- **Ethnicity Diversity**: Full support for Munich's multicultural population
 
 ## Tech Stack
 
 ### Backend
 - **Framework**: FastAPI (Python 3.12+)
-- **Database**: SQLite with JSON file storage
-- **AI/LLM**: OpenAI API (GPT-4, GPT-4o, Whisper, TTS-1)
-- **Alternative LLM**: Ollama support for local models
+- **Database**: SQLite with JSON file fallback
+- **AI/LLM**:
+  - OpenAI API (GPT-4, GPT-4o, Whisper, TTS-1, Vision)
+  - Modal (Sauerkraut) - German LLM hosted on Modal serverless platform
+- **PDF Generation**: ReportLab for feedback reports
+- **File Processing**: Support for images, PDFs, and office documents
 
 ### Frontend
 - **Framework**: React 18 with TypeScript
@@ -83,7 +96,7 @@ ai-survey-engine/
 │   │   ├── llm_providers/
 │   │   │   ├── factory.py           # LLM provider factory
 │   │   │   ├── openai_provider.py   # OpenAI implementation
-│   │   │   └── ollama_provider.py   # Ollama implementation
+│   │   │   └── modal_provider.py    # Modal (Sauerkraut) implementation
 │   │   ├── models.py                # Pydantic models
 │   │   ├── database.py              # SQLite connection management
 │   │   ├── persona_manager.py       # Persona CRUD with database
@@ -136,7 +149,8 @@ ai-survey-engine/
 ### Prerequisites
 - Python 3.12 or higher
 - Node.js 18+ and npm
-- OpenAI API key
+- OpenAI API key (for GPT-4 models)
+- Modal token (optional, for Sauerkraut German LLM)
 
 ### Backend Setup
 
@@ -301,13 +315,20 @@ Switch between providers in API calls:
 ```json
 {
   "provider": "openai",
-  "model": "gpt-4"
+  "model": "gpt-4o"
 }
 ```
 
 Supported providers:
-- **OpenAI**: `gpt-3.5-turbo`, `gpt-4`, `gpt-4o`
-- **Ollama**: `llama2:7b`, `llama2:13b` (requires local Ollama server)
+- **OpenAI**: `gpt-3.5-turbo`, `gpt-4-turbo`, `gpt-4o`
+  - Best for: General purpose, multimodal (images), voice transcription/TTS
+  - Requires: `OPENAI_API_KEY` in `.env` file
+
+- **Modal (Sauerkraut)**: `sauerkraut`
+  - Best for: German language understanding, Munich-specific context
+  - Hosted on Modal serverless platform
+  - Requires: Modal token and deployed Modal server (see `backend/modal_server.py`)
+  - To deploy: `modal deploy backend/modal_server.py`
 
 ## Database
 

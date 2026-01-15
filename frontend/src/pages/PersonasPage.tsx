@@ -1,10 +1,45 @@
+/**
+ * Personas Page Component
+ *
+ * Main page for viewing and managing AI personas. Displays personas in either
+ * card or list view with support for search, filtering, and bulk operations.
+ *
+ * Features:
+ * - Card/List view toggle with localStorage persistence
+ * - Real-time search across name, occupation, ID, traits, education
+ * - Filter by age range and tech savviness
+ * - Selection mode for bulk delete operations
+ * - Confirmation dialog for deletions
+ * - Clickable persona names in list view
+ * - Responsive grid layout
+ *
+ * State Management:
+ * - personas: All personas from backend
+ * - viewMode: 'card' or 'list' (persisted in localStorage)
+ * - selectionMode: Toggle for showing checkboxes
+ * - selectedPersonas: Set of selected persona IDs for bulk operations
+ * - filters: searchQuery, ageFilter, techFilter
+ *
+ * Navigation:
+ * - Click persona card/name → PersonaDetailPage
+ * - "New Persona" button → CreatePersonaPage
+ * - "Generate AI Personas" button → GeneratePersonaPage
+ * - "Chat" icon → MessengerPage (with persona pre-selected)
+ */
+
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { personasApi, ApiClientError } from '../api';
 import { PersonaCard, PersonaAvatar } from '../components/personas';
 import type { Persona } from '../types';
 
-// Tech savviness badge color (matching PersonaCard)
+/**
+ * Get badge styling for tech savviness level.
+ * Matches the color scheme used in PersonaCard component.
+ *
+ * @param level - Tech savviness level (High/Medium/Low)
+ * @returns Tailwind CSS classes for badge styling
+ */
 function getTechBadgeStyle(level: string | null): string {
   switch (level?.toLowerCase()) {
     case 'advanced':

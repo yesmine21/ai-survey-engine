@@ -1,4 +1,19 @@
-"""API router for broadcasting feedback requests to multiple personas."""
+"""
+Feedback API Router
+
+This module handles feedback collection from multiple AI personas for Munich services.
+Supports:
+- Multi-persona feedback collection (parallel execution)
+- AI-powered feedback summarization (pain points, positives, suggestions)
+- PDF export with color-coded summaries
+- Feedback persistence to services
+
+Key Features:
+- Broadcasts questions to 10-50 personas simultaneously
+- Collects natural language responses from each persona
+- Generates executive summaries with key insights
+- Exports professional PDF reports for stakeholders
+"""
 
 from datetime import datetime
 from fastapi import APIRouter, HTTPException
@@ -14,7 +29,10 @@ from src.llm_providers.factory import LLMProviderFactory
 from src.feedback_summarizer import FeedbackSummarizer
 from src.pdf_generator import FeedbackPDFGenerator
 
+# Initialize FastAPI router for /api/feedback endpoints
 router = APIRouter()
+
+# Initialize managers for database operations
 persona_manager = PersonaManager()
 service_manager = ServiceManager()
 
@@ -24,9 +42,54 @@ def broadcast_feedback(request: FeedbackRequest):
     """
     Broadcast a question to multiple personas and collect their feedback.
 
-    Either provide:
-    - service_id: Uses the service's prompt and persona_ids
-    - prompt + persona_ids: Direct specification
+    This is the core endpoint for collecting feedback from AI personas.
+    Sends the same question to multiple personas and collects their responses.
+    Each persona responds from their unique perspective based on their demographics,
+    personality, and background.
+
+    Args:
+        request (FeedbackRequest): Either:
+            - service_id: Uses the service's prompt and assigned personas
+            - prompt + persona_ids: Direct specification for ad-hoc feedback
+
+    Returns:
+        FeedbackResponse:
+            - service_id: Service ID (if provided)
+            - prompt: Question asked
+            - responses: List of persona responses (includes errors)
+            - total_personas: Number of personas queried
+            - successful: Number of successful responses
+            - failed: Number of failed responses
+
+    Raises:
+        HTTPException 400: If service has no prompt or no personas assigned
+        HTTPException 404: If service or persona not found
+        HTTPException 500: If feedback collection fails
+
+    Example request (service-based):
+        {
+            "service_id": "online-appointment-booking",
+            "provider": "openai",
+            "model": "gpt-4o"
+        }
+
+    Example request (ad-hoc):
+        {
+            "prompt": "What do you think about the new website design?",
+            "persona_ids": ["max-mueller", "ayse-yilmaz"],
+            "provider": "modal"
+        }
+
+    Performance:
+        - Executes sequentially (not parallel) to avoid rate limits
+        - ~2-3 seconds per persona with OpenAI
+        - ~3-5 seconds per persona with Modal Sauerkraut
+        - For 20 personas: ~40-100 seconds total
+
+    Note:
+        - Failed personas don't stop collection (best-effort approach)
+        - Responses automatically saved to service if service_id provided
+        - Service status updated from "draft" to "active" after first feedback
     """
     try:
         # Determine prompt and persona_ids from request
