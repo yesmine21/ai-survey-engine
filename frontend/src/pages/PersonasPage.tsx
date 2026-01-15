@@ -30,12 +30,22 @@ export function PersonasPage() {
   const [personas, setPersonas] = useState<Persona[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'card' | 'list'>('card');
+
+  // Persist view mode in localStorage
+  const [viewMode, setViewMode] = useState<'card' | 'list'>(() => {
+    const saved = localStorage.getItem('personasViewMode');
+    return (saved === 'list' || saved === 'card') ? saved : 'card';
+  });
 
   // Filter states
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [ageFilter, setAgeFilter] = useState<string>('all');
   const [techFilter, setTechFilter] = useState<string>('all');
+
+  // Save view mode to localStorage when it changes
+  useEffect(() => {
+    localStorage.setItem('personasViewMode', viewMode);
+  }, [viewMode]);
 
   useEffect(() => {
     async function fetchPersonas() {
@@ -377,7 +387,7 @@ export function PersonasPage() {
                     return (
                     <tr key={persona.id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
+                        <Link to={`/personas/${persona.id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                           <PersonaAvatar
                             personaId={persona.id}
                             personaName={displayName}
@@ -387,10 +397,10 @@ export function PersonasPage() {
                             techSavviness={persona.technology.tech_savviness || undefined}
                           />
                           <div className="min-w-0">
-                            <div className="font-medium text-gray-900 truncate">{displayName}</div>
+                            <div className="font-medium text-gray-900 truncate hover:text-blue-600">{displayName}</div>
                             <div className="text-sm text-gray-500 truncate">{persona.id}</div>
                           </div>
-                        </div>
+                        </Link>
                       </td>
                       <td className="px-6 py-4">
                         <div className="text-sm">
