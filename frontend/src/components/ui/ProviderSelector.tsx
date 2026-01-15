@@ -11,7 +11,6 @@ interface ProviderOption {
   name: string;
   models: { id: string; name: string }[];
   description: string;
-  requiresAuth?: string;
 }
 
 const PROVIDER_OPTIONS: ProviderOption[] = [
@@ -19,7 +18,6 @@ const PROVIDER_OPTIONS: ProviderOption[] = [
     id: 'openai',
     name: 'OpenAI',
     description: 'GPT models (fastest, requires API key)',
-    requiresAuth: 'OPENAI_API_KEY',
     models: [
       { id: 'gpt-4o', name: 'GPT-4o (Multimodal)' },
       { id: 'gpt-4-turbo', name: 'GPT-4 Turbo' },
@@ -30,7 +28,6 @@ const PROVIDER_OPTIONS: ProviderOption[] = [
     id: 'modal',
     name: 'Modal (Sauerkraut)',
     description: 'German LLM model on Modal serverless',
-    requiresAuth: 'Modal token',
     models: [
       { id: 'sauerkraut', name: 'Sauerkraut' },
     ],
@@ -97,15 +94,6 @@ export function ProviderSelector({
           ))}
         </select>
       </div>
-
-      {/* Info Badge */}
-      {selectedProvider.requiresAuth && (
-        <div className="flex items-end">
-          <div className="px-2 py-1.5 bg-blue-50 border border-blue-200 rounded text-xs text-blue-700 whitespace-nowrap">
-            🔑 Requires {selectedProvider.requiresAuth}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
