@@ -38,13 +38,28 @@ export function PersonaCard({ persona }: PersonaCardProps) {
   const role = name.includes(' - ') ? name.split(' - ')[1] : '';
 
   return (
-    <Link
-      to={`/personas/${id}`}
-      className="block group"
-    >
-      <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm hover:shadow-md hover:border-blue-300 transition-all duration-200">
+    <div className="relative bg-white rounded-xl border border-gray-200 p-6 shadow-sm hover:shadow-md hover:border-blue-300 transition-all duration-200 group">
+      {/* Chat Icon Button - Top Right */}
+      <Link
+        to={`/chat/${id}`}
+        onClick={(e) => e.stopPropagation()}
+        className="absolute top-4 right-4 p-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg transition-colors z-10"
+        title="Start Chat"
+      >
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+          />
+        </svg>
+      </Link>
+
+      {/* Main Card Content - Links to Detail Page */}
+      <Link to={`/personas/${id}`} className="block">
         {/* Header with Avatar */}
-        <div className="flex items-start gap-4 mb-4">
+        <div className="flex items-start gap-4 mb-4 pr-10">
           {/* Avatar */}
           <PersonaAvatar
             personaId={id}
@@ -137,7 +152,7 @@ export function PersonaCard({ persona }: PersonaCardProps) {
             </span>
           </div>
         )}
-      </div>
-    </Link>
+      </Link>
+    </div>
   );
 }
