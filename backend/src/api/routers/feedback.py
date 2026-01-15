@@ -333,8 +333,10 @@ def export_feedback_pdf(service_id: str):
             summary=service.last_feedback.summary
         )
 
-        # Create filename
-        filename = f"{service.name.lower().replace(' ', '_')}_feedback_report.pdf"
+        # Create filename with service name and date
+        date_str = datetime.now().strftime('%Y%m%d')
+        service_name_clean = service.name.lower().replace(' ', '_').replace('/', '_').replace('\\', '_')
+        filename = f"{service_name_clean}_feedback_{date_str}.pdf"
 
         # Return as streaming response
         return StreamingResponse(
